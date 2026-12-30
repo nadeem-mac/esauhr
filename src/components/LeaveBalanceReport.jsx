@@ -154,7 +154,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
         ws.mergeCells(i + 1, 1, i + 1, last);
         r.getCell(1).value = text;
         r.getCell(1).font = { size, bold, color: { argb: i === 0 ? GREEN : INK } };
-        r.getCell(1).alignment = { vertical: 'middle' };
+        r.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' }; // merged across the full table width
         r.height = height;
       });
 
