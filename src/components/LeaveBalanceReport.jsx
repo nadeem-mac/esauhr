@@ -123,9 +123,9 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Evergreen HR';
       const ws = wb.addWorksheet(`Leave ${year}`, {
-        views: [{ state: 'frozen', ySplit: 6 }],
+        views: [{ state: 'frozen', ySplit: 4 }],
         pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
-          margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 }, printTitlesRow: '6:6' },
+          margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 }, printTitlesRow: '4:4' },
         headerFooter: { oddFooter: `&L&8Evergreen Shipping Agency Saudi Co. (L.L.C), HR Department&R&8Page &P of &N` },
       });
       const GREEN = 'FF1F4530', LIGHT = 'FFE6F0EA', BAND = 'FFF3EEE3', INK = 'FF1F1B16', RED = 'FFB42318';
@@ -141,34 +141,25 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       const last = cols.length;
       ws.columns = cols.map(c => ({ width: c.w }));
 
-      // Header block (rows 1 to 4) with logo
-      try {
-        const res = await fetch('/evergreen-mark.png');
-        if (res.ok) {
-          const buf = await res.arrayBuffer();
-          const img = wb.addImage({ buffer: buf, extension: 'png' });
-          ws.addImage(img, { tl: { col: 0.15, row: 0.15 }, ext: { width: 54, height: 54 } });
-        }
-      } catch { /* logo is optional */ }
+      // Slim header block: three short rows, then the column header on row 4.
       const today = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric' });
       const filters = [dept !== 'ALL' ? `Department: ${dept}` : '', loc !== 'ALL' ? `Location: ${LOCATION_LABELS[loc] || loc}` : ''].filter(Boolean).join(', ');
       const title = [
-        ['Evergreen Shipping Agency Saudi Co. (L.L.C)', 15, true],
-        [`Annual Leave Report ${year}`, 13, true],
-        [`As of ${today}${filters ? `, ${filters}` : ''}`, 10, false],
+        ['Evergreen Shipping Agency Saudi Co. (L.L.C)', 11, true, 16],
+        [`Annual Leave Report ${year}`, 10, true, 14],
+        [`As of ${today}${filters ? `, ${filters}` : ''}`, 9, false, 13],
       ];
-      title.forEach(([text, size, bold], i) => {
+      title.forEach(([text, size, bold, height], i) => {
         const r = ws.getRow(i + 1);
-        ws.mergeCells(i + 1, 2, i + 1, last);
-        r.getCell(2).value = text;
-        r.getCell(2).font = { size, bold, color: { argb: i === 0 ? GREEN : INK } };
-        r.height = i === 0 ? 22 : 18;
+        ws.mergeCells(i + 1, 1, i + 1, last);
+        r.getCell(1).value = text;
+        r.getCell(1).font = { size, bold, color: { argb: i === 0 ? GREEN : INK } };
+        r.getCell(1).alignment = { vertical: 'middle' };
+        r.height = height;
       });
-      ws.getRow(4).height = 8;
-      ws.getRow(5).height = 4;
 
-      // Column header (row 6)
-      const hr = ws.getRow(6);
+      // Column header (row 4)
+      const hr = ws.getRow(4);
       cols.forEach((c, i) => {
         const cell = hr.getCell(i + 1);
         cell.value = c.h;
@@ -196,6 +187,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
           cell.border = { top: { style: 'thin', color: { argb: GREEN } } };
           if (cols[i - 1]?.n) { cell.numFmt = '0.0;[Red]-0.0;0'; cell.alignment = { horizontal: 'center' }; }
+          if (cols[i - 1]?.k === 'carryNext' && Number(cell.value) !== 0) cell.font = { bold: true, color: { argb: RED }, size: 10 };
         });
         ws.mergeCells(row.number, 1, row.number, 3);
       };
@@ -217,20 +209,21 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
             if (c?.n) { cell.numFmt = (c.k === 'balance' || c.k === 'carryNext') ? '0.0;[Red]-0.0;0' : '0.0;[Red]-0.0;"-"'; cell.alignment = { horizontal: 'center' }; }
             if (c?.k === 'balance') { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; cell.font = { size: 10, bold: true, color: { argb: r.balance < 0 ? RED : 'FF14532D' } }; }
             if (c?.k === 'remark' && cell.value === 'Subject to approval') cell.font = { size: 10, italic: true, color: { argb: INK } };
+            if (c?.k === 'carryNext' && Number(cell.value) !== 0) cell.font = { size: 10, bold: true, color: { argb: RED } };
           });
         });
         if (byLoc.size > 1) writeTotals(`Subtotal ${LOCATION_LABELS[lk] || lk}`, sumRow(list), BAND);
       }
       writeTotals('Grand total', sumRow(rows), LIGHT);
 
-      ws.autoFilter = { from: { row: 6, column: 1 }, to: { row: 6, column: last } };
+      ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4, column: last } };
 
       // Fit each column to its text: widest value in the column (data rows
       // and totals), or the longest word of the header, plus padding.
       cols.forEach((c, i) => {
         let w = c.h.length; // headings are one line now
         ws.getColumn(i + 1).eachCell({ includeEmpty: false }, (cell, rn) => {
-          if (rn <= 6) return; // title rows and header
+          if (rn <= 4) return; // title rows and header
           if (cell.isMerged && cell.master !== cell) return;
           if (cell.isMerged) return; // band / subtotal labels span several columns
           const v = cell.value;
@@ -316,7 +309,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
                   {otherTypes.map(t => <td key={t.id} className={td}>{r.byType[t.id] ? fmtN(r.byType[t.id]) : '-'}</td>)}
                   <td className={td}>{r.pending ? fmtN(r.pending) : '-'}</td>
                   <td className={td + ' font-semibold'} style={{ background: '#F4F8F5', color: r.balance < 0 ? '#B42318' : '#14532D' }}>{fmtN(r.balance)}</td>
-                  <td className={td}>{fmtN(r.carryNext)}</td>
+                  <td className={td} style={r.carryNext !== 0 ? { color: '#B42318', fontWeight: 600 } : {}}>{fmtN(r.carryNext)}</td>
                   <td className={td + ' text-left'} style={remarkOf(r) === 'Subject to approval' ? { fontStyle: 'italic' } : {}}>{remarkOf(r)}</td>
                   <td className={td}>{r.hrRecord ? '✓' : ''}</td>
                 </tr>
