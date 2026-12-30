@@ -14,7 +14,7 @@ import { dailyMessage } from '../lib/dailyMessage.js';
 // the dashboard uses); the cert count is fetched here.
 // =============================================================================
 
-export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGoToReviews }) {
+export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGoToReviews, formRequestCount = 0 }) {
   const [certCount, setCertCount] = useState(null);
   const msg = React.useMemo(() => dailyMessage(), []);
 
@@ -36,7 +36,13 @@ export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGo
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const toFormRequests = () => {
+    const el = document.getElementById('staff-form-requests');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const chips = [
+    ...(formRequestCount > 0 ? [{ n: formRequestCount, label: ['new staff', 'request' + (formRequestCount === 1 ? '' : 's')], onClick: toFormRequests, blink: true }] : []),
     { n: pendingCount, label: ['decision' + (pendingCount === 1 ? '' : 's'), 'waiting'], onClick: onGoToReviews },
     { n: outTodayCount, label: ['staff out', 'today'], onClick: toDigest },
     { n: certCount ?? '…', label: ['Sehhaty cert' + (certCount === 1 ? '' : 's'), 'pending'], onClick: toDigest },
@@ -55,6 +61,9 @@ export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGo
         .bh-date{font-size:14px;margin:8px 0 16px;color:#1F1B16}
         .bh-msg{font-family:Fraunces,serif;font-style:italic;font-size:19px;line-height:1.4;color:#993556;margin:0 0 20px;max-width:36ch}
         .bh-chips{display:flex;flex-wrap:wrap;gap:10px}
+        @keyframes bh-pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,83,126,.45);border-color:#D4537E}50%{box-shadow:0 0 0 7px rgba(212,83,126,0);border-color:#F1CFDB}}
+        .bh-blink{animation:bh-pulse 1.2s ease-in-out infinite}
+        .bh-blink b{color:#D4537E}
         .bh-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F1CFDB;border-radius:14px;
           padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s}
         .bh-chip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(153,53,86,.14)}
@@ -73,7 +82,7 @@ export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGo
         </p>
         <div className="bh-chips">
           {chips.map((c, i) => (
-            <button key={i} type="button" className="bh-chip" onClick={c.onClick}>
+            <button key={i} type="button" className={'bh-chip' + (c.blink ? ' bh-blink' : '')} onClick={c.onClick}>
               <b>{c.n}</b><span>{c.label[0]}<br />{c.label[1]}</span>
             </button>
           ))}

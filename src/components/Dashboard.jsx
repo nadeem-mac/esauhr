@@ -64,6 +64,7 @@ const DEPT_DOT = { CSD: '#1D4ED8', LOG: '#047857', BIZ: '#D97706', FIN: '#6D28D9
 
 import HrLandingCard from './HrLandingCard.jsx';
 import BashaierHero from './BashaierHero.jsx';
+import StaffFormRequestsCard from './StaffFormRequestsCard.jsx';
 import QuickActionsCard from './QuickActionsCard.jsx';
 import PendingSubstitutionsCard from './PendingSubstitutionsCard.jsx';
 import MyApplicationsCard from './MyApplicationsCard.jsx';
@@ -371,6 +372,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
   // For the broader "HR reviewer privileges" behaviours (e.g. seeing
   // your own applications card), use me?.is_hr_reviewer directly.
   const bashaierMode = me?.id === 'H94830';
+  const [formReqCount, setFormReqCount] = useState(0);
 
   // PIN requests modal — badge in the stat row opens this; always-mounted
   // card fetches its own data so the count stays live.
@@ -675,7 +677,14 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
           pendingCount={pending.length}
           outTodayCount={onLeaveToday.length}
           onGoToReviews={onGoToReviews || onGoToRequests}
+          formRequestCount={formReqCount}
         />
+      )}
+
+      {/* Staff requests from the Google Form. Blinks while any are new;
+          self-hides when the queue is empty. Nadeem 30 Dec 2026. */}
+      {bashaierMode && (
+        <StaffFormRequestsCard me={me} employees={employees} leaveTypes={leaveTypes} onCount={setFormReqCount} />
       )}
 
       {bashaierMode && (

@@ -236,12 +236,13 @@ function resolvePsn(raw, empById) {
   return tries.find(c => empById[c]) || tries[0];
 }
 
-export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved }) {
+export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved, initialText = '', onSavedRecord }) {
   // In the Logbook the parent's Leave / Permission / Rejoining switch
   // drives the tab (forcedMode) and the card's own tab buttons are hidden.
   const [ownTab, setTab] = useState('leave');
   const tab = forcedMode || ownTab;
-  const [text, setText] = useState('');
+  // initialText: pre-filled from a Google Form submission (StaffFormRequestsCard).
+  const [text, setText] = useState(initialText || '');
   const [holidays, setHolidays] = useState([]);
   const [existing, setExisting] = useState([]);     // matching records for change/cancel
   const [targetId, setTargetId] = useState('');
@@ -254,7 +255,11 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);       // { ok, text, checks:[], record, kind }
   const [copied, setCopied] = useState(false);
-  useEffect(() => { setText(''); setResult(null); }, [forcedMode]);
+  const firstModeRun = React.useRef(true);
+  useEffect(() => {
+    if (firstModeRun.current) { firstModeRun.current = false; return; }
+    setText(''); setResult(null);
+  }, [forcedMode]);
 
   const empById = useMemo(() => Object.fromEntries(employees.map(e => [String(e.id).toUpperCase(), e])), [employees]);
   const empMap = useMemo(() => Object.fromEntries(employees.map(e => [e.id, e])), [employees]);
@@ -542,7 +547,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${rec?.stage === 'pending_certificate' ? ' Sick leave is waiting for the Sehhaty certificate and now shows in the certificate queue.' : ''}${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
           : 'Saved, but some values read back differently. Check this record in the Logbook before sending the form.',
       });
-      if (allOk) { setText(''); try { onSaved?.(); } catch {} }
+      if (allOk) { setText(''); try { onSaved?.(); } catch {} try { onSavedRecord?.(rec, tab, mode); } catch {} }
     } catch (e) {
       setResult({ ok: false, text: 'Not saved: ' + (e?.message || e), checks: [] });
     } finally { setBusy(false); }
