@@ -53,13 +53,13 @@ function leaveStatusPill(status) {
   if (status === 'rejected_by_substitute')return { label: 'Cover declined',  color: '#B83A2E', bg: '#FEE2E2' };
   if (status === 'rejected_by_manager')   return { label: 'Mgr rejected',    color: '#B83A2E', bg: '#FEE2E2' };
   if (status === 'rejected_by_hr')        return { label: 'HR rejected',     color: '#B83A2E', bg: '#FEE2E2' };
-  return { label: status || '—', color: '#6B7280', bg: '#F3F4F6' };
+  return { label: status || '-', color: '#6B7280', bg: '#F3F4F6' };
 }
 function permStatusPill(status) {
   if (status === 'approved') return { label: 'Approved', color: '#15803D', bg: '#DCFCE7' };
   if (status === 'pending')  return { label: 'Pending',  color: '#92400E', bg: '#FEF3C7' };
   if (status === 'rejected') return { label: 'Rejected', color: '#B83A2E', bg: '#FEE2E2' };
-  return { label: status || '—', color: '#6B7280', bg: '#F3F4F6' };
+  return { label: status || '-', color: '#6B7280', bg: '#F3F4F6' };
 }
 
 // Calendar-overlap helper: how many of req.days fall inside the given (year, month).
@@ -311,7 +311,7 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
       const W = doc.internal.pageSize.getWidth();
       doc.setFillColor(45, 95, 63); doc.rect(0, 0, W, 64, 'F');
       doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
-      doc.text(isMonthMode ? `Leave — ${monthLabel}` : 'Annual Leave Summary', 40, 32);
+      doc.text(isMonthMode ? `Leave - ${monthLabel}` : 'Annual Leave Summary', 40, 32);
       doc.setFontSize(11); doc.setFont('helvetica', 'normal');
       doc.text(isMonthMode ? `Staff who applied for leave in ${monthLabel}` : `${year}`, 40, 50);
       doc.setFontSize(9);
@@ -338,24 +338,24 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
         : [['#','PSN','Name','Loc','Dept','Joined','YOS','Entitle','Used','Pending','Remain','Last leave','Status']];
       const body = isMonthMode
         ? leaveRows.map((r, i) => [
-            i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-            r.emp.department || '—',
+            i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+            r.emp.department || '-',
             r.monthDays.toFixed(1), r.monthApprovedReqs.length, r.monthPendingReqs.length,
-            r.lastApproved ? fmtDateShort(r.lastApproved.start_date) : '—',
+            r.lastApproved ? fmtDateShort(r.lastApproved.start_date) : '-',
           ])
         : leaveRows.map((r, i) => {
             const st = utilisationStatus(r.bal?.used || 0, r.bal?.entitlement || 0);
             return [
               i + 1, r.emp.id, r.emp.name,
-              LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-              r.emp.department || '—',
-              r.emp.join_date ? fmtDateShort(r.emp.join_date) : '—',
+              LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+              r.emp.department || '-',
+              r.emp.join_date ? fmtDateShort(r.emp.join_date) : '-',
               `${r.yrs}y ${r.mth}m`,
               (r.bal?.entitlement ?? 0).toFixed(1),
               (r.bal?.used        ?? 0).toFixed(1),
               (r.bal?.pending     ?? 0).toFixed(1),
               (r.bal?.available   ?? 0).toFixed(1),
-              r.lastApproved ? fmtDateShort(r.lastApproved.start_date) : '—',
+              r.lastApproved ? fmtDateShort(r.lastApproved.start_date) : '-',
               st.label,
             ];
           });
@@ -391,21 +391,21 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
       if (isMonthMode) {
         headers = ['#','PSN','Name','Location','Department','Days in month','Approved apps','Pending apps','Last leave'];
         rows = leaveRows.map((r, i) => [
-          i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-          r.emp.department || '—',
+          i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+          r.emp.department || '-',
           Number(r.monthDays.toFixed(2)), r.monthApprovedReqs.length, r.monthPendingReqs.length,
-          r.lastApproved ? r.lastApproved.start_date : '—',
+          r.lastApproved ? r.lastApproved.start_date : '-',
         ]);
       } else {
         headers = ['#','PSN','Name','Location','Department','Joined','Years of Service','Entitlement','Used','Pending','Remaining','Last leave','Status'];
         rows = leaveRows.map((r, i) => [
-          i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-          r.emp.department || '—', r.emp.join_date || '—', `${r.yrs}y ${r.mth}m`,
+          i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+          r.emp.department || '-', r.emp.join_date || '-', `${r.yrs}y ${r.mth}m`,
           Number((r.bal?.entitlement ?? 0).toFixed(2)),
           Number((r.bal?.used        ?? 0).toFixed(2)),
           Number((r.bal?.pending     ?? 0).toFixed(2)),
           Number((r.bal?.available   ?? 0).toFixed(2)),
-          r.lastApproved ? r.lastApproved.start_date : '—',
+          r.lastApproved ? r.lastApproved.start_date : '-',
           utilisationStatus(r.bal?.used || 0, r.bal?.entitlement || 0).label,
         ]);
       }
@@ -446,7 +446,7 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
       const W = doc.internal.pageSize.getWidth();
       doc.setFillColor(45, 95, 63); doc.rect(0, 0, W, 64, 'F');
       doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
-      doc.text(isMonthMode ? `Permissions — ${monthLabel}` : 'Permissions Summary', 40, 32);
+      doc.text(isMonthMode ? `Permissions - ${monthLabel}` : 'Permissions Summary', 40, 32);
       doc.setFontSize(11); doc.setFont('helvetica', 'normal');
       doc.text(isMonthMode ? `Permissions applied in ${monthLabel}` : `${year}`, 40, 50);
       doc.setFontSize(9);
@@ -475,12 +475,12 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
         head: [['#','PSN','Name','Loc','Dept','Late','Late hrs','Early','Early hrs','Total apps','Total hrs','Last']],
         body: permRows.map((r, i) => [
           i + 1, r.emp.id, r.emp.name,
-          LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-          r.emp.department || '—',
+          LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+          r.emp.department || '-',
           r.lateCount, r.lateHours.toFixed(1),
           r.earlyCount, r.earlyHours.toFixed(1),
           r.totalCount, r.totalHours.toFixed(1),
-          r.lastPerm ? fmtDateShort(r.lastPerm.permission_date) : '—',
+          r.lastPerm ? fmtDateShort(r.lastPerm.permission_date) : '-',
         ]),
         headStyles: { fillColor: [45, 95, 63], textColor: 255, fontSize: 9 },
         bodyStyles: { fontSize: 8 },
@@ -502,11 +502,11 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
       const wb = XLSX.utils.book_new();
       const headers = ['#','PSN','Name','Location','Department','Late count','Late hours','Early count','Early hours','Total apps','Total hours','Last permission'];
       const rows = permRows.map((r, i) => [
-        i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '—',
-        r.emp.department || '—', r.lateCount, Number(r.lateHours.toFixed(2)),
+        i + 1, r.emp.id, r.emp.name, LOCATION_LABELS[r.emp.location] || r.emp.location || '-',
+        r.emp.department || '-', r.lateCount, Number(r.lateHours.toFixed(2)),
         r.earlyCount, Number(r.earlyHours.toFixed(2)),
         r.totalCount, Number(r.totalHours.toFixed(2)),
-        r.lastPerm ? r.lastPerm.permission_date : '—',
+        r.lastPerm ? r.lastPerm.permission_date : '-',
       ]);
       const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
       XLSX.utils.book_append_sheet(wb, ws, isMonthMode ? `${MONTH_LABELS[monthNum-1]} ${year}` : 'Permissions');
@@ -533,7 +533,7 @@ export default function InsightsView({ me, employees, leaveTypes, requests, bala
   return (
     <div className="fade-in">
       <div className="mb-5 sm:mb-6">
-        <div className="text-[10px] tracking-[0.25em] opacity-60 mb-1">— INSIGHTS</div>
+        <div className="text-[10px] tracking-[0.25em] opacity-60 mb-1">INSIGHTS</div>
         <h1 className="text-3xl sm:text-4xl font-serif" style={{ color: 'var(--ink)' }}>Reports & Analytics</h1>
         <p className="text-sm opacity-70 mt-1">Live snapshots of leave usage and permission quotas across the organisation.</p>
       </div>
@@ -819,13 +819,13 @@ function LeaveSummary({ year, monthLabel, isMonthMode, leaveRows, leaveAgg, dept
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
                               style={{ background: 'rgba(90,138,154,0.08)', color: '#5A8A9A', border: '1px solid rgba(90,138,154,0.25)' }}>
                           <MapPin className="w-3 h-3" />
-                          {LOCATION_LABELS[r.emp.location] || r.emp.location || '—'}
+                          {LOCATION_LABELS[r.emp.location] || r.emp.location || '-'}
                         </span>
                       </td>
                       <td className="px-3 py-3 text-xs">
                         <span className="inline-block px-2 py-0.5 rounded-full"
                               style={{ background: 'rgba(45,95,63,0.08)', color: '#2D5F3F', border: '1px solid rgba(45,95,63,0.2)' }}>
-                          {r.emp.department || '—'}
+                          {r.emp.department || '-'}
                         </span>
                       </td>
                       {!isMonthMode && <td className="px-3 py-3 text-xs opacity-80">{r.yrs}y {r.mth}m</td>}
@@ -1105,13 +1105,13 @@ function PermissionsSummary({ year, monthLabel, isMonthMode, permRows, permAgg, 
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
                               style={{ background: 'rgba(90,138,154,0.08)', color: '#5A8A9A', border: '1px solid rgba(90,138,154,0.25)' }}>
                           <MapPin className="w-3 h-3" />
-                          {LOCATION_LABELS[r.emp.location] || r.emp.location || '—'}
+                          {LOCATION_LABELS[r.emp.location] || r.emp.location || '-'}
                         </span>
                       </td>
                       <td className="px-3 py-3 text-xs">
                         <span className="inline-block px-2 py-0.5 rounded-full"
                               style={{ background: 'rgba(45,95,63,0.08)', color: '#2D5F3F', border: '1px solid rgba(45,95,63,0.2)' }}>
-                          {r.emp.department || '—'}
+                          {r.emp.department || '-'}
                         </span>
                       </td>
                       <td className="px-3 py-3 text-right text-xs">
@@ -1132,7 +1132,7 @@ function PermissionsSummary({ year, monthLabel, isMonthMode, permRows, permAgg, 
                           {isCurrentYear ? (
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                                   style={{ background: qs.bg, color: qs.color }}>{qs.label}</span>
-                          ) : <span className="text-[10px] opacity-50">—</span>}
+                          ) : <span className="text-[10px] opacity-50">-</span>}
                         </td>
                       )}
                       <td className="px-2 py-3">
@@ -1216,7 +1216,7 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
       doc.text(emp.name, 40, 32);
       doc.setFontSize(10); doc.setFont('helvetica', 'normal');
-      doc.text(`${emp.id} · ${emp.department || '—'} · ${LOCATION_LABELS[emp.location] || emp.location || '—'} · ${yrs}y ${mth}m`, 40, 50);
+      doc.text(`${emp.id} · ${emp.department || '-'} · ${LOCATION_LABELS[emp.location] || emp.location || '-'} · ${yrs}y ${mth}m`, 40, 50);
       doc.setFontSize(9);
       doc.text(`Year ${year} history`, W - 40, 32, { align: 'right' });
       doc.text(`Generated ${new Date().toLocaleString()}`, W - 40, 50, { align: 'right' });
@@ -1252,11 +1252,11 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
         head: [['Month', 'Leave days', 'Approved leaves', 'Late arrivals', 'Early leaves', 'Total perm hrs']],
         body: timeline.map(m => [
           m.full,
-          m.leaveDays > 0 ? m.leaveDays.toFixed(1) : '—',
-          m.leaves.length > 0 ? m.leaves.length : '—',
-          m.lateCount > 0 ? m.lateCount : '—',
-          m.earlyCount > 0 ? m.earlyCount : '—',
-          m.permHours > 0 ? m.permHours.toFixed(1) : '—',
+          m.leaveDays > 0 ? m.leaveDays.toFixed(1) : '-',
+          m.leaves.length > 0 ? m.leaves.length : '-',
+          m.lateCount > 0 ? m.lateCount : '-',
+          m.earlyCount > 0 ? m.earlyCount : '-',
+          m.permHours > 0 ? m.permHours.toFixed(1) : '-',
         ]),
         headStyles: { fillColor: [45, 95, 63], textColor: 255, fontSize: 9 },
         bodyStyles: { fontSize: 8, halign: 'center' },
@@ -1272,10 +1272,10 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       doc.autoTable({
         startY: y2 + 6,
         head: [['#', 'Type', 'From', 'To', 'Days', 'Status', 'Reason']],
-        body: empReqs.length === 0 ? [['—', 'No leave taken in ' + year, '', '', '', '', '']] :
+        body: empReqs.length === 0 ? [['-', 'No leave taken in ' + year, '', '', '', '', '']] :
           empReqs.map((r, i) => [
             i + 1,
-            (leaveTypes?.find(t => t.id === r.leave_type_id)?.name) || r.leave_type_id || '—',
+            (leaveTypes?.find(t => t.id === r.leave_type_id)?.name) || r.leave_type_id || '-',
             fmtDateShort(r.start_date), fmtDateShort(r.end_date),
             (Number(r.days) || 0).toFixed(1),
             leaveStatusPill(r.stage || r.status).label,
@@ -1296,11 +1296,11 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       doc.autoTable({
         startY: y3 + 6,
         head: [['#', 'Date', 'Type', 'Hours', 'Status', 'Reason']],
-        body: empPerms.length === 0 ? [['—', 'No permissions used in ' + year, '', '', '', '']] :
+        body: empPerms.length === 0 ? [['-', 'No permissions used in ' + year, '', '', '', '']] :
           empPerms.map((p, i) => [
             i + 1,
             fmtDateShort(p.permission_date),
-            PERMISSION_TYPES[p.type]?.label || p.type || '—',
+            PERMISSION_TYPES[p.type]?.label || p.type || '-',
             (Number(p.hours) || 0).toFixed(1),
             permStatusPill(p.status).label,
             (p.reason || '').slice(0, 80),
@@ -1339,9 +1339,9 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       const summary = [
         ['Employee', emp.name],
         ['PSN', emp.id],
-        ['Department', emp.department || '—'],
-        ['Location', LOCATION_LABELS[emp.location] || emp.location || '—'],
-        ['Joined', emp.join_date || '—'],
+        ['Department', emp.department || '-'],
+        ['Location', LOCATION_LABELS[emp.location] || emp.location || '-'],
+        ['Joined', emp.join_date || '-'],
         ['Years of service', `${yrs}y ${mth}m`],
         ['Year', year],
         [],
@@ -1361,7 +1361,7 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       const leaveHeaders = ['#','Type','From','To','Days','Status','Reason','Decided at','Decided by','Substitutes'];
       const leaveBody = empReqs.map((r, i) => [
         i + 1,
-        (leaveTypes?.find(t => t.id === r.leave_type_id)?.name) || r.leave_type_id || '—',
+        (leaveTypes?.find(t => t.id === r.leave_type_id)?.name) || r.leave_type_id || '-',
         r.start_date, r.end_date,
         Number((Number(r.days) || 0).toFixed(2)),
         r.stage || r.status,
@@ -1378,7 +1378,7 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
       const permHeaders = ['#','Date','Type','Hours','Status','Reason'];
       const permBody = empPerms.map((p, i) => [
         i + 1, p.permission_date,
-        PERMISSION_TYPES[p.type]?.label || p.type || '—',
+        PERMISSION_TYPES[p.type]?.label || p.type || '-',
         Number((Number(p.hours) || 0).toFixed(2)),
         p.status, p.reason || '',
       ]);
@@ -1424,16 +1424,16 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
                 {getInitials(emp.name)}
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— EMPLOYEE HISTORY · {year}</div>
+                <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">EMPLOYEE HISTORY · {year}</div>
                 <h2 className="text-xl sm:text-2xl font-serif">{emp.name}</h2>
                 <div className="flex flex-wrap gap-1.5 mt-2 text-xs">
                   <span className="font-mono opacity-80">{emp.id}</span>
                   <span className="opacity-50">·</span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
-                    <MapPin className="w-3 h-3" />{LOCATION_LABELS[emp.location] || emp.location || '—'}
+                    <MapPin className="w-3 h-3" />{LOCATION_LABELS[emp.location] || emp.location || '-'}
                   </span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
-                    <Building2 className="w-3 h-3" />{emp.department || '—'}
+                    <Building2 className="w-3 h-3" />{emp.department || '-'}
                   </span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
                     <Clock className="w-3 h-3" />{yrs}y {mth}m
@@ -1543,14 +1543,14 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
                     const sp = leaveStatusPill(r.stage || r.status);
                     return (
                       <tr key={r.id} style={{ borderTop: idx > 0 ? '1px solid var(--border-soft)' : 'none' }}>
-                        <td className="px-3 py-2 font-medium">{leaveTypes?.find(t => t.id === r.leave_type_id)?.name || r.leave_type_id || '—'}</td>
+                        <td className="px-3 py-2 font-medium">{leaveTypes?.find(t => t.id === r.leave_type_id)?.name || r.leave_type_id || '-'}</td>
                         <td className="px-3 py-2">{fmtDateShort(r.start_date)} → {fmtDateShort(r.end_date)}</td>
                         <td className="px-3 py-2 text-right tabular-nums font-semibold">{(Number(r.days) || 0).toFixed(1)}</td>
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                                 style={{ background: sp.bg, color: sp.color }}>{sp.label}</span>
                         </td>
-                        <td className="px-3 py-2 opacity-80 max-w-md truncate">{r.reason || <span className="opacity-50">—</span>}</td>
+                        <td className="px-3 py-2 opacity-80 max-w-md truncate">{r.reason || <span className="opacity-50">-</span>}</td>
                         <td className="px-3 py-2">
                           {(r.status === 'approved' || r.stage === 'approved') ? (
                             <button
@@ -1564,7 +1564,7 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
                               style={{ background: 'rgba(45,95,63,0.08)', color: '#2D5F3F', border: '1px solid rgba(45,95,63,0.25)' }}>
                               <Download className="w-3 h-3" /> Form
                             </button>
-                          ) : <span className="opacity-50 text-[10px]">—</span>}
+                          ) : <span className="opacity-50 text-[10px]">-</span>}
                         </td>
                       </tr>
                     );
@@ -1602,13 +1602,13 @@ function EmployeeHistoryModal({ empId, empMap, year, requests, permissions, leav
                     return (
                       <tr key={p.id} style={{ borderTop: idx > 0 ? '1px solid var(--border-soft)' : 'none' }}>
                         <td className="px-3 py-2 font-medium">{fmtDateShort(p.permission_date)}</td>
-                        <td className="px-3 py-2">{PERMISSION_TYPES[p.type]?.label || p.type || '—'}</td>
+                        <td className="px-3 py-2">{PERMISSION_TYPES[p.type]?.label || p.type || '-'}</td>
                         <td className="px-3 py-2 text-right tabular-nums font-semibold">{(Number(p.hours) || 0).toFixed(1)}h</td>
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                                 style={{ background: sp.bg, color: sp.color }}>{sp.label}</span>
                         </td>
-                        <td className="px-3 py-2 opacity-80 max-w-md truncate">{p.reason || <span className="opacity-50">—</span>}</td>
+                        <td className="px-3 py-2 opacity-80 max-w-md truncate">{p.reason || <span className="opacity-50">-</span>}</td>
                       </tr>
                     );
                   })}
@@ -1763,7 +1763,7 @@ function DecisionTimesView({ requests, permissions, empMap }) {
         return {
           psn,
           name: emp?.name || psn,
-          dept: emp?.department || '—',
+          dept: emp?.department || '-',
           count: sorted.length,
           avg, p90, slowest,
           leaveCount: decisions.filter(d => d.kind === 'leave').length,
@@ -1776,7 +1776,7 @@ function DecisionTimesView({ requests, permissions, empMap }) {
   }, [requests, permissions, empMap]);
 
   const fmtH = (h) => {
-    if (h == null || isNaN(h)) return '—';
+    if (h == null || isNaN(h)) return '-';
     if (h < 1) return `${Math.round(h * 60)}m`;
     if (h < 24) return `${h.toFixed(1)}h`;
     return `${(h / 24).toFixed(1)}d`;

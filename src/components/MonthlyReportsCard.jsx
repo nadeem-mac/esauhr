@@ -55,7 +55,7 @@ function buildTasks() {
     {
       key: 'mid_month_perms',
       title: 'Mid-month permissions report',
-      subtitle: 'Send the 1–15 update to Mr John',
+      subtitle: 'Send the 1-15 update to Mr John',
       dueLabel: '15th of the month',
       isDue: day >= 15,                  // due 15th, overdue after
     },

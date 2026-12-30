@@ -589,7 +589,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
                   {selectedEmp.name}
                 </div>
                 <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.6 }}>
-                  {selectedEmp.id} · {selectedEmp.department || '—'}
+                  {selectedEmp.id} · {selectedEmp.department || '-'}
                 </div>
               </div>
               <button
@@ -622,7 +622,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
                           {e.name}
                         </div>
                         <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.6 }}>
-                          {e.id} · {e.department || '—'} · {e.location || ''}
+                          {e.id} · {e.department || '-'} · {e.location || ''}
                         </div>
                       </button>
                     </li>
@@ -801,10 +801,10 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
               {fmtDate(new Date(startDate))} → {fmtDate(new Date(endDate))}
               {' · '}
               {daysOverride == null
-                ? `auto-computed calendar days (KSA Art. 109 — weekends counted, official Eid/public holidays not deducted)`
+                ? `auto-computed calendar days (KSA Art. 109 - weekends counted, official Eid/public holidays not deducted)`
                 : Number(daysOverride) !== autoDays
                   ? `manual override · auto was ${autoDays} days`
-                  : `auto-computed calendar days (KSA Art. 109 — weekends counted, official Eid/public holidays not deducted)`}
+                  : `auto-computed calendar days (KSA Art. 109 - weekends counted, official Eid/public holidays not deducted)`}
             </div>
           </div>
         )}
@@ -837,7 +837,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
               ))}
             </div>
           ) : (
-            <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.6 }}>Add each leave date — they need not be consecutive. Consecutive dates are merged into one entry automatically.</div>
+            <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.6 }}>Add each leave date - they need not be consecutive. Consecutive dates are merged into one entry automatically.</div>
           )}
           {extraDates.length > 0 && (
             <div className="text-xs font-semibold" style={{ color: ACCENT }}>
@@ -868,7 +868,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
                 borderColor: submissionMethod ? 'rgba(0,0,0,0.15)' : REQ_BD,
                 background: submissionMethod ? '#FFFFFF' : REQ_BG,
               }}>
-              <option value="">— select —</option>
+              <option value="">select</option>
               <option value="paper">📄 Paper application</option>
               <option value="email">📧 Email</option>
             </select>
@@ -895,7 +895,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
           </div>
         </div>
         <p className="text-[10px] -mt-1" style={{ color: '#1F1B16', opacity: 0.6 }}>
-          The date the {submissionMethod === 'paper' ? 'paper form was signed' : submissionMethod === 'email' ? 'email arrived' : 'application was received'} —
+          The date the {submissionMethod === 'paper' ? 'paper form was signed' : submissionMethod === 'email' ? 'email arrived' : 'application was received'} -
           drives the printed form's <strong>Submitted</strong> row and the <strong>Planned vs Urgent</strong> notice computation.
         </p>
 
@@ -924,8 +924,8 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
               Substitutes
               <span className="font-normal" style={{ opacity: 0.6 }}>
                 {' '}(pick up to 3 from {widenSubPool
-                  ? `${selectedEmp.location || '—'} · any dept`
-                  : `${selectedEmp.department || '—'} · ${selectedEmp.location || '—'}`})
+                  ? `${selectedEmp.location || '-'} · any dept`
+                  : `${selectedEmp.department || '-'} · ${selectedEmp.location || '-'}`})
               </span>
             </label>
 
@@ -980,8 +980,8 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
                       return (
                         <div className="px-3 py-2 text-xs" style={{ color: '#1F1B16', opacity: 0.55 }}>
                           No eligible colleagues from {widenSubPool
-                            ? `${selectedEmp.location || '—'}`
-                            : `${selectedEmp.department || '—'} · ${selectedEmp.location || '—'}`}.
+                            ? `${selectedEmp.location || '-'}`
+                            : `${selectedEmp.department || '-'} · ${selectedEmp.location || '-'}`}.
                           {!widenSubPool && ' Try the toggle below to widen the pool.'}
                         </div>
                       );
@@ -1008,7 +1008,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
                     checked={widenSubPool}
                     onChange={(e) => setWidenSubPool(e.target.checked)}
                   />
-                  Include all departments in {selectedEmp.location || '—'}
+                  Include all departments in {selectedEmp.location || '-'}
                   {!widenSubPool && (
                     <span style={{ opacity: 0.55 }}>
                       · default is same dept only
@@ -1018,7 +1018,7 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
               </>
             ) : (
               <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.6 }}>
-                Maximum of 3 substitutes reached — remove one to swap.
+                Maximum of 3 substitutes reached - remove one to swap.
               </div>
             )}
           </div>

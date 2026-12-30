@@ -88,15 +88,15 @@ function punctualityLabel(returnIso, endIso) {
 }
 
 function formatOriginalPeriod(startIso, endIso) {
-  if (!startIso && !endIso) return '—';
+  if (!startIso && !endIso) return '-';
   if (startIso && endIso && startIso === endIso) return fmtDateLong(startIso);
   return `${fmtDateShort(startIso)}  to  ${fmtDateShort(endIso)}`;
 }
 
 function durationLabel(days) {
-  if (days == null || days === '') return '—';
+  if (days == null || days === '') return '-';
   const n = Number(days);
-  if (isNaN(n)) return '—';
+  if (isNaN(n)) return '-';
   return `${n} day${n === 1 ? '' : 's'}`;
 }
 
@@ -167,7 +167,7 @@ function drawToFromLine(pdf, y, employeeName) {
   pdf.text('FROM:', MARGIN_X + 92, y);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(...C.text);
-  pdf.text(String(employeeName || '—'), MARGIN_X + 108, y);
+  pdf.text(String(employeeName || '-'), MARGIN_X + 108, y);
   return y + 4;
 }
 
@@ -178,7 +178,7 @@ function drawToFromLine(pdf, y, employeeName) {
 function drawStatementRow(pdf, y, label, statement) {
   const labelW  = 60;
   const valueW  = CONTENT_W - labelW - 4;
-  const wrapped = pdf.splitTextToSize(String(statement || '—'), valueW);
+  const wrapped = pdf.splitTextToSize(String(statement || '-'), valueW);
   const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
   const rowH = Math.max(18, lineCount * 4.8 + 3);
   drawLine(pdf, MARGIN_X, y, MARGIN_X + CONTENT_W, y,
@@ -223,7 +223,7 @@ export async function generateRejoiningReportPdfBlob({
   const joinedShort    = joinedIso ? fmtDateShort(joinedIso) : null;
   const joinedTenure   = (joinedShort && tenure)
     ? `${joinedShort}   ·   ${tenure}`
-    : (joinedShort || '—');
+    : (joinedShort || '-');
 
   // Designation falls back to 'Department Member' the same way the
   // vacation form does — that's the default non-supervisory title at
@@ -232,7 +232,7 @@ export async function generateRejoiningReportPdfBlob({
 
   const deptCombined   = position.department
     ? `${DEPT_NAMES[position.department] || position.department}${position.location ? '   ·   ' + (LOC_NAMES[position.location] || position.location) : ''}`
-    : '—';
+    : '-';
   const returnIso      = request.return_date || request.actual_return_date;
   const punctuality    = punctualityLabel(returnIso, request.end_date);
   const originalPeriod = formatOriginalPeriod(request.start_date, request.end_date);
@@ -260,16 +260,16 @@ export async function generateRejoiningReportPdfBlob({
   });
   const managerApprovedAt = approvals.manager_approved_at
     ? fmtStampCompact(approvals.manager_approved_at)
-    : '—';
+    : '-';
   const hrApprovedAt = approvals.hr_approved_at
     ? fmtStampCompact(approvals.hr_approved_at)
-    : '—';
+    : '-';
   // Submitted timestamp — canonical DB column is requested_at; submitted_at
   // is a legacy alias still produced by some callers. Accept either so the
   // signature subtitle has the right date.
   const submittedIso = request.requested_at || request.submitted_at;
-  const submittedStamp = submittedIso ? fmtStampCompact(submittedIso) : '—';
-  const managerName = manager?.name || approvals.manager_name || '—';
+  const submittedStamp = submittedIso ? fmtStampCompact(submittedIso) : '-';
+  const managerName = manager?.name || approvals.manager_name || '-';
 
   let y = MARGIN_T;
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix: 'RJ' });
@@ -299,7 +299,7 @@ export async function generateRejoiningReportPdfBlob({
   y += 3;
 
   y = drawSectionHeader(pdf, y, 'RETURN DETAILS');
-  y = drawSingleRow(pdf, y, 'Actual return date', returnIso ? fmtDateLong(returnIso) : '—', { emphasis: true });
+  y = drawSingleRow(pdf, y, 'Actual return date', returnIso ? fmtDateLong(returnIso) : '-', { emphasis: true });
   y = drawSingleRow(pdf, y, 'Punctuality',         punctuality);
   y = drawSingleRow(pdf, y, 'Return status',       'RETURNED', { emphasis: true });
   y = drawStatementRow(pdf, y, 'Statement / Notes', statement);

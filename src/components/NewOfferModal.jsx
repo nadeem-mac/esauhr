@@ -501,7 +501,7 @@ export default function NewOfferModal({ open, onClose, onCreated, employees, me 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Department *" required>
               <Select value={department} onChange={setDepartment}>
-                <option value="">— select —</option>
+                <option value="">select</option>
                 {departments.map(d => <option key={d} value={d}>{d}</option>)}
               </Select>
             </Field>
@@ -522,7 +522,7 @@ export default function NewOfferModal({ open, onClose, onCreated, employees, me 
               before). */}
           <Field label="Position title *" required>
             <Select value={positionTitle} onChange={setPositionTitle} disabled={!department}>
-              <option value="">{department ? '— select position —' : 'Pick department first'}</option>
+              <option value="">{department ? 'select position' : 'Pick department first'}</option>
               {availablePositions.map(p => <option key={p} value={p}>{p}</option>)}
               <option value="__CUSTOM__">Custom… (type your own)</option>
             </Select>
@@ -548,11 +548,11 @@ export default function NewOfferModal({ open, onClose, onCreated, employees, me 
                   ? 'Pick department and location first'
                   : managers.length === 0
                     ? 'No managers at this office'
-                    : `— select manager (${LOCATION_LABELS[location] || location}) —`}
+                    : `select manager (${LOCATION_LABELS[location] || location})`}
               </option>
               {managers.map(m => (
                 <option key={m.id} value={m.id}>
-                  {m.name} — {m.id} · {m.department || '—'}
+                  {m.name} - {m.id} · {m.department || '-'}
                 </option>
               ))}
             </Select>
@@ -641,10 +641,10 @@ export default function NewOfferModal({ open, onClose, onCreated, employees, me 
             <>
               <Field label="Signed by *" required>
                 <Select value={signatoryId} onChange={setSignatoryId}>
-                  <option value="">— select —</option>
+                  <option value="">select</option>
                   {signatories.map(s => (
                     <option key={s.id} value={s.id}>
-                      {s.name} — {s.title}
+                      {s.name} - {s.title}
                       {s.department_scope ? ` (${s.department_scope})` : ''}
                     </option>
                   ))}

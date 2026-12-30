@@ -99,14 +99,14 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
   return createPortal(
     <>
       <style>{`
-        /* Cloud drift — long, slow, subtle parallax. Translate by viewport
+        /* Cloud drift - long, slow, subtle parallax. Translate by viewport
            width so the loop hides the wrap perfectly. */
         @keyframes esau-cloud-drift {
           from { transform: translateX(0); }
           to   { transform: translateX(-200px); }
         }
 
-        /* Wave bands — tile-translate by 80px (= one wave repeat) so the
+        /* Wave bands - tile-translate by 80px (= one wave repeat) so the
            drift is seamless. Different durations per band for parallax. */
         @keyframes esau-wave-drift-back {
           from { transform: translateX(0); }
@@ -117,7 +117,7 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
           to   { transform: translateX(0); }
         }
 
-        /* Ship bob — gentle vertical bob plus a tiny rocking rotation,
+        /* Ship bob - gentle vertical bob plus a tiny rocking rotation,
            anchored at the waterline so the rotation reads as a list and
            not a spin. */
         @keyframes esau-ship-bob {
@@ -125,7 +125,7 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
           50%      { transform: translateY(-3px) rotate( 0.6deg); }
         }
 
-        /* Smoke puffs — rise diagonally and fade. Three puffs share the
+        /* Smoke puffs - rise diagonally and fade. Three puffs share the
            keyframes but use different animation-delay so they leave the
            funnel at different times. */
         @keyframes esau-smoke {
@@ -134,37 +134,37 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
           100% { transform: translate(-22px,-44px) scale(1.6); opacity: 0; }
         }
 
-        /* Pennant flag flutter — quick skew oscillation. */
+        /* Pennant flag flutter - quick skew oscillation. */
         @keyframes esau-flag {
           0%, 100% { transform: skewX(0deg)   skewY(0deg); }
           50%      { transform: skewX(-14deg) skewY(2deg); }
         }
 
-        /* Wake foam — wide ellipse fading in/out behind the ship */
+        /* Wake foam - wide ellipse fading in/out behind the ship */
         @keyframes esau-wake {
           0%, 100% { opacity: 0.35; transform: scaleX(1); }
           50%      { opacity: 0.6;  transform: scaleX(1.08); }
         }
 
-        /* Progress dots — staggered pulse. */
+        /* Progress dots - staggered pulse. */
         @keyframes esau-dot {
           0%, 80%, 100% { opacity: 0.2; transform: scale(0.85); }
           40%           { opacity: 1;   transform: scale(1.1); }
         }
 
-        /* Sun glow — gentle pulse on opacity. */
+        /* Sun glow - gentle pulse on opacity. */
         @keyframes esau-sun-glow {
           0%, 100% { opacity: 0.85; }
           50%      { opacity: 1; }
         }
 
-        /* Sun rays — slow rotation around the disc. */
+        /* Sun rays - slow rotation around the disc. */
         @keyframes esau-sun-rotate {
           from { transform: rotate(0deg); }
           to   { transform: rotate(360deg); }
         }
 
-        /* Bird flight — slow drift left to right across the sky. The
+        /* Bird flight - slow drift left to right across the sky. The
            translation distance covers the viewBox width plus padding
            on each side so the bird disappears off-screen and reappears
            cleanly on the other side. */
@@ -176,7 +176,7 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
           from { transform: translateX(-80px); }
           to   { transform: translateX(540px); }
         }
-        /* Wing flap — quick scaleY oscillation on the wing path so
+        /* Wing flap - quick scaleY oscillation on the wing path so
            the seagull "M" shape opens and closes as it flies. The
            transform-box: fill-box keeps the scale anchored to the
            bird's centre instead of the SVG origin. */
@@ -184,14 +184,14 @@ export default function RefreshOverlay({ open, message = 'Made by the HumbleGeni
           0%, 100% { transform: scaleY(1); }
           50%      { transform: scaleY(0.55); }
         }
-        /* Vertical bob — birds dip and rise gently as they fly so
+        /* Vertical bob - birds dip and rise gently as they fly so
            the path doesn't look mechanical. Slower than the flap. */
         @keyframes esau-bird-bob {
           0%, 100% { transform: translateY(0); }
           50%      { transform: translateY(4px); }
         }
 
-        /* Credit-line wave — each letter bobs up and down on a
+        /* Credit-line wave - each letter bobs up and down on a
            staggered timing so the whole "Made with ✨ by the
            HumbleGenius" phrase undulates like a banner in the
            breeze. The animation-delay is set inline per letter

@@ -128,7 +128,7 @@ export async function extractFromImage(imageInput) {
   const result = await Promise.race([
     worker.recognize(inputForOcr),
     new Promise((_, reject) => setTimeout(
-      () => reject(new Error('OCR recognise timed out after 60 seconds. The screenshot may be too large or the worker has stalled — try a smaller image or reload the page.')),
+      () => reject(new Error('OCR recognise timed out after 60 seconds. The screenshot may be too large or the worker has stalled - try a smaller image or reload the page.')),
       TIMEOUT_MS,
     )),
   ]);

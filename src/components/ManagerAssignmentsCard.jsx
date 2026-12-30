@@ -99,7 +99,7 @@ export default function ManagerAssignmentsCard({ employees, me }) {
           <select value={deptPick} onChange={e => setDeptPick(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border bg-transparent text-sm"
             style={{ borderColor:'var(--border)' }}>
-            <option value="">— pick department —</option>
+            <option value="">pick department</option>
             {departments.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
         </div>
@@ -108,9 +108,9 @@ export default function ManagerAssignmentsCard({ employees, me }) {
           <select value={bulkMgr} onChange={e => setBulkMgr(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border bg-transparent text-sm"
             style={{ borderColor:'var(--border)' }}>
-            <option value="">— pick manager —</option>
+            <option value="">pick manager</option>
             {(staff || []).filter(e => !deptPick || e.department === deptPick).map(e =>
-              <option key={e.id} value={e.id}>{e.id} — {e.name}</option>
+              <option key={e.id} value={e.id}>{e.id} - {e.name}</option>
             )}
           </select>
         </div>
@@ -158,9 +158,9 @@ export default function ManagerAssignmentsCard({ employees, me }) {
                   onChange={e => setManager(emp.id, e.target.value)}
                   className="px-2 py-1.5 rounded-lg border bg-transparent text-xs min-w-[180px]"
                   style={{ borderColor:'var(--border)' }}>
-                  <option value="">— no manager —</option>
+                  <option value="">no manager</option>
                   {(staff || []).filter(m => m.id !== emp.id).map(m =>
-                    <option key={m.id} value={m.id}>{m.id} — {m.name}</option>
+                    <option key={m.id} value={m.id}>{m.id} - {m.name}</option>
                   )}
                 </select>
                 {busyId === emp.id && <Loader2 className="w-3.5 h-3.5 animate-spin opacity-60" />}

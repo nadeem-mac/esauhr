@@ -794,7 +794,7 @@ export default function ReviewerPanel({ me, urgentCertEmpIds, onDataChange }) {
         // PostgREST returns an empty array when the WHERE clause
         // matched no rows — usually means RLS filtered out the row.
         // We surface this loudly so it doesn't silently disappear.
-        throw new Error('Patch returned 0 rows — row may be hidden by RLS, or id mismatch.');
+        throw new Error('Patch returned 0 rows - row may be hidden by RLS, or id mismatch.');
       }
       // eslint-disable-next-line no-console
       console.info('[decideLeave] patched row', {
@@ -1037,7 +1037,7 @@ export default function ReviewerPanel({ me, urgentCertEmpIds, onDataChange }) {
     <div className="space-y-8">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <div className="text-xs tracking-[0.25em] opacity-60">— REVIEW QUEUE</div>
+          <div className="text-xs tracking-[0.25em] opacity-60">REVIEW QUEUE</div>
           <h2 className="serif text-3xl mt-1" style={{ fontWeight: 500 }}>Pending decisions</h2>
           <p className="text-xs opacity-60 mt-1">
             {canLeave && canSeePerm ? 'You review leave + permission requests.'
@@ -1289,7 +1289,7 @@ export default function ReviewerPanel({ me, urgentCertEmpIds, onDataChange }) {
                                 {PERMISSION_TYPES[req.type]?.label} · {fmtDate(new Date(req.permission_date))} · {req.hours}h
                                 {req.exceeds_quota && (
                                   <span className="ml-2 inline-flex items-center gap-1" style={{ color: 'var(--clay)' }}>
-                                    <AlertTriangle className="w-3 h-3" /> Over quota — flagged
+                                    <AlertTriangle className="w-3 h-3" /> Over quota - flagged
                                   </span>
                                 )}
                                 {/* BACKDATED — surfaces when the staff filed
@@ -1302,7 +1302,7 @@ export default function ReviewerPanel({ me, urgentCertEmpIds, onDataChange }) {
                                 {isRetroactive(req) && (
                                   <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider"
                                         style={{ background: '#FEF3C7', color: '#92400E', border: '1px solid #F59E0B' }}
-                                        title="Backdated — date is in the past. HR approval will auto-clear any matching attendance violation.">
+                                        title="Backdated - date is in the past. HR approval will auto-clear any matching attendance violation.">
                                     BACKDATED
                                   </span>
                                 )}
@@ -1829,7 +1829,7 @@ function RejoiningSection({ queue, empMap, me, onChanged, onApproved }) {
                       </span>
                     </div>
                     <div className="text-[10px] mt-0.5" style={{ color: '#1F1B16', opacity: 0.7 }}>
-                      Manager approved {req.return_manager_decided_at ? new Date(req.return_manager_decided_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                      Manager approved {req.return_manager_decided_at ? new Date(req.return_manager_decided_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'}
                       {req.return_notes ? ` · "${req.return_notes}"` : ''}
                     </div>
                   </div>
@@ -1847,7 +1847,7 @@ function RejoiningSection({ queue, empMap, me, onChanged, onApproved }) {
                         disabled={busy}
                         className="px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5"
                         style={{ background: '#FFFFFF', color: '#0A0A0A', border: '1px solid #C9B894' }}
-                        title="Open prefilled email — asks staff to print, sign, and submit hard copy">
+                        title="Open prefilled email - asks staff to print, sign, and submit hard copy">
                         <Mail className="w-3 h-3" /> Email
                       </button>
                       <button
@@ -1875,7 +1875,7 @@ function RejoiningSection({ queue, empMap, me, onChanged, onApproved }) {
                       type="text"
                       value={reason}
                       onChange={e => setReason(e.target.value)}
-                      placeholder="Reason — staff sees this and will resubmit"
+                      placeholder="Reason - staff sees this and will resubmit"
                       className="w-full px-2 py-1.5 rounded text-sm mb-2"
                       style={{ border: '1px solid #FCA5A5', background: '#FFFFFF', color: '#0A0A0A' }}
                     />
@@ -2125,7 +2125,7 @@ function HistoryItem({ req, empMap, onReopenPermission, onReopenRejoining, onReo
             </span>
           </div>
           <div className="text-[10px] mt-0.5" style={{ color: '#1F1B16', opacity: 0.6 }}>
-            Decided {decidedAt ? new Date(decidedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
+            Decided {decidedAt ? new Date(decidedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
           </div>
         </div>
 
@@ -2270,7 +2270,7 @@ function RejectLeaveModal({ request, employee, onClose, onConfirm }) {
             <select value={code} onChange={e => setCode(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg border text-sm bg-transparent focus:outline-none"
               style={{ borderColor: 'var(--border-soft)', color: '#0A0A0A' }}>
-              <option value="">— select a reason —</option>
+              <option value="">select a reason</option>
               {reasons.map(r => (
                 <option key={r.code} value={r.code}>{r.label}</option>
               ))}
@@ -2291,8 +2291,8 @@ function RejectLeaveModal({ request, employee, onClose, onConfirm }) {
             <textarea value={note} onChange={e => setNote(e.target.value)}
               rows={3} maxLength={500}
               placeholder={noteRequired
-                ? 'Required — explain what needs to change before resubmission.'
-                : 'Optional — any additional context the staff member should see.'}
+                ? 'Required - explain what needs to change before resubmission.'
+                : 'Optional - any additional context the staff member should see.'}
               className="w-full px-3 py-2 rounded-lg border text-sm bg-transparent focus:outline-none resize-none"
               style={{
                 borderColor: noteRequired && !note.trim() ? '#FCA5A5' : 'var(--border-soft)',

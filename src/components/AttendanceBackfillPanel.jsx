@@ -255,7 +255,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
   }, [preview, overrideWarn, me?.id, onChanged, handleReevaluate]);
 
   const formatDate = (iso) => {
-    if (!iso) return '—';
+    if (!iso) return '-';
     const [y, m, d] = iso.split('-').map(n => parseInt(n, 10));
     return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
       day: 'numeric', month: 'short', year: 'numeric',
@@ -671,7 +671,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
                     <span>{preview.summary.unmatched} unmatched PSN{preview.summary.unmatched === 1 ? '' : 's'} (recorded as-is)</span>
                   )}
                   {preview.summary.shiftWorkerSkipped > 0 && (
-                    <span title="Shift workers' historical schedules aren't available — left as 'present' without late/short evaluation">
+                    <span title="Shift workers' historical schedules aren't available - left as 'present' without late/short evaluation">
                       {preview.summary.shiftWorkerSkipped} shift-worker row{preview.summary.shiftWorkerSkipped === 1 ? '' : 's'} not evaluated
                     </span>
                   )}
@@ -822,7 +822,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
                          border: `1px solid ${done.verified > 0 ? '#6EE7B7' : '#FCA5A5'}`,
                        }}>
                     Verified in database: <strong>{done.verified.toLocaleString()}</strong> row{done.verified === 1 ? '' : 's'} now present for {formatDate(done.summary.minDate)} → {formatDate(done.summary.maxDate)}.
-                    {done.verified === 0 && ' — the write reported success but nothing persisted. Tell HR/dev: likely a row-level-security or date issue.'}
+                    {done.verified === 0 && ' - the write reported success but nothing persisted. Tell HR/dev: likely a row-level-security or date issue.'}
                   </div>
                 )}
 
@@ -833,7 +833,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px' }}>
                     <span><strong>{(done.summary.parsed ?? done.written).toLocaleString()}</strong> rows read from file</span>
                     <span><strong>{done.written.toLocaleString()}</strong> written</span>
-                    <span><strong>{done.summary.distinctDates ?? '—'}</strong> dates covered</span>
+                    <span><strong>{done.summary.distinctDates ?? '-'}</strong> dates covered</span>
                     <span><strong>{done.summary.employees.size}</strong> staff</span>
                   </div>
                   {done.summary.skipped > 0 && (
@@ -845,7 +845,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
                     <div style={{ marginTop: 3, color: '#991B1B' }}>
                       <strong>{done.summary.unmatched}</strong> row{done.summary.unmatched === 1 ? '' : 's'} had a PSN not in the directory
                       {done.summary.unmatchedPsns?.length
-                        ? <> — likely a roster typo: <strong>{done.summary.unmatchedPsns.join(', ')}</strong></>
+                        ? <> - likely a roster typo: <strong>{done.summary.unmatchedPsns.join(', ')}</strong></>
                         : null}. These were stored under the raw PSN; please verify the master list.
                     </div>
                   )}
@@ -855,7 +855,7 @@ export default function AttendanceBackfillPanel({ me, employees, embedded = fals
                     </div>
                   )}
                   {done.summary.skipped === 0 && done.summary.unmatched === 0 && (
-                    <div style={{ marginTop: 3, color: '#065F46' }}>✓ No unknown PSNs or skipped rows — clean import.</div>
+                    <div style={{ marginTop: 3, color: '#065F46' }}>✓ No unknown PSNs or skipped rows - clean import.</div>
                   )}
                 </div>
 

@@ -55,7 +55,7 @@ export const CONTENT_W = PAGE_W - (MARGIN_X * 2);
 // ─── formatters ────────────────────────────────────────────────────────────
 
 export function fmtDateLong(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -63,7 +63,7 @@ export function fmtDateLong(iso) {
 }
 
 export function fmtDateShort(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
@@ -92,7 +92,7 @@ export function shortRef(id, prefix = 'LV') {
 }
 
 export function fmtSAR(amount) {
-  if (amount == null || amount === '') return '—';
+  if (amount == null || amount === '') return '-';
   const n = Number(amount);
   if (isNaN(n)) return String(amount);
   return `SAR ${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -270,7 +270,7 @@ export function drawSectionHeader(pdf, y, text) {
 export function drawSingleRow(pdf, y, label, value, { emphasis = false } = {}) {
   const labelW  = 60;
   const valueW  = CONTENT_W - labelW - 4;
-  const wrapped = pdf.splitTextToSize(String(value ?? '—'), valueW);
+  const wrapped = pdf.splitTextToSize(String(value ?? '-'), valueW);
   const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
   const rowH = Math.max(6, lineCount * 4 + 1.5);
   drawLine(pdf, MARGIN_X, y, MARGIN_X + CONTENT_W, y,
@@ -296,8 +296,8 @@ export function drawTwoColTable(pdf, startY, rows) {
   let y = startY;
   for (const row of rows) {
     const [left, right] = row;
-    const leftLines  = left  ? pdf.splitTextToSize(String(left[1]  || '—'), valueW) : [''];
-    const rightLines = right ? pdf.splitTextToSize(String(right[1] || '—'), valueW) : [''];
+    const leftLines  = left  ? pdf.splitTextToSize(String(left[1]  || '-'), valueW) : [''];
+    const rightLines = right ? pdf.splitTextToSize(String(right[1] || '-'), valueW) : [''];
     const lineCount  = Math.max(leftLines.length, rightLines.length, 1);
     const rowH       = Math.max(6, lineCount * 4 + 2);
 
@@ -346,7 +346,7 @@ export function drawTwoColTable(pdf, startY, rows) {
 export function drawLabelValueTable(pdf, startY, rows) {
   let y = startY + 0.5;
   for (const [label, value] of rows) {
-    const wrapped   = pdf.splitTextToSize(String(value || '—'), CONTENT_W - 2);
+    const wrapped   = pdf.splitTextToSize(String(value || '-'), CONTENT_W - 2);
     const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
     // Row = small label line (3mm) + value line(s) + bottom padding (2mm)
     const rowH = 2.8 + (lineCount * 4.2) + 2;

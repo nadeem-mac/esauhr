@@ -130,7 +130,7 @@ export function crossCheckSehhaty({ request, employee, seen }) {
   if (!seen) {
     return {
       allOk: false,
-      mismatches: [{ field: 'all', requested: '—', seen: '—', severity: 'block' }],
+      mismatches: [{ field: 'all', requested: '-', seen: '-', severity: 'block' }],
       notes: ['No verification data entered yet.'],
     };
   }
@@ -186,7 +186,7 @@ export function crossCheckSehhaty({ request, employee, seen }) {
   // visual confirmation that 'this is the right person' is the
   // real check. We just record what was seen.
   if (!seen.name || !seen.name.trim()) {
-    notes.push('No name from Sehhaty entered — HR should confirm visually.');
+    notes.push('No name from Sehhaty entered - HR should confirm visually.');
   }
 
   // Issue date — typically same day as start or 1 day before. Flag
@@ -221,7 +221,7 @@ export function crossCheckSehhaty({ request, employee, seen }) {
   // Doctor and specialty — staff doesn't submit these, so they're
   // record-only. We just take what HR typed in. No comparison.
   if (!seen.doctor || !seen.doctor.trim()) {
-    notes.push('Doctor name not recorded — useful for the audit trail.');
+    notes.push('Doctor name not recorded - useful for the audit trail.');
   }
 
   // Iqama / National ID — must match employee.iqama_id when both are
@@ -285,7 +285,7 @@ export function diagnoseSehhatyCode(input) {
   // Hard format errors — code is unusable as a Sehhaty reference.
   if (norm.length < 4) {
     severity = 'error';
-    messages.push(`Too short — only ${norm.length} character${norm.length === 1 ? '' : 's'}. Sehhaty codes are usually 8+.`);
+    messages.push(`Too short - only ${norm.length} character${norm.length === 1 ? '' : 's'}. Sehhaty codes are usually 8+.`);
   }
   if (!/^[A-Z0-9-]+$/.test(norm)) {
     severity = 'error';
@@ -301,7 +301,7 @@ export function diagnoseSehhatyCode(input) {
   if (severity !== 'error') {
     if (norm.length >= 4 && norm.length < 8) {
       severity = 'warn';
-      messages.push(`Code is ${norm.length} characters — Sehhaty codes are usually 8 or more.`);
+      messages.push(`Code is ${norm.length} characters - Sehhaty codes are usually 8 or more.`);
     }
     if (/^(?:0?5|\+?9665)\d{8}$/.test(norm.replace(/-/g, ''))) {
       severity = 'warn';

@@ -39,16 +39,16 @@ const ymd = (d) => {
   return `${y}-${m}-${dd}`;
 };
 const fmtDate = (s) => {
-  if (!s) return '—';
+  if (!s) return '-';
   const d = new Date(s + (s.length === 10 ? 'T00:00:00' : ''));
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 };
 const fmtShort = (s) => {
-  if (!s) return '—';
+  if (!s) return '-';
   const d = new Date(s + (s.length === 10 ? 'T00:00:00' : ''));
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 };
-const fmtTime = (t) => t ? String(t).slice(0, 5) : '—';
+const fmtTime = (t) => t ? String(t).slice(0, 5) : '-';
 
 // Inclusive calendar-day count between two YYYY-MM-DD strings
 const dayCount = (from, to) => {
@@ -130,7 +130,7 @@ export default function LeaveReport({
 
   const leaveTypeName = (id) => {
     const t = leaveTypes.find(x => x.id === id);
-    return t?.label || t?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '—');
+    return t?.label || t?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '-');
   };
 
   // ── Leave rows for the month ───────────────────────────────────────
@@ -212,9 +212,9 @@ export default function LeaveReport({
   // end date (genuine return evidence). A punch from before/during the
   // leave is not a return, so it's suppressed.
   const fmtPunch = (r) => {
-    if (r.status !== 'returned' && r.status !== 'ended') return '—';
+    if (r.status !== 'returned' && r.status !== 'ended') return '-';
     const lp = lastPunch[r.psn];
-    if (!lp || !r.to || lp.date < r.to) return '—';
+    if (!lp || !r.to || lp.date < r.to) return '-';
     return `${fmtShort(lp.date)} · ${String(lp.time).slice(0, 5)}`;
   };
 
@@ -409,7 +409,7 @@ export default function LeaveReport({
         <td>${esc(p.loc)}</td>
         <td>${esc(fmtShort(p.date))}</td>
         <td><span style="background:${p.type === 'LATE' ? '#FFEDD5' : '#E0E7FF'};color:${p.type === 'LATE' ? '#9A3412' : '#3730A3'};padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700">${p.type}</span></td>
-        <td>${esc(fmtTime(p.from))}–${esc(fmtTime(p.to))}</td>
+        <td>${esc(fmtTime(p.from))}-${esc(fmtTime(p.to))}</td>
         <td style="text-align:right">${p.mins}</td>
         <td>${esc(p.reason)}</td>
         <td${p.overQuota ? ' style="color:#991B1B;font-weight:700"' : ''}>${p.seq} of 3${p.overQuota ? ' ⚠' : ''}</td>
@@ -426,7 +426,7 @@ export default function LeaveReport({
       </tr>`).join('');
 
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<title>Leave & Availability — ${esc(periodLabel)}</title>
+<title>Leave & Availability - ${esc(periodLabel)}</title>
 <style>
   @page { size: A4 landscape; margin: 12mm; }
   * { box-sizing: border-box; }
@@ -453,7 +453,7 @@ export default function LeaveReport({
   <div class="no-print" style="margin-bottom:10px"><button class="pbtn" onclick="window.print()">Print / Save as PDF</button></div>
   <header class="report-header">
     <div class="kicker">Evergreen Shipping Agency Saudi Co. (L.L.C) · ESAU HR</div>
-    <h1>Leave &amp; Availability — ${esc(periodLabel)}</h1>
+    <h1>Leave &amp; Availability - ${esc(periodLabel)}</h1>
     <div class="sub">Who is on leave this month, plus late / early permissions taken</div>
     <div class="meta">
       <span><strong>Generated:</strong> ${esc(new Date().toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }))}</span>
@@ -552,7 +552,7 @@ export default function LeaveReport({
     const dayW = 24;   // 31×24 + ~266px staff cols ≈ A4 landscape width
 
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<title>Leave Calendar — ${esc(periodLabel)}</title>
+<title>Leave Calendar - ${esc(periodLabel)}</title>
 <style>
   @page { size: A4 landscape; margin: 6mm; }
   * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -595,7 +595,7 @@ export default function LeaveReport({
   <div class="no-print" style="margin-bottom:8px"><button class="pbtn" onclick="window.print()">Print / Save as PDF</button></div>
   <header class="report-header">
     <div class="kicker">Evergreen Shipping Agency Saudi Co. (L.L.C) · ESAU HR</div>
-    <h1>Leave Calendar — ${esc(periodLabel)}</h1>
+    <h1>Leave Calendar - ${esc(periodLabel)}</h1>
     <div class="sub">Approved-leave timeline · letter in each bar = type · ◂ ▸ extend past month · Scope: ${esc(scopeLabel)} (${calendarStaff.length})</div>
   </header>
   <div class="legend">${legendItems}<span style="margin-left:6px"><span style="display:inline-block;width:14px;height:10px;border-radius:2px;background:#F3F4F6;border:1px solid #E5E7EB;vertical-align:middle"></span> weekend</span></div>
@@ -682,7 +682,7 @@ export default function LeaveReport({
     const leaveAoa = [['Staff ID','Name','Department','Location','Leave Type','From','To','Days','Half','Status','Last Punch']];
     for (const r of leaveRows) {
       const lp = fmtPunch(r);
-      leaveAoa.push([r.psn, r.name, r.dept, r.loc, r.typeName, r.from, r.to, r.days, r.isHalf ? 'Half' : '', STATUS_LABEL[r.status] || String(r.status).toUpperCase(), lp === '—' ? '' : lp]);
+      leaveAoa.push([r.psn, r.name, r.dept, r.loc, r.typeName, r.from, r.to, r.days, r.isHalf ? 'Half' : '', STATUS_LABEL[r.status] || String(r.status).toUpperCase(), lp === '-' ? '' : lp]);
     }
     const ws1 = XLSX.utils.aoa_to_sheet(leaveAoa);
     styleSheet(XLSX, ws1, leaveAoa, hStyle, c, 9 /*status col*/, {
@@ -850,7 +850,7 @@ export default function LeaveReport({
                     {p.type}
                   </span>
                 </td>
-                <td className="px-2 py-1 font-mono whitespace-nowrap">{fmtTime(p.from)}–{fmtTime(p.to)}</td>
+                <td className="px-2 py-1 font-mono whitespace-nowrap">{fmtTime(p.from)}-{fmtTime(p.to)}</td>
                 <td className="px-2 py-1 text-right">{p.mins}</td>
                 <td className="px-2 py-1">{p.reason}</td>
                 <td className="px-2 py-1" style={p.overQuota ? { color: '#991B1B', fontWeight: 700 } : {}}>

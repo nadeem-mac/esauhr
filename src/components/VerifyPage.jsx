@@ -154,7 +154,7 @@ function PermissionRequestCard({ request }) {
       <Row label="Time window">
         {request.time_from && request.time_to
           ? `${request.time_from} → ${request.time_to}`
-          : '—'}
+          : '-'}
       </Row>
       <Row label="Employee">{request.employee_name || request.employee_id}</Row>
       {request.employee_department && (
@@ -177,7 +177,7 @@ function PermissionRequestCard({ request }) {
 function LeaveRequestCard({ request }) {
   const stage = request.stage || 'unknown';
   const palette = stagePalette(stage);
-  const typeLabel = LEAVE_TYPE_LABEL[request.leave_type_id] || request.leave_type_id || '—';
+  const typeLabel = LEAVE_TYPE_LABEL[request.leave_type_id] || request.leave_type_id || '-';
   const dayCount = Number(request.days || 0);
   const daysLabel = `${dayCount} day${dayCount === 1 ? '' : 's'}${request.is_half_day ? ' (half day)' : ''}`;
   const periodLabel = request.start_date === request.end_date
@@ -245,7 +245,7 @@ function LeaveRequestCard({ request }) {
 // (the loader rejects rows with return_stage != 'approved'), so we
 // can confidently render the ✓ REJOINED status.
 function RejoiningRecordCard({ request }) {
-  const typeLabel = LEAVE_TYPE_LABEL[request.leave_type_id] || request.leave_type_id || '—';
+  const typeLabel = LEAVE_TYPE_LABEL[request.leave_type_id] || request.leave_type_id || '-';
   const periodLabel = request.start_date === request.end_date
     ? fmtDate(request.start_date)
     : `${fmtDate(request.start_date)} → ${fmtDate(request.end_date)}`;
@@ -357,11 +357,11 @@ function stagePalette(stage) {
 }
 
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 function fmtDateTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} · ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 }

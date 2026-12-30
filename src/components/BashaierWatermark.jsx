@@ -73,7 +73,7 @@ export default function BashaierWatermark() {
     <div aria-hidden="true"
          style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 45, overflow: 'hidden' }}>
       <style>{`
-        /* Swirling flight path — weaves up and down while crossing, with
+        /* Swirling flight path - weaves up and down while crossing, with
            rolling rotation, instead of a straight corner-to-corner line. */
         @keyframes bwSwirl {
           0%   { transform: translate(-16vw, 86vh) rotate(0deg)   scale(0.7); opacity: 0; }
@@ -87,7 +87,7 @@ export default function BashaierWatermark() {
           92%  { opacity: 1; }
           100% { transform: translate(122vw, 6vh)  rotate(-8deg)  scale(0.82); opacity: 0; }
         }
-        /* Wing flap — fast flutter (narrow/widen + tiny roll) layered on the
+        /* Wing flap - fast flutter (narrow/widen + tiny roll) layered on the
            inner element so it runs independently of the flight path. */
         @keyframes bwFlap {
           0%, 100% { transform: scaleX(1)    rotate(0deg); }

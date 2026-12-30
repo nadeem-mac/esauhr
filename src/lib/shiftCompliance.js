@@ -198,7 +198,7 @@ export function classifyAssignedDay({
     }
   }
 
-  return { verdict: 'CLEAN', detail: `In ${first.slice(0,5)}, out ${last ? last.slice(0,5) : '—'}` };
+  return { verdict: 'CLEAN', detail: `In ${first.slice(0,5)}, out ${last ? last.slice(0,5) : '-'}` };
 }
 
 /**
@@ -330,7 +330,7 @@ export function summarizeShiftCompliance({
         : empById[mid === '__UNASSIGNED__' ? '' : mid];
       byManagerMap.set(mid, {
         managerId:   mid === '__UNASSIGNED__' ? null : mid,
-        managerName: mgr?.name  || (mid === '__UNASSIGNED__' ? '— No manager on file —' : mid),
+        managerName: mgr?.name  || (mid === '__UNASSIGNED__' ? 'No manager on file' : mid),
         managerEmail: mgr?.email || null,
         totalIssues: 0,
         staff: [],

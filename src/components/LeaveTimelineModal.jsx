@@ -66,7 +66,7 @@ export default function LeaveTimelineModal({ request, empMap = {}, leaveTypes = 
   let stage = rawStage;
   if (!KNOWN_LEAVE_STAGES.has(rawStage)) {
     if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[LeaveTimeline] Unknown stage value:', rawStage, '— rendering as pending_manager');
+      console.warn('[LeaveTimeline] Unknown stage value:', rawStage, 'rendering as pending_manager');
     }
     stage = 'pending_manager';
   }
@@ -148,7 +148,7 @@ export default function LeaveTimelineModal({ request, empMap = {}, leaveTypes = 
         ...s,
         title: s.title?.replace(/Manager review/, 'Final approval'),
         body: s.body || (s.state === 'now'
-          ? 'Awaiting your direct manager — this is the final step.'
+          ? 'Awaiting your direct manager - this is the final step.'
           : null),
       };
     });
@@ -372,12 +372,12 @@ function buildSubsStep(stage, ids, anyDeclined, allAccepted, subDecisions, empMa
   let status, detail;
   if (stage === 'rejected_by_substitute') {
     status = 'rejected';
-    detail = 'A substitute declined — request closed';
+    detail = 'A substitute declined - request closed';
   } else if (anyDeclined) {
     // Decision arrived on the row but stage hasn't transitioned yet;
     // still surface the rejection visually.
     status = 'rejected';
-    detail = 'A substitute declined — request cancelled';
+    detail = 'A substitute declined - request cancelled';
   } else if (stage === 'pending_substitutes') {
     status = 'now';
     detail = 'Waiting for substitutes to confirm coverage';
@@ -449,7 +449,7 @@ function buildManagerStep(stage, request, empMap) {
 
     case 'rejected_by_substitute':
       status = 'next';
-      detail = 'Not reviewed — closed at substitute step';
+      detail = 'Not reviewed - closed at substitute step';
       break;
 
     case 'cancelled':

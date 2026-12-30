@@ -54,18 +54,18 @@ const downloadBlob = (blob, filename) => {
 };
 
 const fmtDate = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const weekdayShort = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short' });
 };
 
 const trimSec = (t) => {
   const m = /^(\d{2}):(\d{2})/.exec(String(t || ''));
-  return m ? `${m[1]}:${m[2]}` : '—';
+  return m ? `${m[1]}:${m[2]}` : '-';
 };
 
 const cell = ({ text, bold, color, fill, width, align, children }) => new TableCell({
@@ -171,21 +171,21 @@ export async function downloadMonthlyAttendanceReport({ employee, empMap = {}, m
     rows: [
       new TableRow({ height: { value: 380, rule: HeightRule.ATLEAST }, children: [
         cell({ text: 'EMPLOYEE',     bold: true, fill: C_PAPER, width: 1800 }),
-        cell({ text: employee.name || '—',                width: 2700 }),
+        cell({ text: employee.name || '-',                width: 2700 }),
         cell({ text: 'PERIOD',       bold: true, fill: C_PAPER, width: 1800 }),
         cell({ text: monthLabel,                          width: 2700, bold: true }),
       ]}),
       new TableRow({ height: { value: 380, rule: HeightRule.ATLEAST }, children: [
         cell({ text: 'PSN',          bold: true, fill: C_PAPER, width: 1800 }),
-        cell({ text: employee.id || '—', width: 2700 }),
+        cell({ text: employee.id || '-', width: 2700 }),
         cell({ text: 'DEPARTMENT',   bold: true, fill: C_PAPER, width: 1800 }),
-        cell({ text: employee.department || '—',          width: 2700 }),
+        cell({ text: employee.department || '-',          width: 2700 }),
       ]}),
       new TableRow({ height: { value: 380, rule: HeightRule.ATLEAST }, children: [
         cell({ text: 'MANAGER',      bold: true, fill: C_PAPER, width: 1800 }),
-        cell({ text: manager?.name || '—',                width: 2700 }),
+        cell({ text: manager?.name || '-',                width: 2700 }),
         cell({ text: 'LOCATION',     bold: true, fill: C_PAPER, width: 1800 }),
-        cell({ text: employee.location || '—',            width: 2700 }),
+        cell({ text: employee.location || '-',            width: 2700 }),
       ]}),
     ],
   });
@@ -240,7 +240,7 @@ export async function downloadMonthlyAttendanceReport({ employee, empMap = {}, m
         children: [new Paragraph({
           alignment: AlignmentType.CENTER,
           children: [new TextRun({
-            text: 'No attendance incidents recorded for this period — clean record.',
+            text: 'No attendance incidents recorded for this period - clean record.',
             italics: true, color: C_BRAND, size: 22,
           })],
         })],
@@ -250,13 +250,13 @@ export async function downloadMonthlyAttendanceReport({ employee, empMap = {}, m
     rows.forEach(r => {
       const punch = r.violation_type === 'late' ? trimSec(r.punch_in_time)
                   : r.violation_type === 'early_leave' ? trimSec(r.punch_out_time)
-                  : '—';
-      const sched = r.scheduled_start ? `${trimSec(r.scheduled_start)} → ${trimSec(r.scheduled_end)}` : '—';
+                  : '-';
+      const sched = r.scheduled_start ? `${trimSec(r.scheduled_start)} → ${trimSec(r.scheduled_end)}` : '-';
       timelineRows.push(new TableRow({ height: { value: 320, rule: HeightRule.ATLEAST }, children: [
         cell({ text: fmtDate(r.violation_date), width: 1500 }),
         cell({ text: weekdayShort(r.violation_date), width: 900 }),
         cell({ text: TYPE_LABELS[r.violation_type] || r.violation_type, width: 2400 }),
-        cell({ text: r.minutes_off ? String(r.minutes_off) : '—', width: 1100, align: AlignmentType.CENTER }),
+        cell({ text: r.minutes_off ? String(r.minutes_off) : '-', width: 1100, align: AlignmentType.CENTER }),
         cell({ text: punch, width: 1300 }),
         cell({ text: sched, width: 1800 }),
       ]}));
@@ -279,7 +279,7 @@ export async function downloadMonthlyAttendanceReport({ employee, empMap = {}, m
         text: overThreshold
           ? `This employee has reached the company review threshold (5 distinct days with attendance incidents in a calendar month). The case is referred for HR review and may affect the monthly attendance evaluation score.`
           : (total > 0
-              ? `Total of ${total} incident${total === 1 ? '' : 's'} across ${distinctDays} day${distinctDays === 1 ? '' : 's'} this month — within the ESAU monthly threshold of 5 days. Continued monitoring.`
+              ? `Total of ${total} incident${total === 1 ? '' : 's'} across ${distinctDays} day${distinctDays === 1 ? '' : 's'} this month - within the ESAU monthly threshold of 5 days. Continued monitoring.`
               : `Clean attendance record for this period.`),
         size: 20, color: C_INK,
       })],
@@ -310,12 +310,12 @@ export async function downloadMonthlyAttendanceReport({ employee, empMap = {}, m
         ]}),
         cell({ children: [
           new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '', size: 18 })]}),
-          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: employee.name || '—', bold: true, size: 20 })]}),
-          new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: employee.id || '—', size: 16, color: C_INK })]}),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: employee.name || '-', bold: true, size: 20 })]}),
+          new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: employee.id || '-', size: 16, color: C_INK })]}),
         ]}),
         cell({ children: [
           new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '', size: 18 })]}),
-          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: manager?.name || '—', bold: true, size: 20 })]}),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: manager?.name || '-', bold: true, size: 20 })]}),
           new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: manager?.id || '', size: 16, color: C_INK })]}),
         ]}),
       ]}),

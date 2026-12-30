@@ -355,7 +355,7 @@ export default function PersonalDashboard({
         </p>
         <p className="text-sm mt-3" style={{ color: '#0A0A0A' }}>
           {nextLeave
-            ? <>You're off on <strong>{fmtDate(new Date(nextLeave.start_date))}</strong> — that's in <strong>{daysFromNow(nextLeave.start_date)}</strong>.</>
+            ? <>You're off on <strong>{fmtDate(new Date(nextLeave.start_date))}</strong> - that's in <strong>{daysFromNow(nextLeave.start_date)}</strong>.</>
             : pendingCount > 0
               ? <>You have <strong>{pendingCount}</strong> request{pendingCount === 1 ? '' : 's'} awaiting decision.</>
               : 'No upcoming approved leave on the books.'}
@@ -441,8 +441,8 @@ export default function PersonalDashboard({
           label="NEXT VACATION" icon={Plane}
           stat={nextLeave ? labelForType(nextLeave.leave_type_id, leaveTypes).split(' ')[0] : 'None'}
           desc={nextLeave
-            ? `${fmtDate(new Date(nextLeave.start_date))} — ${fmtDate(new Date(nextLeave.end_date))}`
-            : 'Plan your next break — request anytime.'}
+            ? `${fmtDate(new Date(nextLeave.start_date))} - ${fmtDate(new Date(nextLeave.end_date))}`
+            : 'Plan your next break - request anytime.'}
           smallStat
         />
         <ColorTile
@@ -455,14 +455,14 @@ export default function PersonalDashboard({
           accent="#FF4E6A"
           label="LATE ARRIVAL" icon={Sunrise}
           stat={lateUsed} unit={`h / ${PERMISSION_QUOTA.monthlyHours}h`}
-          desc={permQuotaDone ? '⚠ Quota completed — none left this month.' : 'Combined cap: late + early. 3 occurrences.'}
+          desc={permQuotaDone ? '⚠ Quota completed - none left this month.' : 'Combined cap: late + early. 3 occurrences.'}
           progress={Math.min(100, (lateUsed/PERMISSION_QUOTA.monthlyHours)*100)}
         />
         <ColorTile
           accent="#DB2777"
           label="EARLY LEAVING" icon={Sunset}
           stat={earlyUsed} unit="h used"
-          desc={permQuotaDone ? '⚠ Quota completed — none left this month.' : 'Shared bucket with late arrivals this month.'}
+          desc={permQuotaDone ? '⚠ Quota completed - none left this month.' : 'Shared bucket with late arrivals this month.'}
           progress={Math.min(100, (earlyUsed/PERMISSION_QUOTA.monthlyHours)*100)}
         />
         {/* EID SHIFTS — only renders when the staff has at least one
@@ -476,7 +476,7 @@ export default function PersonalDashboard({
           const nextLabel = new Date(next.shift_date).toLocaleDateString('en-GB', {
             weekday: 'short', day: '2-digit', month: 'short',
           });
-          const timeLabel = `${(next.clock_in_time || '').slice(0, 5)}–${(next.clock_out_time || '').slice(0, 5)}`;
+          const timeLabel = `${(next.clock_in_time || '').slice(0, 5)}-${(next.clock_out_time || '').slice(0, 5)}`;
           const totalHours = upcomingHolidayShifts.reduce(
             (sum, s) => sum + Number(s.expected_hours || 0), 0
           );
@@ -525,7 +525,7 @@ export default function PersonalDashboard({
             <Calendar className="w-4 h-4" style={{ color: '#1F4530' }} />
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm" style={{ color: '#1F4530' }}>
-                Shift schedule — awaiting your acknowledgment
+                Shift schedule - awaiting your acknowledgment
               </div>
               <div className="text-xs mt-0.5" style={{ color: '#1F4530' }}>
                 {(() => {
@@ -555,13 +555,13 @@ export default function PersonalDashboard({
               return (
                 <li key={s.id} className="px-5 py-2.5 flex items-center gap-3 text-sm" style={{ color: '#1F4530' }}>
                   <span className="font-medium" style={{ minWidth: 56 }}>{dow} {pretty}</span>
-                  <span className="opacity-80 tabular-nums">{trim(s.start_time)} – {trim(s.end_time)}</span>
+                  <span className="opacity-80 tabular-nums">{trim(s.start_time)} - {trim(s.end_time)}</span>
                 </li>
               );
             })}
             {pendingShifts.length > 3 && (
               <li className="px-5 py-2 text-xs" style={{ color: '#1F4530' }}>
-                + {pendingShifts.length - 3} more shift{pendingShifts.length - 3 === 1 ? '' : 's'} — open to see all
+                + {pendingShifts.length - 3} more shift{pendingShifts.length - 3 === 1 ? '' : 's'} - open to see all
               </li>
             )}
           </ul>
@@ -666,7 +666,7 @@ function TodayBanner({ me, requests, permissions, leaveTypes }) {
             </span>
             <span className="opacity-70"> approved for </span>
             {p.time_from && p.time_to
-              ? <span className="font-mono text-xs">{p.time_from}–{p.time_to}</span>
+              ? <span className="font-mono text-xs">{p.time_from}-{p.time_to}</span>
               : <span className="opacity-60">today</span>}
             {p.reason && <span className="opacity-60 text-xs"> · {p.reason}</span>}
           </div>
@@ -782,7 +782,7 @@ function TenureTile({ me }) {
             lineHeight: 1.05, marginTop: '8px', fontWeight: 500,
             letterSpacing: '-0.02em',
           }}>
-            —
+
           </div>
           <div className="text-[11px] mt-1 leading-snug" style={{ color: '#1F1B16', opacity: 0.65 }}>
             Joining date not on file. Ask HR to update your profile.
@@ -817,7 +817,7 @@ function TenureTile({ me }) {
   // otherwise just show the standard 'joined X · Y days to anniversary'.
   let subline;
   if (willCross5) {
-    subline = `In ${daysToAnniv} day${daysToAnniv === 1 ? '' : 's'} you cross 5 years — annual leave bumps to 30 days.`;
+    subline = `In ${daysToAnniv} day${daysToAnniv === 1 ? '' : 's'} you cross 5 years - annual leave bumps to 30 days.`;
   } else if (willCross10) {
     subline = `In ${daysToAnniv} day${daysToAnniv === 1 ? '' : 's'} you cross 10 years of service.`;
   } else if (isAnnivSoon) {
@@ -991,7 +991,7 @@ function RecentActivityTile({ leaves = [], permissions = [] }) {
       if (!s) return label;
       const sStr = s.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
       return e
-        ? `${label} · ${sStr}–${e.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`
+        ? `${label} · ${sStr}-${e.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`
         : `${label} · ${sStr}`;
     };
     const fmtPermLabel = (p) => {

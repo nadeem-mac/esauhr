@@ -27,9 +27,9 @@ export const DEFAULT_TEMPLATES = {
     name:     'BASHAIER ALI',
     company:  'Evergreen Shipping Agency Saudi Co.,(L.L.C)',
     unit:     'ESAU - SADMN SUP/ HR DEPT',
-    address:  'P.O.Box : 1008,  DAMMAM – 31431, K.S.A',
+    address:  'P.O.Box : 1008,  DAMMAM - 31431, K.S.A',
     whatsapp: '966-54 320 9694',
-    tel:      '966-013 813 8563 – Ext 8543',
+    tel:      '966-013 813 8563 - Ext 8543',
     email:    'bashaier.alsubaie@evergreen-shipping.com.sa',
   },
   subject_prefixes: {

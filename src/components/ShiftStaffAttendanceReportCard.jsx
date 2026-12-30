@@ -45,21 +45,21 @@ import { renderHrSignature, renderHrSignatureHtml } from '../lib/emailTemplates.
 // ─── helpers ───────────────────────────────────────────────────────────────
 
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
   });
 }
 
 function fmtDateLong(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleDateString('en-GB', {
     weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
   });
 }
 
 function fmtTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   // Punch columns are stored as 'HH:MM:SS' or a full ISO timestamp.
   // Handle both: if the value lacks a 'T', treat as time-only.
   if (typeof iso === 'string' && !iso.includes('T') && iso.includes(':')) {
@@ -71,7 +71,7 @@ function fmtTime(iso) {
 }
 
 function fmtHoursMins(minutes) {
-  if (minutes == null || isNaN(minutes)) return '—';
+  if (minutes == null || isNaN(minutes)) return '-';
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
   if (h === 0 && m === 0) return '0h';
@@ -160,7 +160,7 @@ function detailedStatusLabel(row) {
     case 'iddah_leave':       return 'Iddah leave';
     case 'off_day':           return 'Off day';
     case 'off_roster':        return 'Off roster';
-    default:                  return row.status || '—';
+    default:                  return row.status || '-';
   }
 }
 
@@ -407,7 +407,7 @@ function fmtShiftWindow(start, end) {
   const s = start ? String(start).slice(0, 5) : null;
   const e = end   ? String(end).slice(0, 5)   : null;
   if (!s && !e) return null;
-  if (!s || !e)  return `${s || '—'}  →  ${e || '—'}`;
+  if (!s || !e)  return `${s || '-'}  →  ${e || '-'}`;
   const sMin = timeToMinutes(s);
   const eMin = timeToMinutes(e);
   const overnight = sMin != null && eMin != null && eMin < sMin;
@@ -488,7 +488,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
       alert(`No email address on file for ${emp.name}'s manager. Update the manager's email on their employee record first.`);
       return;
     }
-    const periodLabel = `${fmtDate(from)} – ${fmtDate(to)}`;
+    const periodLabel = `${fmtDate(from)} - ${fmtDate(to)}`;
     const lines = [];
     lines.push(`Dear ${salutationFor(manager)},`);
     lines.push('');
@@ -499,18 +499,18 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
     if (summary.problemRows.length > 0) {
       lines.push('Anomalies:');
       for (const r of summary.problemRows) {
-        const tIn  = fmtTime(r.first_punch) || '—';
-        const tOut = fmtTime(r.last_punch)  || '—';
+        const tIn  = fmtTime(r.first_punch) || '-';
+        const tOut = fmtTime(r.last_punch)  || '-';
         const tot  = fmtHoursMins(r.total_minutes);
         lines.push(`  • ${fmtDateLong(r.attendance_date)}   In: ${tIn}   Out: ${tOut}   Total: ${tot}   ${detailedStatusLabel(r)}`);
       }
       lines.push('');
     }
-    lines.push('Day-to-day supervision stays with you as their line manager — please let me know if any of these need to be formalised into a notice from HR side.');
+    lines.push('Day-to-day supervision stays with you as their line manager - please let me know if any of these need to be formalised into a notice from HR side.');
     lines.push('');
     lines.push(renderHrSignature());
 
-    const subject = `Attendance review – ${emp.name} (${emp.id}) · ${periodLabel}`;
+    const subject = `Attendance review - ${emp.name} (${emp.id}) · ${periodLabel}`;
     const body    = lines.join('\n');
     const href    = `mailto:${encodeURIComponent(manager.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = href;
@@ -524,14 +524,14 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
     const hdr = me?.id === 'H94830' ? { bg: '#F7C5D0', fg: '#0A0A0A' } : { bg: '#2D5F3F', fg: '#FFFFFF' };
     const emp     = summary.emp;
     const manager = emp.manager_id ? empMap[emp.manager_id] : null;
-    const periodLabel = `${fmtDate(from)} – ${fmtDate(to)}`;
+    const periodLabel = `${fmtDate(from)} - ${fmtDate(to)}`;
     const rowsHtml = (summary.problemRows.length ? summary.problemRows : summary.rows).map((r, i) => {
       const bg = i % 2 === 0 ? '#FFFFFF' : '#F7F7F2';
       return `<tr>
         <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;font-weight:600;color:#1F2937">${escapeHtml(fmtDateLong(r.attendance_date))}</td>
-        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml((r.noShiftAssigned ? '—' : (fmtShiftWindow(r.expected_start, r.expected_end) || '—')))}</td>
-        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml(fmtTime(r.effective_in) || '—')}</td>
-        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml(fmtTime(r.effective_out) || '—')}</td>
+        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml((r.noShiftAssigned ? '-' : (fmtShiftWindow(r.expected_start, r.expected_end) || '-')))}</td>
+        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml(fmtTime(r.effective_in) || '-')}</td>
+        <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml(fmtTime(r.effective_out) || '-')}</td>
         <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};white-space:nowrap;color:#1F2937">${escapeHtml(fmtHoursMins(r.total_minutes))}</td>
         <td style="padding:1px 8px;border:1px solid #D1D5DB;font-size:10pt;background:${bg};color:#1F2937">${escapeHtml(detailedStatusLabel(r))}</td>
       </tr>`;
@@ -546,10 +546,10 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
     </tr></thead>
     <tbody>${rowsHtml}</tbody>
   </table>
-  <p style="margin:14px 0 12px 0">Day-to-day supervision stays with you as their line manager — please let me know if any of these need to be formalised into a notice from HR side.</p>
+  <p style="margin:14px 0 12px 0">Day-to-day supervision stays with you as their line manager - please let me know if any of these need to be formalised into a notice from HR side.</p>
   ${renderHrSignatureHtml()}
 </div>`;
-    const plain = `Attendance review – ${emp.name} (${emp.id}) · ${periodLabel}`;
+    const plain = `Attendance review - ${emp.name} (${emp.id}) · ${periodLabel}`;
     try {
       if (navigator.clipboard && window.ClipboardItem) {
         await navigator.clipboard.write([new window.ClipboardItem({
@@ -928,7 +928,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
   const handlePrint = () => {
     const html = renderReportHtml({ summaries: reportSummaries, from, to, me, holidays });
     const w = window.open('', '_blank');
-    if (!w) { alert('Pop-up blocked — allow pop-ups to print/save as PDF.'); return; }
+    if (!w) { alert('Pop-up blocked - allow pop-ups to print/save as PDF.'); return; }
     w.document.write(html);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 400);
@@ -1128,14 +1128,14 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
           values: [
             idx + 1, s.emp.name, s.isShift ? 'SHIFT' : (s.is84 ? '8-4' : ''), s.emp.id,
             s.emp.department || '', s.emp.location || '',
-            (tr?.noShiftAssigned ? '—' : (fmtShiftWindow(tr?.expected_start, tr?.expected_end) || '')),
+            (tr?.noShiftAssigned ? '-' : (fmtShiftWindow(tr?.expected_start, tr?.expected_end) || '')),
             checkIn, lms, statusText,
           ],
           rightCols: [1],
           style,
         };
       });
-      buildSheet(sheetName1, `Today — Morning roll-call · ${fmtDate(t)} (as of ${clock}) · sign-outs finalize end-of-day`, rcHeaders, rcRows, [4, 5, 6, 7, 8, 9, 10], 'FF0F4C2A');
+      buildSheet(sheetName1, `Today - Morning roll-call · ${fmtDate(t)} (as of ${clock}) · sign-outs finalize end-of-day`, rcHeaders, rcRows, [4, 5, 6, 7, 8, 9, 10], 'FF0F4C2A');
 
       // Sheet 2 — Yesterday full detail (the complete previous working day).
       const yHeaders = ['#','Employee','Shift','PSN','Department','Location','Date','Day','Assigned shift','Check in','Check Out','Total (h:m)','Late (mm:ss)','Status'];
@@ -1172,7 +1172,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
             yN, s.emp.name, s.isShift ? 'SHIFT' : (s.is84 ? '8-4' : ''), s.emp.id,
             s.emp.department || '', s.emp.location || '',
             fmtDate(r.attendance_date), fmtDay(r.attendance_date),
-            (r.noShiftAssigned ? '—' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')),
+            (r.noShiftAssigned ? '-' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')),
             fmtTime(r.effective_in) || '', (fmtTime(r.effective_out) ? fmtTime(r.effective_out) + (r.isOvernight ? ' (+1)' : '') : ''),
             fmtHoursMins(r.total_minutes), lms, statusText,
           ],
@@ -1183,7 +1183,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
       if (yRows.length) {
         yRows.push({ subtotal: true, values: ['', `${yN} staff`, '', '', '', '', fmtDate(yday), '', '', '', 'TOTAL →', fmtHoursMins(ySumMin), fmtLateSec(ySumLate), ''], rightCols: [] });
       }
-      buildSheet(sheetName2, `Yesterday — Full attendance · ${fmtDate(yday)}`, yHeaders, yRows, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'FFB45309');
+      buildSheet(sheetName2, `Yesterday - Full attendance · ${fmtDate(yday)}`, yHeaders, yRows, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 'FFB45309');
 
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1261,7 +1261,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
             dN, s.emp.name, s.isShift ? 'SHIFT' : (s.is84 ? '8-4' : ''), s.emp.id,
             s.emp.department || '', s.emp.location || '',
             fmtDate(r.attendance_date), fmtDay(r.attendance_date),
-            (r.noShiftAssigned ? '—' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')),
+            (r.noShiftAssigned ? '-' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')),
             fmtTime(r.effective_in) || '', (fmtTime(r.effective_out) ? fmtTime(r.effective_out) + (r.isOvernight ? ' (+1)' : '') : ''),
             fmtHoursMins(r.total_minutes), lms, statusText,
           ],
@@ -1281,7 +1281,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
         rightCols: [],
       });
     }
-    buildSheet('Detail', `Attendance Report — ${fmtDate(from)} to ${fmtDate(to)}`, detHeaders, detRows, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    buildSheet('Detail', `Attendance Report - ${fmtDate(from)} to ${fmtDate(to)}`, detHeaders, detRows, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
 
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1329,7 +1329,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
         else if (tr && /_leave$/.test(tr.status || '')) leaveCount += 1;
         else if (!holidays.has(t)) notIn += 1;
       });
-      subject = `Daily Attendance — ${fmtDate(t)} (morning roll-call + ${fmtDate(yday)} full)`;
+      subject = `Daily Attendance - ${fmtDate(t)} (morning roll-call + ${fmtDate(yday)} full)`;
       lines.push('Dear Mr. John,');
       lines.push('');
       lines.push(`Please find today's morning attendance for check-in time as of ${clock} (${dayDate(t)}). Sign-outs and total hours finalise at end of day, so this report shows arrivals only.`);
@@ -1338,18 +1338,18 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
       lines.push('');
       lines.push(`Please see the attached Excel file which has two sheets: "${sheet1}" (arrivals) and "${sheet2}", the complete report for ${dayDate(yday)} (in/out, total hours, late and early departures).`);
     } else {
-      const periodLabel = from === to ? fmtDateLong(from) : `${fmtDate(from)} – ${fmtDate(to)}`;
+      const periodLabel = from === to ? fmtDateLong(from) : `${fmtDate(from)} - ${fmtDate(to)}`;
       const scopeLabel = reportScope === 'all'
         ? `all ${reportSummaries.length} staff`
         : reportScope === 'shift_only'
           ? `${reportSummaries.length} shift staff`
           : (reportSummaries[0]?.emp ? `${reportSummaries[0].emp.name} (${reportSummaries[0].emp.id})` : 'selected staff');
-      subject = `Attendance Report — ${from === to ? fmtDate(from) : `${fmtDate(from)} to ${fmtDate(to)}`}`;
+      subject = `Attendance Report - ${from === to ? fmtDate(from) : `${fmtDate(from)} to ${fmtDate(to)}`}`;
       lines.push('Dear Mr. John,');
       lines.push('');
       lines.push(`Please find a brief attendance summary for ${periodLabel}, covering ${scopeLabel}. The detailed report (Excel) is attached.`);
       lines.push('');
-      lines.push('(The Excel report has just been downloaded to your device — please attach it before sending.)');
+      lines.push('(The Excel report has just been downloaded to your device - please attach it before sending.)');
       lines.push('');
       lines.push('Kindly let me know if you would like any specific day or employee expanded.');
     }
@@ -1404,15 +1404,15 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
         // next-day out (effective_out) as a real out, else we'd falsely
         // flag the attended overnight shift as "No out-punch".
         const hasIn = !!yr.first_punch, hasOut = !!yr.last_punch || (yr.isOvernight && !!yr.effective_out);
-        if (hasIn && !hasOut)      missed.push({ emp: s.emp, label: 'No out-punch', detail: `In ${fmtTime(yr.first_punch) || '—'}` });
-        else if (!hasIn && hasOut) missed.push({ emp: s.emp, label: 'No in-punch',  detail: `Out ${fmtTime(yr.last_punch) || '—'}` });
+        if (hasIn && !hasOut)      missed.push({ emp: s.emp, label: 'No out-punch', detail: `In ${fmtTime(yr.first_punch) || '-'}` });
+        else if (!hasIn && hasOut) missed.push({ emp: s.emp, label: 'No in-punch',  detail: `Out ${fmtTime(yr.last_punch) || '-'}` });
         else if (yr.isOvernight && yr.status === 'short')
           early.push({ emp: s.emp, out: fmtTime(yr.effective_out), exp: fmtTime(yr.expected_end), early: Number(yr.early_leave_minutes) || 0 });
         else if (yr.last_punch && !yr._approvedEarly && _isEarlyMR(yr))
           early.push({ emp: s.emp, out: fmtTime(yr.last_punch), exp: fmtTime(yr.expected_end), early: Number(yr.early_leave_minutes) || Math.max(0, Math.round(((_toSecMR(yr.expected_end) || 0) - (_toSecMR(yr.last_punch) || 0)) / 60)) });
       }
       if (s.isShift) {
-        shift.push({ emp: s.emp, in: tr ? (fmtTime(tr.first_punch) || '—') : '—', out: tr ? (fmtTime(tr.last_punch) || '—') : '—', status: tr ? detailedStatusLabel(tr) : 'No data' });
+        shift.push({ emp: s.emp, in: tr ? (fmtTime(tr.first_punch) || '-') : '-', out: tr ? (fmtTime(tr.last_punch) || '-') : '-', status: tr ? detailedStatusLabel(tr) : 'No data' });
       }
     });
     return { late, early, missed, shift };
@@ -1422,7 +1422,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
   const buildMorningEmail = () => {
     const t = to, y = from;
     const hdr = me?.id === 'H94830' ? { bg: '#F7C5D0', fg: '#0A0A0A' } : { bg: '#2D5F3F', fg: '#FFFFFF' };
-    const dept = (e) => `${e.department || '—'}${e.location ? ' · ' + e.location : ''}`;
+    const dept = (e) => `${e.department || '-'}${e.location ? ' · ' + e.location : ''}`;
     // Same roll-call counts + sheet labels the mailto email uses, so both
     // read identically. (Nadeem 2026-06-13)
     const clock = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -1499,7 +1499,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
           + dcell(s.emp.location || '')
           + dcell(fmtDate(r.attendance_date))
           + dcell(fmtDayShort(r.attendance_date))
-          + dcell((r.noShiftAssigned ? '—' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')), { center: true })
+          + dcell((r.noShiftAssigned ? '-' : (fmtShiftWindow(r.expected_start, r.expected_end) || '')), { center: true })
           + dcell(fmtTime(r.effective_in) || '', { center: true })
           + dcell(checkOut, { center: true })
           + dcell(fmtHoursMins(r.total_minutes), totalC ? { bg: totalC.bg, fg: totalC.fg, bold: true, center: true } : { center: true })
@@ -1561,7 +1561,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
   <p style="margin:0">&nbsp;</p>
   ${renderHrSignatureHtml()}
 </div>`;
-    const plain = `Daily attendance — ${fmtDateLong(t)}`;
+    const plain = `Daily attendance - ${fmtDateLong(t)}`;
     return { html, plain };
   };
 
@@ -1670,7 +1670,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
             <div className="text-sm font-semibold truncate" style={{ color: 'var(--ink)' }}>Morning report (John)</div>
             <div className="text-[11px] opacity-70 truncate">
               {active
-                ? `${morningData.late.length} late · ${morningData.early.length} early · ${morningData.missed.length} missed — today's arrivals`
+                ? `${morningData.late.length} late · ${morningData.early.length} early · ${morningData.missed.length} missed - today's arrivals`
                 : 'Updates automatically on each daily upload'}
             </div>
           </div>
@@ -1691,7 +1691,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
               <div className="px-5 sm:px-6 py-4 rounded-t-2xl flex items-start justify-between gap-3"
                    style={{ background: `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT}DD 100%)`, color: '#fff' }}>
                 <div>
-                  <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— MORNING REPORT</div>
+                  <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">MORNING REPORT</div>
                   <h2 className="text-xl font-serif">Morning report (John)</h2>
                   <div className="text-[11px] opacity-80 mt-0.5">{fmtDateLong(to)} arrivals · {fmtDateLong(from)} detail</div>
                 </div>
@@ -1706,7 +1706,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                 {!loading && !todayHas && (
                   <div className="text-[11px] mb-3 p-2.5 rounded-lg"
                        style={{ background: '#FEF3C7', color: '#7C2D12', border: '1px solid #F59E0B' }}>
-                    No time card uploaded for today yet. Upload today's Time Card in the Attendance tab — this report updates automatically.
+                    No time card uploaded for today yet. Upload today's Time Card in the Attendance tab - this report updates automatically.
                   </div>
                 )}
 
@@ -1734,7 +1734,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                   <div className="mb-4 rounded-xl border overflow-hidden" style={{ borderColor: ACCENT_BD }}>
                     <div className="px-3 py-2 flex items-center justify-between gap-2"
                          style={{ background: ACCENT_BG, borderBottom: `1px solid ${ACCENT_BD}` }}>
-                      <span className="text-[11px] font-bold" style={{ color: ACCENT }}>Email preview — exactly what pastes into Outlook</span>
+                      <span className="text-[11px] font-bold" style={{ color: ACCENT }}>Email preview - exactly what pastes into Outlook</span>
                       <span className="flex items-center gap-1.5">
                         <button type="button" onClick={copyMorningHtml}
                                 className="text-[11px] font-semibold px-2.5 py-1 rounded-lg inline-flex items-center gap-1"
@@ -1755,13 +1755,13 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   <MiniTable title={`Today's late arrivals`} heads={['Name', 'In', 'Exp', 'Late']} rows={morningData.late}
                     render={(r) => (<>
-                      <td className="py-1 pr-2 font-medium">{r.emp.name}</td><td className="py-1 pr-2">{r.in || '—'}</td>
-                      <td className="py-1 pr-2">{r.exp || '—'}</td><td className="py-1" style={{ color: '#854F0B', fontWeight: 600 }}>{r.late}m</td>
+                      <td className="py-1 pr-2 font-medium">{r.emp.name}</td><td className="py-1 pr-2">{r.in || '-'}</td>
+                      <td className="py-1 pr-2">{r.exp || '-'}</td><td className="py-1" style={{ color: '#854F0B', fontWeight: 600 }}>{r.late}m</td>
                     </>)} />
                   <MiniTable title={`Yesterday early departures`} heads={['Name', 'Out', 'End', 'Early']} rows={morningData.early}
                     render={(r) => (<>
-                      <td className="py-1 pr-2 font-medium">{r.emp.name}</td><td className="py-1 pr-2">{r.out || '—'}</td>
-                      <td className="py-1 pr-2">{r.exp || '—'}</td><td className="py-1" style={{ color: '#9D174D', fontWeight: 600 }}>{r.early}m</td>
+                      <td className="py-1 pr-2 font-medium">{r.emp.name}</td><td className="py-1 pr-2">{r.out || '-'}</td>
+                      <td className="py-1 pr-2">{r.exp || '-'}</td><td className="py-1" style={{ color: '#9D174D', fontWeight: 600 }}>{r.early}m</td>
                     </>)} />
                   <MiniTable title={`Yesterday missed punches`} heads={['Name', 'Issue', 'Punch']} rows={morningData.missed}
                     render={(r) => (<>
@@ -1825,7 +1825,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
             type="button"
             onClick={async () => { await handleExcel(); emailJohn(); }}
             disabled={!searched || loading || reportSummaries.length === 0}
-            title="Downloads the Excel report, then opens a prefilled email to Mr. John — attach the downloaded file before sending."
+            title="Downloads the Excel report, then opens a prefilled email to Mr. John - attach the downloaded file before sending."
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition disabled:opacity-50"
             style={{ background: '#0F4C2A', color: '#FFFFFF' }}>
             <Mail className="w-3.5 h-3.5" />
@@ -1890,7 +1890,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
           <div>
             <div className="text-sm font-semibold">No time card uploaded for today ({fmtDate(today)})</div>
             <div className="text-[11px] mt-0.5">
-              There's no attendance data for today yet. Please upload today's time card (Upload Time Card) first, then search again — otherwise today will be blank in the report.
+              There's no attendance data for today yet. Please upload today's time card (Upload Time Card) first, then search again - otherwise today will be blank in the report.
             </div>
           </div>
         </div>
@@ -1960,11 +1960,11 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                         <span style={{ background: '#1D4ED8', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 999, letterSpacing: '.04em' }}>SHIFT</span>
                       )}
                       {!s.isShift && s.is84 && (
-                        <span style={{ background: '#D97706', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 999, letterSpacing: '.04em' }}>8–4</span>
+                        <span style={{ background: '#D97706', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 999, letterSpacing: '.04em' }}>8-4</span>
                       )}
                     </div>
                     <div className="text-[10px] flex items-center gap-2 flex-wrap mt-0.5" style={{ color: '#1F1B16' }}>
-                      <span>{s.emp.id} · {s.emp.department || '—'} · {s.emp.location || '—'}</span>
+                      <span>{s.emp.id} · {s.emp.department || '-'} · {s.emp.location || '-'}</span>
                       {manager && (
                         <span className="opacity-70">· Manager: {manager.name}</span>
                       )}
@@ -2081,7 +2081,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                                       : r._approvedEarly ? (r._remark || 'Approved early-out')
                                       : detailedStatusLabel(r);
                           const isSilent = !!r._synthetic && !r._mgt;
-                          const shift = r.noShiftAssigned ? '—' : fmtShiftWindow(r.expected_start, r.expected_end);
+                          const shift = r.noShiftAssigned ? '-' : fmtShiftWindow(r.expected_start, r.expected_end);
                           return (
                             <tr key={r.attendance_date}
                                 className="border-t"
@@ -2099,7 +2099,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                                 )}
                               </td>
                               <td className="py-1.5 pr-2 font-mono" style={{ color: shift ? '#1F1B16' : '#9CA3AF' }}>
-                                {shift || '—'}
+                                {shift || '-'}
                               </td>
                               <td className="py-1.5 pr-2 font-mono">
                                 {fmtTime(r.effective_in)}
@@ -2130,7 +2130,7 @@ export default function ShiftStaffAttendanceReportCard({ employees = [], me, com
                                 {r.isShiftDay ? (
                                   <ComplianceDots row={r} />
                                 ) : (
-                                  <span className="text-[10px]" style={{ color: '#9CA3AF' }}>—</span>
+                                  <span className="text-[10px]" style={{ color: '#9CA3AF' }}>-</span>
                                 )}
                               </td>
                             </tr>
@@ -2186,18 +2186,18 @@ function renderReportHtml({ summaries, from, to, me, holidays = new Map() }) {
     sN += 1;
     const lateRow = s.rows.find(r => r.status === 'late');
     const punchRow = lateRow || [...s.rows].reverse().find(r => r.first_punch) || s.rows[s.rows.length - 1] || null;
-    const checkIn = punchRow ? (fmtTime(punchRow.effective_in || punchRow.first_punch) || '—') : '—';
+    const checkIn = punchRow ? (fmtTime(punchRow.effective_in || punchRow.first_punch) || '-') : '-';
     const lms = punchRow ? lateMMSS(punchRow) : '';
     return `<tr class="${s.isShift ? 'shiftrow' : ''}">
       <td class="num">${sN}</td>
       <td class="name">${escapeHtml(s.emp.name)}</td>
       <td class="ctr">${s.isShift ? '<span class="shift-badge">SHIFT</span>' : ''}</td>
       <td class="ctr mono">${escapeHtml(s.emp.id)}</td>
-      <td class="ctr">${escapeHtml(s.emp.department || '—')}</td>
-      <td class="ctr">${escapeHtml(s.emp.location || '—')}</td>
+      <td class="ctr">${escapeHtml(s.emp.department || '-')}</td>
+      <td class="ctr">${escapeHtml(s.emp.location || '-')}</td>
       <td class="ctr mono">${escapeHtml(checkIn)}</td>
       <td class="num red">${escapeHtml(lms)}</td>
-      <td class="num ${compCls(s.compliancePct)}">${s.compliancePct != null ? s.compliancePct + '%' : '—'}</td>
+      <td class="num ${compCls(s.compliancePct)}">${s.compliancePct != null ? s.compliancePct + '%' : '-'}</td>
       <td class="num">${s.daysShort ? s.daysShort : ''}</td>
     </tr>`;
   }).join('');
@@ -2237,7 +2237,7 @@ function renderReportHtml({ summaries, from, to, me, holidays = new Map() }) {
       sumMin  += Number(r.total_minutes || 0);
       sumLate += lateSec(r);
       const lms = lateMMSS(r);
-      const shift = r.noShiftAssigned ? '—' : fmtShiftWindow(r.expected_start, r.expected_end);
+      const shift = r.noShiftAssigned ? '-' : fmtShiftWindow(r.expected_start, r.expected_end);
       const holName = holidays.get(r.attendance_date);
       const worked = (r.punch_count || 0) > 0 || r.first_punch || r.last_punch;
       const statusCell = holName
@@ -2254,13 +2254,13 @@ function renderReportHtml({ summaries, from, to, me, holidays = new Map() }) {
         <td class="name">${escapeHtml(s.emp.name)}</td>
         <td class="ctr">${s.isShift ? '<span class="shift-badge">SHIFT</span>' : (s.is84 ? '<span class="sup-badge">8&ndash;4</span>' : '')}</td>
         <td class="ctr mono">${escapeHtml(s.emp.id)}</td>
-        <td class="ctr">${escapeHtml(s.emp.department || '—')}</td>
-        <td class="ctr">${escapeHtml(s.emp.location || '—')}</td>
+        <td class="ctr">${escapeHtml(s.emp.department || '-')}</td>
+        <td class="ctr">${escapeHtml(s.emp.location || '-')}</td>
         <td class="ctr mono">${escapeHtml(fmtDate(r.attendance_date))}</td>
         <td class="ctr">${escapeHtml(fmtDay(r.attendance_date))}</td>
-        <td class="ctr mono" style="color:${shift ? '#1F1B16' : '#9CA3AF'};">${escapeHtml(shift || '—')}</td>
-        <td class="ctr mono">${escapeHtml(fmtTime(r.effective_in) || '—')}${r.isOvernight && r.effective_carry ? `<br><span class="sub">${escapeHtml(fmtTime(r.effective_carry))} (prev)</span>` : ''}</td>
-        <td class="ctr mono">${escapeHtml(fmtTime(r.effective_out) || '—')}${r.isOvernight && r.effective_out ? ' <span class="sub">(+1)</span>' : ''}</td>
+        <td class="ctr mono" style="color:${shift ? '#1F1B16' : '#9CA3AF'};">${escapeHtml(shift || '-')}</td>
+        <td class="ctr mono">${escapeHtml(fmtTime(r.effective_in) || '-')}${r.isOvernight && r.effective_carry ? `<br><span class="sub">${escapeHtml(fmtTime(r.effective_carry))} (prev)</span>` : ''}</td>
+        <td class="ctr mono">${escapeHtml(fmtTime(r.effective_out) || '-')}${r.isOvernight && r.effective_out ? ' <span class="sub">(+1)</span>' : ''}</td>
         <td class="ctr mono${!holName && isShortfall(r) ? ' red' : (!holName && r._approvedEarly ? ' amber' : '')}">${escapeHtml(fmtHoursMins(r.total_minutes))}</td>
         <td class="ctr red">${escapeHtml(lms)}</td>
         <td class="ctr">${statusCell}</td>
@@ -2506,7 +2506,7 @@ function ComplianceDots({ row }) {
   const bothTitle =
     row.bothPunch === true  ? 'Both punches recorded'
   : row.bothPunch === false ? 'Missing a punch'
-  : '—';
+  : '-';
   return (
     <span style={{ whiteSpace: 'nowrap' }}>
       {dot(row.onTime, onTimeTitle)}

@@ -156,7 +156,7 @@ export default function ManageIncidentsModal({ row, me, onClose, onChange }) {
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: 'linear-gradient(135deg, #2D5F3F 0%, #1F4530 100%)', color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— MANAGE INCIDENTS</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">MANAGE INCIDENTS</div>
             <h2 className="text-xl font-serif">{row.employeeName}</h2>
             <div className="text-[11px] opacity-90 mt-1">
               {liveCount} active incident{liveCount === 1 ? '' : 's'} · <strong>{liveDeduction} pts deducted</strong> · score <strong>{liveScore}/100</strong>
@@ -319,7 +319,7 @@ export default function ManageIncidentsModal({ row, me, onClose, onChange }) {
         {/* Footer note */}
         <div className="px-5 sm:px-6 py-3 border-t text-[11px] sticky bottom-0 bg-white rounded-b-2xl"
              style={{ borderColor: 'var(--border-soft, #E8E5D8)', color: '#0A0A0A', opacity: 0.75 }}>
-          Excused incidents are removed from the deduction immediately. They stay in the audit trail with your name + reason attached. Close this modal to return to the escalation list — if the live score is back above the threshold the row stays; if it's below, the row drops out and no formal email is needed.
+          Excused incidents are removed from the deduction immediately. They stay in the audit trail with your name + reason attached. Close this modal to return to the escalation list - if the live score is back above the threshold the row stays; if it's below, the row drops out and no formal email is needed.
         </div>
       </div>
     </div>

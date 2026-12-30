@@ -61,7 +61,7 @@ export default function HolidayPeriodsCard({ me }) {
               Holiday periods
             </h3>
             <p className="text-[11px]" style={{ color: '#1F1B16', opacity: 0.6 }}>
-              Define each Eid / National Day window — managers nominate staff against these.
+              Define each Eid / National Day window - managers nominate staff against these.
             </p>
           </div>
         </div>

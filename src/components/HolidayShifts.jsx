@@ -371,7 +371,7 @@ export default function HolidayShifts({ me, employees = [] }) {
             No shifts yet for this period.
           </p>
           <p className="text-xs mt-1" style={{ color: '#1F1B16', opacity: 0.5 }}>
-            Click <strong>Add shifts</strong> — pick staff, pick dates, set the time window once.
+            Click <strong>Add shifts</strong> - pick staff, pick dates, set the time window once.
           </p>
         </div>
       ) : (
@@ -535,7 +535,7 @@ function DateGroup({ date, shifts, employees, me, isAdmin, isHrReviewer, punchMa
                          style={{ color: '#1F1B16', opacity: 0.85 }}>
                       <span style={{ opacity: 0.55 }}>Actual:</span>
                       {noShow ? (
-                        <span style={{ color: '#991B1B' }}>—</span>
+                        <span style={{ color: '#991B1B' }}>-</span>
                       ) : (
                         <span>{fmtTime(att.first_punch)} → {att.last_punch ? fmtTime(att.last_punch) : <span style={{ color: '#C026D3' }}>missing</span>}</span>
                       )}
@@ -834,12 +834,12 @@ function ShiftForm({ initial, period, eligibleStaff, me, existingShifts, onCance
               borderColor: notes ? 'rgba(0,0,0,0.15)' : '#FCD34D',
               background:  notes ? '#FFFFFF' : '#FFFBEB',
             }}>
-            <option value="">— select task —</option>
+            <option value="">select task</option>
             <option value="D/O Release Counter / Fasah Link / 24/7 MAWANI Requirements">
               D/O Release Counter / Fasah Link / 24/7 MAWANI Requirements
             </option>
-            <option value="D/O Release Counter / Fasah Link — Back Up / 24/7 MAWANI Requirements">
-              D/O Release Counter / Fasah Link — Back Up / 24/7 MAWANI Requirements
+            <option value="D/O Release Counter / Fasah Link - Back Up / 24/7 MAWANI Requirements">
+              D/O Release Counter / Fasah Link - Back Up / 24/7 MAWANI Requirements
             </option>
             <option value="EQC ECRN Ext / Detention / Damage Invoice / 24/7 MAWANI Requirements">
               EQC ECRN Ext / Detention / Damage Invoice / 24/7 MAWANI Requirements
@@ -862,8 +862,8 @@ function ShiftForm({ initial, period, eligibleStaff, me, existingShifts, onCance
             <option value="Office Work Monitoring & Other Tasks">
               Office Work Monitoring & Other Tasks
             </option>
-            <option value="CSD Export Tasks — 24/7 MAWANI Requirements">
-              CSD Export Tasks — 24/7 MAWANI Requirements
+            <option value="CSD Export Tasks - 24/7 MAWANI Requirements">
+              CSD Export Tasks - 24/7 MAWANI Requirements
             </option>
             <option value="24/7 MAWANI Requirements Compliance">
               24/7 MAWANI Requirements Compliance
@@ -1298,9 +1298,9 @@ function BulkShiftForm({ period, eligibleStaff, me, existingShifts, onCancel, on
               borderColor: notes ? 'rgba(0,0,0,0.15)' : '#FCD34D',
               background:  notes ? '#FFFFFF' : '#FFFBEB',
             }}>
-            <option value="">— select task —</option>
+            <option value="">select task</option>
             <option value="D/O Release Counter / Fasah Link / 24/7 MAWANI Requirements">D/O Release Counter / Fasah Link / 24/7 MAWANI Requirements</option>
-            <option value="D/O Release Counter / Fasah Link — Back Up / 24/7 MAWANI Requirements">D/O Release Counter / Fasah Link — Back Up / 24/7 MAWANI Requirements</option>
+            <option value="D/O Release Counter / Fasah Link - Back Up / 24/7 MAWANI Requirements">D/O Release Counter / Fasah Link - Back Up / 24/7 MAWANI Requirements</option>
             <option value="EQC ECRN Ext / Detention / Damage Invoice / 24/7 MAWANI Requirements">EQC ECRN Ext / Detention / Damage Invoice / 24/7 MAWANI Requirements</option>
             <option value="CBF Submission / ALDS Data / OPS Tasks">CBF Submission / ALDS Data / OPS Tasks</option>
             <option value="Export Issues & Inquiries / Booking / Preload & Data Quality Checks / 24/7 MAWANI Requirements">Export Issues & Inquiries / Booking / Preload & Data Quality Checks / 24/7 MAWANI Requirements</option>
@@ -1308,7 +1308,7 @@ function BulkShiftForm({ period, eligibleStaff, me, existingShifts, onCancel, on
             <option value="Import Manifest / Export Inquiries / Email Attendance">Import Manifest / Export Inquiries / Email Attendance</option>
             <option value="Invoicing / ESAL / Offsetting / 24/7 MAWANI Requirements">Invoicing / ESAL / Offsetting / 24/7 MAWANI Requirements</option>
             <option value="Office Work Monitoring & Other Tasks">Office Work Monitoring & Other Tasks</option>
-            <option value="CSD Export Tasks — 24/7 MAWANI Requirements">CSD Export Tasks — 24/7 MAWANI Requirements</option>
+            <option value="CSD Export Tasks - 24/7 MAWANI Requirements">CSD Export Tasks - 24/7 MAWANI Requirements</option>
             <option value="24/7 MAWANI Requirements Compliance">24/7 MAWANI Requirements Compliance</option>
           </select>
           <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"

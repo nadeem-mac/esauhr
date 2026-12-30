@@ -96,7 +96,7 @@ const CONTENT_W = PAGE_W - (MARGIN_X * 2);   // 182mm
 // ─── formatters ────────────────────────────────────────────────────────────
 
 function fmtDateLong(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -104,7 +104,7 @@ function fmtDateLong(iso) {
 }
 
 function fmtDateShort(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
@@ -127,7 +127,7 @@ function shortRef(id) {
 }
 
 function yearsOfService(joinDate) {
-  if (!joinDate) return '—';
+  if (!joinDate) return '-';
   const join = new Date(joinDate);
   const now = new Date();
   let y = now.getFullYear() - join.getFullYear();
@@ -234,8 +234,8 @@ export async function generateVacationFormPdfBlob({
   const logoUrl = await loadLogoDataUrl();
 
   const ltKey = LEAVE_TYPE_LABEL[request.leave_type_id] ? request.leave_type_id : 'annual';
-  const dept  = DEPT_NAMES[employee?.department] || employee?.department || '—';
-  const loc   = LOC_NAMES[employee?.location]    || employee?.location    || '—';
+  const dept  = DEPT_NAMES[employee?.department] || employee?.department || '-';
+  const loc   = LOC_NAMES[employee?.location]    || employee?.location    || '-';
   const designation = designationOf(employee?.designation);
 
   const submitted14d = request.requested_at && request.start_date
@@ -269,8 +269,8 @@ export async function generateVacationFormPdfBlob({
   // 3) EMPLOYEE INFORMATION
   y = drawSectionHeader(pdf, y, 'Employee information');
   y = drawLabelValueTable(pdf, y, [
-    ['Employee name', employee?.name || '—'],
-    ['PSN ID',        employee?.id   || '—'],
+    ['Employee name', employee?.name || '-'],
+    ['PSN ID',        employee?.id   || '-'],
     ['Department',    `${dept}  ·  ${loc}`],
     ['Designation',   designation],
     ['Joined',        `${fmtDateShort(employee?.join_date)}   ·   ${yearsOfService(employee?.join_date)}`],
@@ -285,7 +285,7 @@ export async function generateVacationFormPdfBlob({
     ['Period',     periodValue],
     ['Duration',   daysLabel],
     ['Notice',     noticePlanned ? 'Planned   (≥14 days in advance)' : 'Urgent   (less than 14 days)'],
-    ['Reason',     request.reason || '—'],
+    ['Reason',     request.reason || '-'],
     ['Submitted',  fmtStampCompact(request.requested_at)],
   ]);
 
@@ -386,7 +386,7 @@ function drawHeader(pdf, y, { logoUrl, qrDataUrl, request }) {
 }
 
 function drawTitle(pdf, y, ltKey) {
-  const titleText = `Leave Application — ${LEAVE_TYPE_LABEL[ltKey]}`;
+  const titleText = `Leave Application - ${LEAVE_TYPE_LABEL[ltKey]}`;
   drawText(pdf, titleText, PAGE_W / 2, y + 5, {
     size: 16, color: C.brand, style: 'bold', align: 'center',
   });
@@ -416,7 +416,7 @@ function drawLabelValueTable(pdf, startY, rows) {
   const valueW = CONTENT_W - labelW;
   let y = startY;
   for (const [label, value] of rows) {
-    const wrapped = pdf.splitTextToSize(String(value || '—'), valueW - 6);
+    const wrapped = pdf.splitTextToSize(String(value || '-'), valueW - 6);
     const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
     const rowH = Math.max(7, lineCount * 4.3 + 2.5);
 
@@ -511,7 +511,7 @@ function drawSubstitutesTable(pdf, startY, substitutes, request) {
     });
     cx += colWidths[0];
     // Substitute name + PSN
-    drawText(pdf, sub?.name || '—', cx + 2, y + 6, {
+    drawText(pdf, sub?.name || '-', cx + 2, y + 6, {
       size: 9.5, color: C.text, style: 'bold',
     });
     drawText(pdf, sub?.id || sub?.employee_id || '', cx + 2, y + 11, {
@@ -535,7 +535,7 @@ function drawSubstitutesTable(pdf, startY, substitutes, request) {
       drawText(pdf, '✓ Accepted online', sigBoxX + 2, sigBoxY + 4.5, {
         size: 7.5, color: C.brand, style: 'bold',
       });
-      drawText(pdf, '— or sign physically below —', sigBoxX + 2, sigBoxY + 8.5, {
+      drawText(pdf, 'or sign physically below', sigBoxX + 2, sigBoxY + 8.5, {
         size: 5.5, color: C.muted, style: 'italic',
       });
     } else {
@@ -567,9 +567,9 @@ function drawSignatureGrid(pdf, startY, { employee, request, manager, hrApprover
   const bodyH   = 35.4;
 
   const cols = [
-    { title: 'Employee', name: employee?.name || '—',
+    { title: 'Employee', name: employee?.name || '-',
       footer: request.requested_at ? `Submitted ${fmtStampCompact(request.requested_at)}` : '' },
-    { title: 'Department Manager', name: manager?.name || '—',
+    { title: 'Department Manager', name: manager?.name || '-',
       footer: request.manager_decided_at ? `Approved ${fmtStampCompact(request.manager_decided_at)}` : 'Pending' },
     { title: 'ESAU HR (SUP)', name: hrApprover?.name || HR_DEFAULT,
       footer: request.hr_decided_at ? `Approved ${fmtStampCompact(request.hr_decided_at)}` : 'Pending' },

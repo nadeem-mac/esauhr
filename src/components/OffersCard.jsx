@@ -46,7 +46,7 @@ const STATUS_PRESENTATION = {
     description: 'Email sent. Waiting for candidate to click acceptance link.',
   },
   offer_accepted: {
-    label: 'Accepted — pending PSN',
+    label: 'Accepted - pending PSN',
     bg: '#ECFDF3', fg: '#0F4C2A', border: '#A7D8B7',
     description: 'Candidate accepted. Process in SOL, then mark PSN issued.',
   },
@@ -221,7 +221,7 @@ export default function OffersCard({ me, employees, readOnly = false }) {
       const shortRef = String(created.offer_token).slice(0, 6).toUpperCase();
       setCreatedToast({
         title: 'Offer created',
-        body: `Reference ESAU/HR/${year}/${shortRef}. The offer is now in the pipeline below — click Email to send it to the candidate, or Contract to view the bilingual PDF.`,
+        body: `Reference ESAU/HR/${year}/${shortRef}. The offer is now in the pipeline below - click Email to send it to the candidate, or Contract to view the bilingual PDF.`,
       });
     }
   }, [load]);
@@ -410,7 +410,7 @@ export default function OffersCard({ me, employees, readOnly = false }) {
           />
           {stats.expiredNeedsAction > 0 && (
             <StatTile
-              label="Expired — needs action"
+              label="Expired - needs action"
               count={stats.expiredNeedsAction}
               icon={<Clock className="w-3.5 h-3.5" />}
               color="#991B1B"
@@ -642,7 +642,7 @@ function OfferRow({ offer, employees, onChanged, onIssuePsn, me, readOnly = fals
     const candidateForSubject = (offer.candidate_name || 'Candidate')
       .toLowerCase()
       .replace(/\b\w/g, c => c.toUpperCase());
-    const subject = `Offer of employment — ${candidateForSubject} — ${offer.position_title || 'Evergreen Shipping'} — Evergreen Shipping`;
+    const subject = `Offer of employment - ${candidateForSubject} - ${offer.position_title || 'Evergreen Shipping'} - Evergreen Shipping`;
     const body = buildOfferEmailBody(
       { candidateName: offer.candidate_name, positionTitle: offer.position_title },
       acceptanceUrl,
@@ -697,7 +697,7 @@ function OfferRow({ offer, employees, onChanged, onIssuePsn, me, readOnly = fals
     if (!confirm(
       `Re-send offer to ${offer.candidate_name}?\n\n` +
       `The acceptance link will be valid for another 7 days.\n` +
-      `The same link works — you'll need to ping the candidate to let them know.`
+      `The same link works - you'll need to ping the candidate to let them know.`
     )) return;
     setActingOn('resend');
     try {
@@ -794,7 +794,7 @@ function OfferRow({ offer, employees, onChanged, onIssuePsn, me, readOnly = fals
                 }}
                 title={
                     urgency === 'urgent'
-                      ? 'Acceptance window closing — re-send if needed'
+                      ? 'Acceptance window closing - re-send if needed'
                       : urgency === 'warning'
                         ? 'Acceptance window closing within a few days'
                         : 'Acceptance window healthy'

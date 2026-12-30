@@ -88,15 +88,15 @@ function patternEmailContent({ employee, offender, managerName }) {
     : offender.severity === 'repeat'
     ? 'Repeat Attendance Issue'
     : 'Attendance Pattern Notice';
-  const subject = subjectPrefix + ' \u2014 ' + psn + ' ' + fullName
-    + ' \u2014 ' + offender.totalIncidents + ' incidents in '
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName
+    + ' - ' + offender.totalIncidents + ' incidents in '
     + offender.windowDays + ' days';
 
   // Per-incident lines, oldest first so the timeline reads naturally.
   const incidentLines = offender.dates.map(inc => {
     const types = Array.from(inc.types).map(t => TYPE_LABELS[t] || t).join(' + ');
     const mins = inc.minutesOff > 0 ? ` (${inc.minutesOff} min)` : '';
-    return `\u2022 ${fmtDateLong(inc.date)} \u2014 ${types}${mins}`;
+    return `\u2022 ${fmtDateLong(inc.date)} - ${types}${mins}`;
   }).join('\n');
 
   const divider = '='.repeat(71);
@@ -106,40 +106,39 @@ function patternEmailContent({ employee, offender, managerName }) {
   // expectation reset with manager loop-in; critical = formal-warning
   // territory but still through manager-confirmation route.
   const opener = offender.severity === 'critical'
-    ? `HR\u2019s attendance review identifies a critical pattern on your record. Over the last ${offender.windowDays} days, ${offender.totalIncidents} separate attendance incidents have been logged on your file (${breakdown}). The frequency and recency of these incidents place this on the formal-warning track and require an immediate review with your line manager and HR.`
+    ? `Your attendance record now needs urgent attention. In the last ${offender.windowDays} days, ${offender.totalIncidents} attendance incidents have been recorded (${breakdown}). Because of how many there are and how recent they are, this is now on the formal warning track, and we need to review it with you and your line manager straight away.`
     : offender.severity === 'repeat'
-    ? `HR\u2019s attendance review flags a repeat issue on your record. Over the last ${offender.windowDays} days, ${offender.totalIncidents} attendance incidents have been logged (${breakdown}). The pattern is no longer isolated and requires a coordinated correction with your line manager.`
-    : `HR\u2019s attendance review identifies a pattern on your record. Over the last ${offender.windowDays} days, ${offender.totalIncidents} attendance incidents have been logged (${breakdown}). Individual incidents have been emailed previously; this notice consolidates them and sets the expectation going forward.`;
+    ? `Your attendance record shows the same issue happening again. In the last ${offender.windowDays} days, ${offender.totalIncidents} attendance incidents have been recorded (${breakdown}). This is no longer a one-off, so we need you and your line manager to agree how to fix it.`
+    : `We have noticed a pattern on your attendance record. In the last ${offender.windowDays} days, ${offender.totalIncidents} attendance incidents have been recorded (${breakdown}). You have had a separate email for each one. This email puts them together so we are clear on what we expect from here.`;
 
   const closer = offender.severity === 'critical'
-    ? 'Your line manager (copied on this email) will arrange a review meeting with HR within the next two working days. Please prepare to discuss each incident listed above and the corrective steps you will take to bring your attendance back into compliance.'
+    ? 'Your line manager (copied here) will set up a meeting with HR within the next two working days. Please come ready to talk through each incident above and what you will do to get your attendance back on track.'
     : offender.severity === 'repeat'
-    ? 'Please coordinate with your line manager (copied on this email) on a written correction plan within five working days. HR will follow up if no resolution is reached, and further incidents in this window will move the matter onto the formal-warning track.'
-    : 'Please discuss the pattern with your line manager (copied on this email) and confirm the steps you will take to prevent further incidents. HR will continue to monitor the record over the next 30 days; further incidents will trigger a repeat-issue notice and may involve a coordinated correction plan.';
+    ? 'Please agree a written plan with your line manager (copied here) within five working days. HR will follow up if nothing is agreed, and any more incidents in this period will move this to the formal warning track.'
+    : 'Please talk this through with your line manager (copied here) and let us know what you will do to stop it happening again. HR will keep an eye on your record for the next 30 days. If there are more incidents, you will get a repeat notice and may need a correction plan.';
 
   const body =
     'Dear ' + greetName + ',\n\n' +
     opener + '\n\n' +
-    'INCIDENTS LOGGED:\n' +
-    divider + '\n' +
-    incidentLines + '\n' +
-    divider + '\n\n' +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    '\u2022 Punctuality and complete punch records are required on every working day.\n' +
-    '\u2022 Repeated incidents within a 30-day window are treated as a behavioural pattern, not isolated occurrences.\n' +
-    '\u2022 Patterns that do not improve after this notice escalate to formal corrective action.\n' +
-    divider + '\n\n' +
+    'The incidents recorded:\n\n' +
+    incidentLines + '\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    '\u2022 Arriving on time and punching in and out are required on every working day.\n' +
+    '\u2022 Repeated incidents within 30 days are treated as a pattern, not as one-offs.\n' +
+    '\u2022 If the pattern does not improve after this notice, it moves to formal action.\n\n' +
     closer;
   return { subject, body };
 }
 
 function buildMailto({ to, cc, subject, body }) {
-  const params = new URLSearchParams();
-  if (cc) params.set('cc', Array.isArray(cc) ? cc.join(',') : cc);
-  params.set('subject', subject);
-  params.set('body', body);
-  return 'mailto:' + (to || '') + '?' + params.toString();
+  // encodeURIComponent (not URLSearchParams, which turns spaces into '+'),
+  // and ';' between CC addresses so Outlook on Windows parses them.
+  const parts = [];
+  const ccStr = (Array.isArray(cc) ? cc : [cc]).filter(Boolean).join(';');
+  if (ccStr)   parts.push('cc=' + encodeURIComponent(ccStr));
+  if (subject) parts.push('subject=' + encodeURIComponent(subject));
+  if (body)    parts.push('body=' + encodeURIComponent(body));
+  return 'mailto:' + (to || '') + (parts.length ? '?' + parts.join('&') : '');
 }
 
 export default function RepeatOffendersCard({
@@ -302,7 +301,7 @@ export default function RepeatOffendersCard({
                             <span style={{ color: '#7A7A7A' }}>\u2022 </span>
                             {fmtDateLong(inc.date)}
                             <span style={{ color: '#7A7A7A' }}>
-                              {' \u2014 '}
+                              {' - '}
                               {Array.from(inc.types).map(t => TYPE_LABELS[t] || t).join(' + ')}
                               {inc.minutesOff > 0 && ` (${inc.minutesOff} min)`}
                             </span>

@@ -109,8 +109,8 @@ export default function SignatoriesCard() {
   async function handleSave(row) {
     try {
       const patch = {
-        name:             row._draft.name?.trim() || '—',
-        title:            row._draft.title?.trim() || '—',
+        name:             row._draft.name?.trim() || '-',
+        title:            row._draft.title?.trim() || '-',
         email:            row._draft.email?.trim() || null,
         department_scope: row._draft.department_scope?.trim() || null,
         display_order:    Number(row._draft.display_order) || 100,

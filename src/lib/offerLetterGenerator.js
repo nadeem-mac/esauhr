@@ -134,7 +134,7 @@ export async function openOfferLetterPrintWindow(offer, signatory) {
   <meta charset="utf-8" />
   <title>${escapeHtml(filename)}</title>
   <style>
-    /* Print rules — paper size + zero margins so the letter
+    /* Print rules - paper size + zero margins so the letter
        layout (which already has its own internal padding)
        sits flush with the page edge. */
     @page {
@@ -154,7 +154,7 @@ export async function openOfferLetterPrintWindow(offer, signatory) {
       font-family: 'Helvetica Neue', Arial, sans-serif;
     }
 
-    /* On-screen toolbar — only visible before printing */
+    /* On-screen toolbar - only visible before printing */
     .print-toolbar {
       position: sticky;
       top: 0;
@@ -205,7 +205,7 @@ export async function openOfferLetterPrintWindow(offer, signatory) {
     }
     .print-tip strong { color: #663D08; }
 
-    /* Letter container — A4 dimensions, centered on screen */
+    /* Letter container - A4 dimensions, centered on screen */
     .letter-host {
       max-width: 794px;
       margin: 16px auto 32px;
@@ -224,7 +224,7 @@ export async function openOfferLetterPrintWindow(offer, signatory) {
 <body>
   <div class="print-toolbar">
     <div>
-      <div class="title">Offer Letter — ready to save as PDF</div>
+      <div class="title">Offer Letter - ready to save as PDF</div>
       <div class="filename">${escapeHtml(filename)}.pdf</div>
     </div>
     <button onclick="window.print()">Print / Save as PDF</button>
@@ -238,7 +238,7 @@ export async function openOfferLetterPrintWindow(offer, signatory) {
       <li>Set <strong>Paper size → A4</strong> and <strong>Margins → None</strong> (under "More settings"). This keeps the letter on a single page.</li>
       <li>Click <strong>Save</strong>. The PDF lands in your Downloads.</li>
     </ol>
-    After saving, return to the Hiring tab — your Outlook draft (.eml) has already been downloaded for you to attach the PDF.
+    After saving, return to the Hiring tab - your Outlook draft (.eml) has already been downloaded for you to attach the PDF.
   </div>
 
   <div class="letter-host">
@@ -344,7 +344,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
     // to the offer's. The candidate name on a generated stamp came
     // from the verified DB row at acceptance time, so it's the
     // canonical "what they used to verify identity" value.
-    const stampedName = (acceptanceMark.candidateName || offer.candidateName || '—')
+    const stampedName = (acceptanceMark.candidateName || offer.candidateName || '-')
       .toUpperCase();
     const stampedRef = acceptanceMark.ref || ref;
     return `
@@ -403,7 +403,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
            words). Force 0 to override any parent rule
            (e.g. .band has letter-spacing:0.5px). */
         letter-spacing: 0 !important;
-        /* isolate is the modern correct value — treats this
+        /* isolate is the modern correct value - treats this
            element as a self-contained bidi region, preventing
            neutral characters (parens, hyphens, numbers) at the
            boundary from being pulled by surrounding LTR context. */
@@ -528,7 +528,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         flex-shrink: 0;
       }
 
-      /* Position table — English labels only (left side stays EN-only) */
+      /* Position table - English labels only (left side stays EN-only) */
       .offer-letter .pos-table {
         width: 100%;
       }
@@ -554,7 +554,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         white-space: nowrap;
       }
 
-      /* Salary table — English labels only */
+      /* Salary table - English labels only */
       .offer-letter .sal-table {
         width: 100%;
         border-collapse: collapse;
@@ -689,19 +689,19 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         gap: 16px;
       }
 
-      /* ─── SPACER — pushes signatures all the way to the bottom
+      /* ─── SPACER - pushes signatures all the way to the bottom
          of the A4 page. flex:1 takes whatever vertical space is
          left after the fixed-height content above (header +
          intro + tables + terms + callout + acceptance) and the
          fixed-height content below (signatures + footer). The
          .offer-letter container is locked to A4 height (1123px)
          and overflow:hidden, so the spacer can't grow past the
-         page boundary — content always stays on one page.
+         page boundary - content always stays on one page.
 
          No max-height cap: the user wants signatures pushed to
          the very end of the page to make full use of A4. The
          page-break-inside: avoid rule (in @media print) is the
-         safety net — if rendering rounds up by a pixel or two,
+         safety net - if rendering rounds up by a pixel or two,
          Chromium will shrink-to-fit rather than split. */
       .offer-letter .spacer {
         flex: 1 1 auto;
@@ -716,7 +716,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         margin-top: 8px;
         /* Center each column's content vertically so the seal sits
            in the middle of the row rather than the top. The company
-           column (which has the longest content — name, title,
+           column (which has the longest content - name, title,
            corporate footer) defines the row height; without
            align-items:center the seal would stick to the top edge. */
         align-items: center;
@@ -728,7 +728,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         flex-direction: column;
         font-size: 9.5px;
         /* Stretch to fill the row so the signature LINE sits at the
-           same vertical position on both sides — the line is
+           same vertical position on both sides - the line is
            anchored by its position in the column, not by alignment. */
         align-self: stretch;
       }
@@ -773,7 +773,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         letter-spacing: 0.2px;
       }
 
-      /* Real company seal — applied as a slightly rotated PNG with
+      /* Real company seal - applied as a slightly rotated PNG with
          authentic blue-stamp transparency. The slight rotation
          (-4deg) and reduced opacity (0.88) mimic ink-on-paper:
          a hand-applied stamp is never perfectly axis-aligned and
@@ -795,7 +795,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         width: 100%;
         height: 100%;
         object-fit: contain;
-        /* Slight rotation only — looks like a hand-applied stamp.
+        /* Slight rotation only - looks like a hand-applied stamp.
            NO opacity / mix-blend-mode / filter properties: those
            force Chromium's print engine to rasterize the entire
            page (text becomes pixels instead of vectors), so the
@@ -817,7 +817,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
       /* ─── DIGITAL ACCEPTANCE STAMP ───
          Replaces the candidate signature line + name when the offer
          has been accepted via the public acceptance page. The stamp
-         is a visible, auditable mark — green border, monospace font,
+         is a visible, auditable mark - green border, monospace font,
          clearly labelled "DIGITALLY ACCEPTED" with the candidate's
          verified name and the acceptance timestamp. Sized to fit
          within the existing sig-candidate cell so the surrounding
@@ -942,7 +942,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
 
       <!-- POSITION + SALARY (side by side) -->
       <div class="pos-comp">
-        <!-- Position table — English labels only -->
+        <!-- Position table - English labels only -->
         <div class="pos-table">
           ${posRow('Position', offer.positionTitle)}
           ${posRow('Department', offer.department)}
@@ -952,7 +952,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
           ${posRow('PROBATION PERIOD', '90 days')}
         </div>
 
-        <!-- Salary table — English labels only -->
+        <!-- Salary table - English labels only -->
         <table class="sal-table">
           <thead>
             <tr>
@@ -979,16 +979,16 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
 
       <!-- KEY TERMS BAND -->
       <div class="band">
-        <span>KEY TERMS — Per KSA Labor Law</span>
-        <span class="ar">الشروط الأساسية — وفقاً لنظام العمل السعودي</span>
+        <span>KEY TERMS - Per KSA Labor Law</span>
+        <span class="ar">الشروط الأساسية - وفقاً لنظام العمل السعودي</span>
       </div>
 
       <ul class="terms-list">
         ${termRow('Probation: 90 days from joining (Article 53)', 'فترة التجربة: تسعون يوماً من تاريخ المباشرة (المادة 53)')}
         ${termRow('Notice period: 60 days written (Article 75)', 'مهلة الإخطار: ستون يوماً بإشعار خطي (المادة 75)')}
-        ${termRow('Annual leave: 21 days (yr 1–5), 30 days from yr 6', 'الإجازة السنوية: 21 يوماً (السنوات 1-5)، 30 يوماً اعتباراً من السنة السادسة')}
+        ${termRow('Annual leave: 21 days (yr 1-5), 30 days from yr 6', 'الإجازة السنوية: 21 يوماً (السنوات 1-5)، 30 يوماً اعتباراً من السنة السادسة')}
         ${termRow('Sick leave: 30 full + 60 at 75% + 30 unpaid (Art. 117)', 'الإجازة المرضية: 30 يوماً بأجر كامل + 60 يوماً بثلاثة أرباع الأجر + 30 يوماً بدون أجر (المادة 117)')}
-        ${termRow('End-of-service gratuity per Articles 84–88', 'مكافأة نهاية الخدمة وفقاً لأحكام المواد 84-88')}
+        ${termRow('End-of-service gratuity per Articles 84-88', 'مكافأة نهاية الخدمة وفقاً لأحكام المواد 84-88')}
         ${termRow('GOSI registration + medical insurance from joining', 'التسجيل لدى التأمينات الاجتماعية والتأمين الصحي من تاريخ المباشرة')}
         ${termRow('Confidentiality of Company info during &amp; after work', 'الالتزام بسرية معلومات الشركة أثناء العمل وبعد انتهائه')}
       </ul>
@@ -1022,8 +1022,8 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
         <div class="sig-company">
           <div class="sig-label">For and on behalf of · بالنيابة عن الشركة</div>
           <div class="sig-line"></div>
-          <div class="sig-name">${e((signatory?.name || '—').toUpperCase())}</div>
-          <div class="sig-title">${e(signatory?.title || '—')}</div>
+          <div class="sig-name">${e((signatory?.name || '-').toUpperCase())}</div>
+          <div class="sig-title">${e(signatory?.title || '-')}</div>
           <div class="corp-block">
             <div class="corp-name">${e(COMPANY.nameFullEn)}</div>
             <div class="corp-line">${e(COMPANY.branchEn)}</div>
@@ -1033,7 +1033,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
           </div>
         </div>
 
-        <!-- MIDDLE: Company seal — actual stamped image -->
+        <!-- MIDDLE: Company seal - actual stamped image -->
         <div class="seal">
           <img class="seal-img" src="/company-seal.png" alt="Company Seal · ختم الشركة" />
         </div>
@@ -1043,7 +1043,7 @@ export function buildLetterHtml(offer, signatory, acceptanceMark = null) {
           <div class="sig-label">Candidate Acceptance · موافقة المرشح</div>
           ${acceptanceMark ? stampHtml : `
           <div class="sig-line"></div>
-          <div class="sig-name">${e((offer.candidateName || '—').toUpperCase())}</div>
+          <div class="sig-name">${e((offer.candidateName || '-').toUpperCase())}</div>
           <div class="sig-title">Signature &amp; Date · التوقيع والتاريخ</div>
           <div class="candidate-confirm">By signing, I accept the offer above and the Terms set out in this letter.<br><span class="ar" style="display:block;margin-top:3px;">أُقرّ بقبولي العرض المذكور أعلاه والشروط الواردة في هذا الخطاب.</span></div>
           `}
@@ -1066,7 +1066,7 @@ function posRow(label, value) {
   return `
     <div class="row">
       <div class="label">${e(label)}</div>
-      <div class="value">${e(value || '—')}</div>
+      <div class="value">${e(value || '-')}</div>
     </div>
   `;
 }
@@ -1101,7 +1101,7 @@ function escapeHtml(s) {
 }
 
 function formatDateLong(yyyymmdd) {
-  if (!yyyymmdd) return '—';
+  if (!yyyymmdd) return '-';
   const [y, m, d] = String(yyyymmdd).split('-').map(Number);
   if (!y || !m || !d) return yyyymmdd;
   const dt = new Date(y, m - 1, d);
@@ -1151,7 +1151,7 @@ export function buildOfferEmailBody(offer, acceptanceUrl, sender) {
     ``,
     `After accepting, we will proceed with onboarding through the SOL system and issue your Personal Service Number (PSN).`,
     ``,
-    `If you have any questions or wish to discuss any of the terms, please reply to this email — I will be happy to help.`,
+    `If you have any questions or wish to discuss any of the terms, please reply to this email - I will be happy to help.`,
     ``,
     `We look forward to welcoming you to the team.`,
     ``,

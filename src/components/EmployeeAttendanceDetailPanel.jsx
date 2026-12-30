@@ -103,10 +103,10 @@ function statusMeta(s, notes) {
   // distinguishing LP/EP from naturally-on-time presents.
   if (s === 'present' && typeof notes === 'string') {
     if (/late arrival covered by approved permission/i.test(notes)) {
-      return { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Late — permitted',  icon: '✓LP' };
+      return { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Late - permitted',  icon: '✓LP' };
     }
     if (/early leave covered by approved permission/i.test(notes)) {
-      return { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Early — permitted', icon: '✓EP' };
+      return { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Early - permitted', icon: '✓EP' };
     }
   }
   return STATUS_META[s] || { bg: '#F5F5F5', fg: '#525252', border: '#D4D4D4', label: s, icon: '?' };
@@ -118,7 +118,7 @@ const MONTH_NAMES = [
 ];
 
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const [y, m, d] = iso.split('-').map(n => parseInt(n, 10));
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -842,14 +842,14 @@ function AttendanceSummaryPinned({ summary }) {
           a glance. Blue ✓ chip to match the calendar cell colours. */}
       <div className="grid grid-cols-2 gap-1.5 mb-1.5">
         <SummaryTile
-          label="Late — permitted"
+          label="Late - permitted"
           value={summary.latePermitted || 0}
           sub="✓ Covered by permission"
           meta={{ bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD' }}
           muted={(summary.latePermitted || 0) === 0}
         />
         <SummaryTile
-          label="Early — permitted"
+          label="Early - permitted"
           value={summary.earlyPermitted || 0}
           sub="✓ Covered by permission"
           meta={{ bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD' }}
@@ -1056,9 +1056,9 @@ function MonthCalendar({ year, monthIdx, rows }) {
           // blue tick chips. Otherwise fall through to statusMeta.
           let meta;
           if (k === 'present_lp') {
-            meta = { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Late — permitted',  icon: '✓LP' };
+            meta = { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Late - permitted',  icon: '✓LP' };
           } else if (k === 'present_ep') {
-            meta = { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Early — permitted', icon: '✓EP' };
+            meta = { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: 'Early - permitted', icon: '✓EP' };
           } else {
             meta = statusMeta(k);
           }
@@ -1150,14 +1150,14 @@ function MonthCalendar({ year, monthIdx, rows }) {
               const shiftMatch = typeof r.notes === 'string'
                 ? r.notes.match(/(?:Overnight\s+)?Shift\s*\((\d{2}:\d{2}-\d{2}:\d{2})\)/i)
                 : null;
-              if (shiftMatch) tipParts.push(`🌙 Shift day — ${shiftMatch[1]}`);
+              if (shiftMatch) tipParts.push(`🌙 Shift day - ${shiftMatch[1]}`);
               if (missedKind) tipParts.push('⚠ ' + missedKind);
               if (r.status === 'late' && r.late_minutes != null && r.late_minutes > 0)
                 tipParts.push(`${r.late_minutes} min late`);
               else if (r.status === 'short' && r.early_leave_minutes != null && r.early_leave_minutes > 0)
                 tipParts.push(`${r.early_leave_minutes} min early out`);
               if (r.first_punch || r.last_punch)
-                tipParts.push(`${trimTime(r.first_punch) || '—'} → ${trimTime(r.last_punch) || '—'}`);
+                tipParts.push(`${trimTime(r.first_punch) || '-'} → ${trimTime(r.last_punch) || '-'}`);
               if (r.notes) tipParts.push(r.notes);
             }
             return (
@@ -1273,11 +1273,11 @@ function MonthCalendar({ year, monthIdx, rows }) {
                         }}
                       >
                         {r.first_punch ? trimTime(r.first_punch) : (
-                          <span style={{ color: '#C026D3' }}>—:—</span>
+                          <span style={{ color: '#C026D3' }}>-:-</span>
                         )}
                         <br/>
                         <span style={{ opacity: r.last_punch ? 0.6 : 1, color: r.last_punch ? meta.fg : '#C026D3' }}>
-                          {r.last_punch ? trimTime(r.last_punch) : '—:—'}
+                          {r.last_punch ? trimTime(r.last_punch) : '-:-'}
                         </span>
                       </div>
                     )}
@@ -1420,7 +1420,7 @@ html, body {
   margin: 0; padding: 0;
   background: #F0F0F0;
   color: var(--ink);
-  /* Calibri throughout — matches what's on screen so the PDF/print
+  /* Calibri throughout - matches what's on screen so the PDF/print
      output looks like a continuation of the in-app panel rather
      than a separate document. */
   font-family: Calibri, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -1428,7 +1428,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* A4 page sizing — each .page renders at the size of one A4 sheet
+/* A4 page sizing - each .page renders at the size of one A4 sheet
    in portrait. On screen they're displayed as a stack of "sheets"
    with a small grey gutter between, mimicking what print preview
    shows. When printing, @page rules + page-break boundaries put
@@ -1474,7 +1474,7 @@ h1 {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 6px; margin-bottom: 6px;
 }
-/* TILES — palette-driven so the printed report inherits the same
+/* TILES - palette-driven so the printed report inherits the same
    visual language Bashaier sees on screen. Each tile gets one of
    the .tile.* color classes; the base .tile rule sets layout, the
    modifier rules set bg / fg / border. Print-color-adjust forces
@@ -1505,7 +1505,7 @@ h1 {
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
-/* Color modifiers — matched to the on-screen palettes */
+/* Color modifiers - matched to the on-screen palettes */
 .tile.t-present     { background: #ECFDF5; color: #0F4C2A; border-color: #A7F3D0; }
 .tile.t-late        { background: #FEF3C7; color: #854F0B; border-color: #FCD34D; }
 .tile.t-short       { background: #FED7AA; color: #7C2D12; border-color: #FB923C; }
@@ -1520,7 +1520,7 @@ h1 {
 .tile.t-paternity   { background: #DBEAFE; color: #1E3A8A; border-color: #93C5FD; }
 .tile.t-hajj        { background: #FEF3C7; color: #854F0B; border-color: #FCD34D; }
 .tile.t-compassion  { background: #E0E7FF; color: #3730A3; border-color: #A5B4FC; }
-/* Muted variant — for zero-value tiles when shown for layout
+/* Muted variant - for zero-value tiles when shown for layout
    symmetry. Slightly desaturated against the base background. */
 .tile.muted {
   background: #FAFAF6 !important;
@@ -1806,21 +1806,21 @@ function exportAttendanceHtml(employee, range, monthly, summary, leaveRows, leav
         parts.push(`${earlyM} min early out${suffix}`);
       }
       if (r.status === 'absent' && !hasFirst && !hasLast) parts.push('No punches recorded');
-      const detail = parts.length ? parts.join(' · ') : '—';
+      const detail = parts.length ? parts.join(' · ') : '-';
       const punch = (hasFirst || hasLast)
-        ? `${hasFirst ? trimTime(r.first_punch) : '<span style="color:#C026D3">—:—</span>'} → ${hasLast ? trimTime(r.last_punch) : '<span style="color:#C026D3">—:—</span>'}`
-        : '—';
+        ? `${hasFirst ? trimTime(r.first_punch) : '<span style="color:#C026D3">-:-</span>'} → ${hasLast ? trimTime(r.last_punch) : '<span style="color:#C026D3">-:-</span>'}`
+        : '-';
       const sched = (r.expected_start || r.expected_end)
-        ? `${trimTime(r.expected_start) || '?'}–${trimTime(r.expected_end) || '?'}`
-        : '—';
+        ? `${trimTime(r.expected_start) || '?'}-${trimTime(r.expected_end) || '?'}`
+        : '-';
 
       // Per-row assigned / worked — same logic as the header totals.
       // Renders '—' when no schedule was planned for the day (off-roster,
       // off-day, leave) so the column stays compact.
       const eStart = rowToMins(r.expected_start);
       const eEnd   = rowToMins(r.expected_end);
-      let assigned = '—';
-      let worked   = '—';
+      let assigned = '-';
+      let worked   = '-';
       if (eStart != null && eEnd != null && eEnd > eStart) {
         const assignedMins = eEnd - eStart;
         assigned = `${(assignedMins / 60).toFixed(1)}h`;
@@ -1895,7 +1895,7 @@ function exportAttendanceHtml(employee, range, monthly, summary, leaveRows, leav
       <h1>${esc(employee.name || employee.id)}</h1>
       <div class="sub">${esc(employee.id)}${employee.department ? ' · ' + esc(employee.department) : ''}${employee.location ? ' · ' + esc(employee.location) : ''}</div>
       <div class="meta">
-        <span><strong>Range:</strong> ${esc(fmtRangeShort(range.from))} – ${esc(fmtRangeShort(range.to))}</span>
+        <span><strong>Range:</strong> ${esc(fmtRangeShort(range.from))} - ${esc(fmtRangeShort(range.to))}</span>
         <span><strong>Records:</strong> ${totalRecords}</span>
         ${assignedHrs > 0 ? `<span><strong>Assigned:</strong> ${assignedHrs.toFixed(1)} h</span>` : ''}
         ${workedHrs > 0   ? `<span><strong>Worked:</strong> ${workedHrs.toFixed(1)} h${assignedHrs > 0 ? ` (${Math.round((workedHrs / assignedHrs) * 100)}%)` : ''}</span>` : ''}
@@ -1905,7 +1905,7 @@ function exportAttendanceHtml(employee, range, monthly, summary, leaveRows, leav
   `;
   const continuationHeaderHtml = `
     <header class="report-header">
-      <div class="kicker">${esc(employee.name || employee.id)} · ${esc(employee.id)} · ${esc(fmtRangeShort(range.from))} – ${esc(fmtRangeShort(range.to))}</div>
+      <div class="kicker">${esc(employee.name || employee.id)} · ${esc(employee.id)} · ${esc(fmtRangeShort(range.from))} - ${esc(fmtRangeShort(range.to))}</div>
     </header>
   `;
   const footerHtml = (n) => `
@@ -1935,7 +1935,7 @@ function exportAttendanceHtml(employee, range, monthly, summary, leaveRows, leav
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attendance Report — ${esc(employee.name || employee.id)}</title>
+<title>Attendance Report - ${esc(employee.name || employee.id)}</title>
 <style>${REPORT_STYLES}</style>
 </head>
 <body>
@@ -1960,7 +1960,7 @@ function exportLeaveHtml(employee, range, leaveRows, leaveTypeName) {
       <td>${esc(leaveTypeName(r.leave_type_id))}</td>
       <td>${esc(fmtRangeShort(r.start_date))}${r.start_date !== r.end_date ? ' → ' + esc(fmtRangeShort(r.end_date)) : ''}</td>
       <td><span class="chip ${esc(r.status)}">${esc(r.status)}</span></td>
-      <td>${esc(r.reason || '—')}</td>
+      <td>${esc(r.reason || '-')}</td>
     </tr>
   `).join('');
 
@@ -1968,7 +1968,7 @@ function exportLeaveHtml(employee, range, leaveRows, leaveTypeName) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Leave Report — ${esc(employee.name || employee.id)}</title>
+<title>Leave Report - ${esc(employee.name || employee.id)}</title>
 <style>${REPORT_STYLES}</style>
 </head>
 <body>
@@ -1978,7 +1978,7 @@ function exportLeaveHtml(employee, range, leaveRows, leaveTypeName) {
       <h1>${esc(employee.name || employee.id)}</h1>
       <div class="sub">${esc(employee.id)}${employee.department ? ' · ' + esc(employee.department) : ''}</div>
       <div class="meta">
-        <span><strong>Range:</strong> ${esc(fmtRangeShort(range.from))} – ${esc(fmtRangeShort(range.to))}</span>
+        <span><strong>Range:</strong> ${esc(fmtRangeShort(range.from))} - ${esc(fmtRangeShort(range.to))}</span>
         <span><strong>Requests:</strong> ${leaveRows.length}</span>
         <span><strong>Total days:</strong> ${totalDays}</span>
         <span><strong>Generated:</strong> ${esc(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</span>
@@ -2001,7 +2001,7 @@ function exportLeaveHtml(employee, range, leaveRows, leaveTypeName) {
 
     <footer class="report-footer">
       <span>Generated by ESAU HR Portal</span>
-      <span>Confidential — for internal use</span>
+      <span>Confidential - for internal use</span>
     </footer>
   </div>
   <script>setTimeout(() => window.print(), 600);</script>

@@ -224,7 +224,7 @@ export default function ShiftAcknowledgmentModal({ me, pendingShifts, employees,
                         </div>
                       </div>
                       <div className="text-sm tabular-nums" style={{ color: '#1F1B16', fontWeight: 500 }}>
-                        {trimTime(s.start_time)} – {trimTime(s.end_time)}
+                        {trimTime(s.start_time)} - {trimTime(s.end_time)}
                       </div>
                     </div>
                   );
@@ -251,12 +251,12 @@ export default function ShiftAcknowledgmentModal({ me, pendingShifts, employees,
                     className="w-full px-3 py-2 rounded border text-sm bg-white focus:outline-none"
                     style={{ borderColor: 'var(--border)', color: '#1F1B16' }}
                   >
-                    <option value="">— Select a reason —</option>
+                    <option value="">Select a reason</option>
                     <option value="Already on approved leave">
                       Already on approved leave
                     </option>
-                    <option value="Personal commitment — unable to attend">
-                      Personal commitment — unable to attend
+                    <option value="Personal commitment - unable to attend">
+                      Personal commitment - unable to attend
                     </option>
                   </select>
                   <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.7 }}>

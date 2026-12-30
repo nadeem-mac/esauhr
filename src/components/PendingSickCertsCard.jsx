@@ -92,19 +92,19 @@ function buildCertRequestEmail({ employee, request }) {
   };
   const subjectRange = startStr === endStr || !endStr
     ? fmtShort(startStr)
-    : `${fmtShort(startStr)} → ${fmtShort(endStr)}`;
-  const subject = `SEHHATY CERTIFICATE REQUIRED: ${employee?.id || ''} — ${empName} — ${subjectRange}`;
+    : `${fmtShort(startStr)} to ${fmtShort(endStr)}`;
+  const subject = `SEHHATY CERTIFICATE REQUIRED: ${employee?.id || ''} - ${empName} - ${subjectRange}`;
   const body =
 `Dear ${salutationFor(employee)},
 
-Your sick leave on ${dateRange} has been approved by your manager and HR (cert-exempt) so the day off is on the books.
+Your sick leave on ${dateRange} has been approved by your manager and HR, so the time off is already recorded.
 
-To close the case in our HR records, please reply to this email with your Sehhaty certificate attached as a PDF. Once received, your sick leave record will be fully verified.
+To complete your file, please reply to this email with your Sehhaty certificate attached as a PDF. Once we have it, your sick leave record will be complete.
 
-If a Sehhaty certificate was not issued for this absence, please reply confirming so I can mark the case as closed.
+If no Sehhaty certificate was issued for this absence, just reply and tell me, and I will close the case.
 
 Thank you,
-HR — Evergreen Shipping Agency Saudi Co.`;
+HR - Evergreen Shipping Agency Saudi Co.`;
   // Sanitize the address — strips any 'NAME <addr>' wrapping that
   // might have come from a messy spreadsheet import. Without this,
   // the mailto: link encodes the full string and mail clients render
@@ -318,7 +318,7 @@ export default function PendingSickCertsCard({
           <span
             className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
             style={{ background: '#FEE2E2', color: '#991B1B' }}
-            title="Overdue 5+ working days — will auto-mark as unauthorized in a future update"
+            title="Overdue 5+ working days - will auto-mark as unauthorized in a future update"
           >
             {counts.hard} HARD-OVERDUE
           </span>
@@ -429,7 +429,7 @@ export default function PendingSickCertsCard({
           <div className="px-4 py-6 flex items-center gap-2 text-sm" style={{ color: '#0A0A0A', opacity: 0.7 }}>
             <Inbox className="w-4 h-4" />
             {decorated.length === 0
-              ? 'Nothing pending — all certificates received.'
+              ? 'Nothing pending - all certificates received.'
               : 'No items match this filter.'}
             {decorated.length > 0 && filter !== 'all' && (
               <button

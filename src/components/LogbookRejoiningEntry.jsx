@@ -214,7 +214,7 @@ export default function LogbookRejoiningEntry({ me, employees = [], onSaved }) {
             <p className="text-xs mt-1" style={{ color: '#1F1B16', opacity: 0.6 }}>No approved leave awaiting rejoining for this employee.</p>
           ) : (
             <select className={inputCls + ' mt-1'} value={leaveId} onChange={e => setLeaveId(e.target.value)}>
-              <option value="">— select a leave —</option>
+              <option value="">select a leave</option>
               {leaves.map(l => (
                 <option key={l.id} value={l.id}>
                   {labelFor(l.leave_type_id)} · {l.start_date}{l.end_date !== l.start_date ? ` → ${l.end_date}` : ''}

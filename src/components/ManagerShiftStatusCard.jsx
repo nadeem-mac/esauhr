@@ -257,7 +257,7 @@ function EmployeeStatusRow({ group }) {
   const [open, setOpen] = useState(group.counts.declined > 0); // auto-open if anything declined
   const { emp, shifts, counts, empId } = group;
   const name = emp?.name || empId;
-  const dept = emp?.department || '—';
+  const dept = emp?.department || '-';
 
   const summary = (() => {
     const parts = [];
@@ -339,7 +339,7 @@ function ShiftStatusRow({ shift }) {
         Declined {fmtTimestamp(shift.declined_at)}
         {shift.decline_reason && (
           <>
-            {' '}— <em style={{ color: '#B91C1C' }}>"{shift.decline_reason}"</em>
+            {' '}<em style={{ color: '#B91C1C' }}>"{shift.decline_reason}"</em>
           </>
         )}
       </span>

@@ -517,7 +517,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
         (a.name || a.id).localeCompare(b.name || b.id));
       const dayHdr = days.map(d => `${d.getDate()}\n${['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()]}`);
       const headers = ['#', 'PSN', 'Employee', 'Loc', 'Dept', ...dayHdr, 'P', 'LT', 'SH', 'AB', 'LV'];
-      const aoa = [[`MONTHLY ATTENDANCE \u2014 ${monthLabel}`], [], headers];
+      const aoa = [[`MONTHLY ATTENDANCE - ${monthLabel}`], [], headers];
       const kind = ['title', 'blank', 'header'];
       rows.forEach((emp, i) => {
         const s = statsByEmp.get(emp.id) || {};
@@ -638,8 +638,8 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
       lg('sick_leave', 'Sick leave') +
       lg('emergency_leave', 'Emergency', 'EL') +
       lg('maternity_leave', 'Maternity', 'ML') +
-      legChip('#EFF6FF', '#1E40AF', '#93C5FD', 'LP/EP', 'Late / early — permitted') +
-      legChip('#FFFFFF', '#7C2D12', '#C026D3', '1', 'Single punch — needs review', true) +
+      legChip('#EFF6FF', '#1E40AF', '#93C5FD', 'LP/EP', 'Late / early - permitted') +
+      legChip('#FFFFFF', '#7C2D12', '#C026D3', '1', 'Single punch - needs review', true) +
       legChip('#FEF3C7', '#854F0B', '#FCD34D', '\u00A0', 'Weekend') +
       legChip('#EDE9FE', '#5B21B6', '#A78BFA', 'H', 'Public holiday');
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Attendance ${esc(monthLabel)}</title>
@@ -656,7 +656,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
   .tablewrap { flex: 1 1 auto; min-height: 0; overflow: hidden; }
   .tbl { width: 100%; height: 100%; }
   /* width:100% fills the page across; height:100% makes the rows
-     stretch to fill the page down — fills the sheet both ways with no
+     stretch to fill the page down - fills the sheet both ways with no
      scaling/distortion. Font kept compact so all staff fit. */
   table { border-collapse: collapse; font-family: Arial, sans-serif; width: 100%; height: 100%; table-layout: fixed; }
   col.sl { width: 2.6%; } col.psn { width: 5%; } col.nm { width: 12.5%; } col.loc { width: 3.6%; } col.dept { width: 3.6%; } col.sum { width: 2.5%; }
@@ -679,7 +679,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
 </style></head>
 <body>
   <div class="page">
-    <h1>MONTHLY ATTENDANCE — ${esc(monthLabel)}</h1>
+    <h1>MONTHLY ATTENDANCE - ${esc(monthLabel)}</h1>
     <div class="sub">Evergreen Shipping Agency Saudi Co. · ESAU SADMN SUP / HR Dept</div>
     <div class="legend">${legend}</div>
     <div class="tablewrap">
@@ -870,7 +870,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
                     style={{ background: '#FFFFFF', color: '#0A0A0A', cursor: 'pointer', fontWeight: 600 }}
                     onMouseEnter={e => e.currentTarget.style.background = '#F3F4F6'}
                     onMouseLeave={e => e.currentTarget.style.background = '#FFFFFF'}
-                  >PDF — one A4 page</button>
+                  >PDF - one A4 page</button>
                 </div>
               </>
             )}
@@ -901,7 +901,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
           {lastCount} record{lastCount === 1 ? '' : 's'} loaded for {ymd(firstDay)} → {ymd(lastDay)}
           {recordDiag && recordDiag.matched === 0 && recordDiag.total > 0 && (
             <span style={{ color: '#991B1B', fontWeight: 600 }}>
-              {' · '}none of the loaded records match a known employee — check the PSN format in the upload
+              {' · '}none of the loaded records match a known employee - check the PSN format in the upload
             </span>
           )}
         </div>
@@ -939,7 +939,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
           <div style={{ fontWeight: 700, color: '#92400E', marginBottom: 4 }}>Needs review</div>
           {anomalies.singlePunch.length > 0 && (
             <div style={{ marginBottom: 6 }}>
-              <div style={{ fontWeight: 600 }}>Single-punch days ({anomalies.singlePunch.length}) — only one punch; tap the chip in the grid to mark sign-on vs sign-off:</div>
+              <div style={{ fontWeight: 600 }}>Single-punch days ({anomalies.singlePunch.length}) - only one punch; tap the chip in the grid to mark sign-on vs sign-off:</div>
               <div style={{ opacity: 0.85 }}>
                 {anomalies.singlePunch.slice(0, 12).map((a, i) => (
                   <span key={i}>{i > 0 ? ' · ' : ''}{(a.emp?.name || a.id)} {fmtShort(a.dateStr)}</span>
@@ -1016,8 +1016,8 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
           }}>
           {[
             { st: 'present',      lbl: 'Present' },
-            { st: 'present',      lbl: 'Late — permitted', overrideStyle: { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: '✓LP' } },
-            { st: 'present',      lbl: 'Early — permitted', overrideStyle: { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: '✓EP' } },
+            { st: 'present',      lbl: 'Late - permitted', overrideStyle: { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: '✓LP' } },
+            { st: 'present',      lbl: 'Early - permitted', overrideStyle: { bg: '#EFF6FF', fg: '#1E40AF', border: '#93C5FD', label: '✓EP' } },
             { st: 'late',         lbl: 'Late' },
             { st: 'short',        lbl: 'Short' },
             { st: 'absent',       lbl: 'Absent' },
@@ -1065,7 +1065,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
               SH
               <span aria-hidden style={{ position: 'absolute', top: -6, right: -6, minWidth: 12, height: 12, padding: '0 2px', borderRadius: 999, background: '#C026D3', color: '#FFFFFF', fontSize: 7, fontWeight: 800, lineHeight: '12px', textAlign: 'center' }}>1</span>
             </span>
-            <span style={{ fontSize: 10, color: '#0A0A0A' }}>Single punch — click to fix</span>
+            <span style={{ fontSize: 10, color: '#0A0A0A' }}>Single punch - click to fix</span>
           </span>
           {/* Public / government holiday column marker */}
           <span className="inline-flex items-center gap-1" style={{ flex: '0 0 auto' }}>
@@ -1184,7 +1184,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
                       }}
                     />
                     <div style={{ fontSize: 9, color: '#0A0A0A', opacity: 0.6, marginTop: 1 }}>
-                      {emp.id} · {emp.department || '—'}
+                      {emp.id} · {emp.department || '-'}
                     </div>
                     <div style={{ fontSize: 9, color: '#0A0A0A', opacity: 0.7, marginTop: 2, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {stats.present > 0 && <span style={{ color: '#0F4C2A' }}>✓{stats.present}</span>}
@@ -1256,7 +1256,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
                             const rect = e.currentTarget.getBoundingClientRect();
                             setOverrideCell({ id: r.id, empId: emp.id, name: emp.name || emp.id, dateStr: dStr, x: rect.left, y: rect.bottom });
                           } : undefined}
-                          title={missedPunch ? 'Single punch — click to mark sign-on or sign-off' : undefined}
+                          title={missedPunch ? 'Single punch - click to mark sign-on or sign-off' : undefined}
                           style={{
                             position: 'relative',
                             background: sty.bg,
@@ -1352,7 +1352,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
               className="w-full text-left text-[12px] px-2.5 py-2 rounded mb-1.5 disabled:opacity-50"
               style={{ border: '1px solid #FB923C', background: '#FFF7ED', color: '#7C2D12', cursor: 'pointer', fontWeight: 600 }}
             >
-              Clock-IN — they forgot to sign off <span style={{ opacity: 0.7, fontWeight: 400 }}>(marks Short)</span>
+              Clock-IN - they forgot to sign off <span style={{ opacity: 0.7, fontWeight: 400 }}>(marks Short)</span>
             </button>
             <button
               onClick={() => applyOverride(overrideCell.id, 'sign_out')}
@@ -1360,7 +1360,7 @@ export default function AttendanceMonthGrid({ me, employees, onEmployeeClick, re
               className="w-full text-left text-[12px] px-2.5 py-2 rounded disabled:opacity-50"
               style={{ border: '1px solid #FCD34D', background: '#FEF9C3', color: '#854F0B', cursor: 'pointer', fontWeight: 600 }}
             >
-              Clock-OUT — they forgot to sign on <span style={{ opacity: 0.7, fontWeight: 400 }}>(marks Late)</span>
+              Clock-OUT - they forgot to sign on <span style={{ opacity: 0.7, fontWeight: 400 }}>(marks Late)</span>
             </button>
             <button
               onClick={() => setOverrideCell(null)}
@@ -1384,10 +1384,10 @@ function HoverTooltip({ x, yTop, yBottom, record, employee, dateStr, weekday }) 
   const sty = styleForStatus(record.status, record.notes);
   const label = readableStatus(record.status);
   const punch = (record.first_punch || record.last_punch)
-    ? `${record.first_punch ? record.first_punch.slice(0,5) : '—'} → ${record.last_punch ? record.last_punch.slice(0,5) : '—'}`
+    ? `${record.first_punch ? record.first_punch.slice(0,5) : '-'} → ${record.last_punch ? record.last_punch.slice(0,5) : '-'}`
     : null;
   const sched = (record.expected_start || record.expected_end)
-    ? `Scheduled ${record.expected_start ? record.expected_start.slice(0,5) : '?'}–${record.expected_end ? record.expected_end.slice(0,5) : '?'}`
+    ? `Scheduled ${record.expected_start ? record.expected_start.slice(0,5) : '?'}-${record.expected_end ? record.expected_end.slice(0,5) : '?'}`
     : null;
 
   const minutesLine = record.late_minutes > 0
@@ -1403,9 +1403,9 @@ function HoverTooltip({ x, yTop, yBottom, record, employee, dateStr, weekday }) 
   const isLatePermitted  = typeof record.notes === 'string' && /late arrival covered by approved permission/i.test(record.notes);
   const isEarlyPermitted = typeof record.notes === 'string' && /early leave covered by approved permission/i.test(record.notes);
   const coveredLine = isLatePermitted
-    ? 'Late arrival — covered by approved permission'
+    ? 'Late arrival - covered by approved permission'
     : isEarlyPermitted
-      ? 'Early leave — covered by approved permission'
+      ? 'Early leave - covered by approved permission'
       : null;
   // Shift-day indicator on the tooltip — extracts the schedule
   // label from the notes so HR can see exactly which shift was
@@ -1413,7 +1413,7 @@ function HoverTooltip({ x, yTop, yBottom, record, employee, dateStr, weekday }) 
   const shiftMatch = typeof record.notes === 'string'
     ? record.notes.match(/(?:Overnight\s+)?Shift\s*\((\d{2}:\d{2}-\d{2}:\d{2})\)/i)
     : null;
-  const shiftLine = shiftMatch ? `🌙 Shift day — ${shiftMatch[1]}` : null;
+  const shiftLine = shiftMatch ? `🌙 Shift day - ${shiftMatch[1]}` : null;
 
   // Detect missing punches — surfaces the data-quality issue clearly
   // rather than hiding it inside the notes field. A row is "missed

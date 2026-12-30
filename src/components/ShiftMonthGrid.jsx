@@ -276,7 +276,7 @@ export default function ShiftMonthGrid({
     }
     const map = new Map();
     pool.forEach(e => {
-      const loc = e.location || '\u2014';
+      const loc = e.location || '-';
       if (!map.has(loc)) map.set(loc, []);
       map.get(loc).push(e);
     });
@@ -346,7 +346,7 @@ export default function ShiftMonthGrid({
           days.forEach(d => {
             const s = shiftIndex.get(`${emp.id}|${ymd(d)}`);
             if (s) flat.push({
-              loc: location || '\u2014', psn: emp.id, name: emp.name || emp.id,
+              loc: location || '-', psn: emp.id, name: emp.name || emp.id,
               date: d, st: s.start_time, en: s.end_time,
             });
           });
@@ -355,7 +355,7 @@ export default function ShiftMonthGrid({
       flat.sort((a, b) =>
         a.loc.localeCompare(b.loc) || a.name.localeCompare(b.name) || (a.date - b.date));
 
-      const aoa = [[`STAFF SHIFT SCHEDULE \u2014 ${monthLabel}`], []];
+      const aoa = [[`STAFF SHIFT SCHEDULE - ${monthLabel}`], []];
       const kind = ['title', 'blank'];
       const remarkRows = [];   // 0-based sheet rows that get the dropdown
       const subtotalRange = new Map();  // subtotal row idx → {first,last} data rows
@@ -727,7 +727,7 @@ export default function ShiftMonthGrid({
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                 }}
-                                title={`${emp.name || emp.id} \u2014 ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\nOff-day per the manager's weekly pattern`}
+                                title={`${emp.name || emp.id} - ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\nOff-day per the manager's weekly pattern`}
                               >
                                 <div style={{
                                   background: '#EEF0FA',
@@ -759,10 +759,10 @@ export default function ShiftMonthGrid({
                         const isAccepted = s.status === 'accepted';
                         const isOvernight = s.start_time && s.end_time && s.start_time > s.end_time;
                         const tooltipText =
-                          `${emp.name || emp.id} \u2014 ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\n` +
+                          `${emp.name || emp.id} - ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\n` +
                           `${s.start_time ? s.start_time.slice(0,5) : '?'} \u2192 ${s.end_time ? s.end_time.slice(0,5) : '?'}` +
                           (isOvernight ? ' (next day)' : '') + '\n' +
-                          `${isOvernight ? 'Night shift (overnight) \u2014 ' : ''}${s.status}${isAccepted ? ' \u2014 acknowledged & locked' : ''}`;
+                          `${isOvernight ? 'Night shift (overnight) - ' : ''}${s.status}${isAccepted ? ' - acknowledged & locked' : ''}`;
                         return (
                           <div key={dStr}
                             style={{
@@ -786,8 +786,8 @@ export default function ShiftMonthGrid({
                               empName: emp.name || emp.id,
                               empPsn:  emp.id,
                               dateStr: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
-                              startStr: s.start_time ? s.start_time.slice(0, 5) : '\u2014',
-                              endStr:   s.end_time   ? s.end_time.slice(0, 5)   : '\u2014',
+                              startStr: s.start_time ? s.start_time.slice(0, 5) : '-',
+                              endStr:   s.end_time   ? s.end_time.slice(0, 5)   : '-',
                               isOvernight,
                               status: s.status,
                               isAccepted,
@@ -933,7 +933,7 @@ export default function ShiftMonthGrid({
               fontVariantNumeric: 'tabular-nums',
               letterSpacing: '0.01em',
             }}>
-              {hoverTip.startStr} {hoverTip.isOvernight ? '\u2192' : '\u2013'} {hoverTip.endStr}
+              {hoverTip.startStr} {hoverTip.isOvernight ? '\u2192' : '-'} {hoverTip.endStr}
               {hoverTip.isOvernight && (
                 <span style={{ fontSize: 10, fontWeight: 500, marginLeft: 6, opacity: 0.85 }}>
                   next day
@@ -949,7 +949,7 @@ export default function ShiftMonthGrid({
               letterSpacing: '0.04em',
               textTransform: 'uppercase',
             }}>
-              {hoverTip.isOvernight ? 'Night shift \u2014 starts evening, ends next morning' : 'Day shift'}
+              {hoverTip.isOvernight ? 'Night shift - starts evening, ends next morning' : 'Day shift'}
             </div>
             <div style={{
               borderTop: cardStyle.divider,

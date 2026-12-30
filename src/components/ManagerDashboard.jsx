@@ -270,7 +270,7 @@ export default function ManagerDashboard({
       {/* Greeting */}
       <div>
         <div className="text-[10px] tracking-[0.25em] mb-1" style={{ color: '#1F1B16', fontWeight: 700 }}>
-          — {todayLong.toUpperCase()}
+ - {todayLong.toUpperCase()}
         </div>
         <h1 style={{ fontFamily: 'inherit', fontSize: '40px', color: '#1F1B16', lineHeight: 1.1 }}>
           {greeting}, {firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()}.
@@ -332,7 +332,7 @@ export default function ManagerDashboard({
 
       {/* Pending approvals & Upcoming leaves */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Pending approvals" subtitle="Requests at your stage" empty={pendingMine.length === 0 ? 'Nothing pending — nice.' : null}>
+        <Card title="Pending approvals" subtitle="Requests at your stage" empty={pendingMine.length === 0 ? 'Nothing pending - nice.' : null}>
           {pendingMine.length > 0 && (
             <div className="space-y-2">
               {pendingMine.map(r => {
@@ -468,7 +468,7 @@ function StatCard({ label, value, icon, accent, subtitle, actionLabel, onAction,
   // twice when both onClick and onAction land on the same tile.
   const Wrapper = onClick ? 'button' : 'div';
   const wrapperProps = onClick
-    ? { type: 'button', onClick, 'aria-label': `${label} — open` }
+    ? { type: 'button', onClick, 'aria-label': `${label} - open` }
     : {};
   return (
     <Wrapper
@@ -580,7 +580,7 @@ function DirectReportRow({ report, me, onToggleShiftStaff }) {
       <div className="min-w-0 flex-1">
         <div className="text-sm font-medium" style={{ color: '#1F1B16' }}>{report.name}</div>
         <div className="text-[11px]" style={{ color: '#1F1B16' }}>
-          {report.id} · {report.department || '—'}
+          {report.id} · {report.department || '-'}
         </div>
       </div>
       <button
@@ -594,7 +594,7 @@ function DirectReportRow({ report, me, onToggleShiftStaff }) {
           border:     `1px solid ${optimistic ? '#0F4C2A' : 'var(--border-soft)'}`,
         }}
         title={optimistic
-          ? 'Marked as shift staff — included in HR attendance reports'
+          ? 'Marked as shift staff - included in HR attendance reports'
           : 'Mark as shift staff to include in HR attendance reports'}>
         <span style={{
           width: 10, height: 10, borderRadius: 2,

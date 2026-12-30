@@ -154,9 +154,9 @@ export function workingDaysBetween(from, to) {
  */
 export const PRESSURE_LABELS = {
   still_out:    { label: 'Still on declared sick leave', bg: '#E0E7FF', fg: '#3730A3' },
-  in_grace:     { label: 'Returned — within 48h grace',  bg: '#DCFCE7', fg: '#15803D' },
+  in_grace:     { label: 'Returned - within 48h grace',  bg: '#DCFCE7', fg: '#15803D' },
   soft_overdue: { label: 'OVERDUE',                       bg: '#FEF3C7', fg: '#92400E' },
-  hard_overdue: { label: 'OVERDUE — auto-unauthorized',   bg: '#FEE2E2', fg: '#991B1B' },
+  hard_overdue: { label: 'OVERDUE - auto-unauthorized',   bg: '#FEE2E2', fg: '#991B1B' },
   exempt:       { label: 'Cert exempt',                   bg: '#F3F4F6', fg: '#374151' },
 };
 
@@ -182,7 +182,7 @@ export function hasBlockingDeclaration(declarations = [], punchesByEmployee = {}
  * 'X → Y · N days'.
  */
 export function formatDeclarationRange(req) {
-  if (!req.start_date) return '—';
+  if (!req.start_date) return '-';
   if (!req.end_date || req.end_date === req.start_date) return req.start_date;
   return `${req.start_date} → ${req.end_date} · ${req.days || '?'}d`;
 }

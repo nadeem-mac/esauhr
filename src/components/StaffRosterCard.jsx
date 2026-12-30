@@ -38,10 +38,10 @@ export default function StaffRosterCard({ employees = [], me }) {
   const mapEmp = (e) => ({
     id: e.id,
     name: String(e.name || '').replace(/\s+/g, ' ').trim(),
-    nationality: e.nationality_full || e.nationality || '—',
+    nationality: e.nationality_full || e.nationality || '-',
     gender: genderOf(e.gender),
-    department: e.department || '—',
-    location: e.location || '—',
+    department: e.department || '-',
+    location: e.location || '-',
     join_date: e.join_date || '',
     email: e.email || '',
     status: e.status || e.employment_status || 'active',
@@ -160,7 +160,7 @@ export default function StaffRosterCard({ employees = [], me }) {
         const writeRows = (list) => {
           for (const e of list) {
             seq += 1;
-            const vals = [seq, e.name, e.id, String(e.nationality || '—').toUpperCase(), e.gender, e.department, e.location, fmtDate(e.join_date), e.email, e.status];
+            const vals = [seq, e.name, e.id, String(e.nationality || '-').toUpperCase(), e.gender, e.department, e.location, fmtDate(e.join_date), e.email, e.status];
             const row = ws.getRow(r);
             vals.forEach((v, i) => {
               const c = row.getCell(i + 1);
@@ -195,11 +195,11 @@ export default function StaffRosterCard({ employees = [], me }) {
 
       const today = fmtDate(new Date());
       addRosterSheet('ACTIVE', groups, {
-        titleLabel: `ESAU Staff Roster — ACTIVE · Nationality & Gender   ·   ${today}`,
+        titleLabel: `ESAU Staff Roster - ACTIVE · Nationality & Gender   ·   ${today}`,
         totalWord: 'active', accent: GREEN, tab: GREEN,
       });
       addRosterSheet('INACTIVE', inactiveGroups, {
-        titleLabel: `ESAU Staff Roster — INACTIVE (deactivated / departed)   ·   ${today}`,
+        titleLabel: `ESAU Staff Roster - INACTIVE (deactivated / departed)   ·   ${today}`,
         totalWord: 'inactive', accent: GREY, tab: GREY,
       });
 
@@ -222,7 +222,7 @@ export default function StaffRosterCard({ employees = [], me }) {
     <div className="rounded-xl border bg-white p-4" style={{ borderColor: 'var(--border-soft)' }}>
       <div className="flex items-center gap-2 mb-1">
         <Users className="w-4 h-4" style={{ color: '#0F4C2A' }} />
-        <h3 className="text-sm font-semibold" style={{ color: '#1F1B16' }}>Staff roster — nationality &amp; gender</h3>
+        <h3 className="text-sm font-semibold" style={{ color: '#1F1B16' }}>Staff roster - nationality &amp; gender</h3>
       </div>
       <p className="text-xs mb-3" style={{ color: '#1F1B16' }}>
         Active headcount: <strong>{groups.total}</strong> &nbsp;·&nbsp;

@@ -424,19 +424,19 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
       { lang: 'en', text: 'You are enough, exactly as you are right now' },
       { lang: 'en', text: 'Your sensitivity is a strength, not a flaw' },
       { lang: 'en', text: 'You don\'t have to be perfect to be valued' },
-      { lang: 'en', text: 'Be gentle with yourself today — you deserve it' },
+      { lang: 'en', text: 'Be gentle with yourself today - you deserve it' },
       { lang: 'en', text: 'Your worth isn\'t measured by what you achieve' },
       { lang: 'en', text: 'You belong here, just as you are' },
       { lang: 'en', text: 'Every feeling you have is valid' },
       { lang: 'en', text: 'You are stronger than you think you are' },
       { lang: 'en', text: 'Your light is real, even on the dim days' },
-      { lang: 'en', text: 'You don\'t need to earn your place — it is already yours' },
+      { lang: 'en', text: 'You don\'t need to earn your place - it is already yours' },
       { lang: 'en', text: 'The world is softer because you are in it' },
       { lang: 'en', text: 'You are doing better than you give yourself credit for' },
       { lang: 'en', text: 'Your kindness leaves a mark wherever you go' },
       { lang: 'en', text: 'Today, choose softness over self-criticism' },
       { lang: 'en', text: 'You are loved, even on the days you doubt it' },
-      { lang: 'en', text: 'Rest is not weakness — it is wisdom' },
+      { lang: 'en', text: 'Rest is not weakness - it is wisdom' },
       { lang: 'en', text: 'You are allowed to take up space and be heard' },
       // Arabic — same warm, anchoring tone in the user\'s language
       { lang: 'ar', text: 'أنتِ كافية، تماماً كما أنتِ' },
@@ -612,7 +612,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
         .esau-badge { transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease; }
         .esau-badge:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(31,27,22,0.08), 0 20px 38px rgba(31,27,22,0.14) !important; border-color: #D4D4D4 !important; }
         .esau-badge:active { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(31,27,22,0.06), 0 8px 18px rgba(31,27,22,0.10) !important; }
-        /* Live indicator — tiny pulsing green dot to signal the dashboard
+        /* Live indicator - tiny pulsing green dot to signal the dashboard
            is wired to realtime updates. */
         @keyframes esau-live-pulse {
           0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
@@ -623,7 +623,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
           background: #10B981;
           animation: esau-live-pulse 1.6s ease-in-out infinite;
         }
-        /* Pending-approval pulse — soft red ring around the count badge
+        /* Pending-approval pulse - soft red ring around the count badge
            on the PENDING APPROVAL tile when count > 0, drawing the eye
            to action items. */
         @keyframes esau-pending-pulse {
@@ -755,7 +755,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
       <div className="grid lg:grid-cols-3 gap-5">
         <Card title="Out of office today" subtitle={`${onLeaveToday.length} ${onLeaveToday.length === 1 ? 'person' : 'people'}`}>
           {onLeaveToday.length === 0 ? (
-            <Empty icon={Palmtree} message="Full house — nobody on leave today."/>
+            <Empty icon={Palmtree} message="Full house - nobody on leave today."/>
           ) : (
             <ul className="space-y-3">
               {onLeaveToday.map(r => {
@@ -781,7 +781,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
 
         <Card title="Pending requests" subtitle={pending.length > 0 ? 'Needs action' : 'Queue is empty'} accent="var(--clay)">
           {pending.length === 0 ? (
-            <Empty icon={Check} message="Nothing to approve — nice."/>
+            <Empty icon={Check} message="Nothing to approve - nice."/>
           ) : (
             <ul className="space-y-3">
               {pending.slice(0, 5).map(r => {

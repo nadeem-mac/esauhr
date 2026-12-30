@@ -29,7 +29,7 @@ export default function ConnectivityTest() {
       name: 'Environment variables',
       detail: 'VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY',
       ok: supabaseConfigured,
-      message: supabaseConfigured ? 'Configured' : 'Missing — set them in Netlify or .env.local',
+      message: supabaseConfigured ? 'Configured' : 'Missing - set them in Netlify or .env.local',
     });
 
     if (!supabaseConfigured) { setRunning(false); return; }
@@ -64,7 +64,7 @@ export default function ConnectivityTest() {
       name: 'Authentication',
       detail: sess.session ? `Signed in as ${sess.session.user.email}` : 'No active session',
       ok: !!sess.session,
-      message: sess.session ? 'Active session' : 'No active session — sign in to write data',
+      message: sess.session ? 'Active session' : 'No active session - sign in to write data',
     });
 
     // 4. Each table check — use directGet (raw fetch with timeout).

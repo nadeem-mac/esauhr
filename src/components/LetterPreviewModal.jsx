@@ -47,7 +47,7 @@ export default function LetterPreviewModal({ offer, onClose, readOnly = false })
     (async () => {
       if (!offer.signatory_id) {
         if (!cancelled) {
-          setSignatory({ name: '—', title: '—' });
+          setSignatory({ name: '-', title: '-' });
           setLoadingSig(false);
         }
         return;
@@ -59,9 +59,9 @@ export default function LetterPreviewModal({ offer, onClose, readOnly = false })
           { timeoutMs: 6000 }
         );
         if (cancelled) return;
-        setSignatory(Array.isArray(sigs) && sigs[0] ? sigs[0] : { name: '—', title: '—' });
+        setSignatory(Array.isArray(sigs) && sigs[0] ? sigs[0] : { name: '-', title: '-' });
       } catch {
-        if (!cancelled) setSignatory({ name: '—', title: '—' });
+        if (!cancelled) setSignatory({ name: '-', title: '-' });
       } finally {
         if (!cancelled) setLoadingSig(false);
       }
@@ -225,7 +225,7 @@ export default function LetterPreviewModal({ offer, onClose, readOnly = false })
       >
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.3px' }}>
-            Offer Letter — {offer.candidate_name}
+            Offer Letter - {offer.candidate_name}
           </div>
           <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
             {readOnly

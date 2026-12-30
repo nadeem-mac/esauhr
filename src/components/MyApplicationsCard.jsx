@@ -470,7 +470,7 @@ function Row({ item, empMap, leaveTypes, onClick, onUploadCert }) {
       ? `${fmtDateShort(item.start_date)} → ${fmtDateShort(item.end_date)} · ${item.days} day${item.days !== 1 ? 's' : ''}`
     : item._kind === 'rejoin'
       ? `Returned ${fmtDateShort(item.actual_return_date)}${item.balance_after > 0 ? ` · +${item.balance_after}d credited back` : ''}`
-    : `${fmtDateShort(item.permission_date)}${item.time_from && item.time_to ? `  ·  ${item.time_from}–${item.time_to}` : ''}  ·  ${Number(item.hours)} hr${Number(item.hours) === 1 ? '' : 's'}`;
+    : `${fmtDateShort(item.permission_date)}${item.time_from && item.time_to ? `  ·  ${item.time_from}-${item.time_to}` : ''}  ·  ${Number(item.hours)} hr${Number(item.hours) === 1 ? '' : 's'}`;
 
   // Kind tag label
   const kindLabel =

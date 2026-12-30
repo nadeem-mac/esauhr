@@ -43,8 +43,8 @@ const SIGNATURE_PLAIN = [
   'BASHAIER ALI',
   'Evergreen Shipping Agency Saudi Co.,(L.L.C)',
   'ESAU - SADMN SUP/ HR DEPT',
-  'P.O.Box : 1008,  DAMMAM \u2013 31431, K.S.A',
-  '966-54 320 9694     966-013 813 8563 \u2013 Ext 8543',
+  'P.O.Box : 1008,  DAMMAM - 31431, K.S.A',
+  '966-54 320 9694     966-013 813 8563 - Ext 8543',
   'Email: bashaier.alsubaie@evergreen-shipping.com.sa',
 ].join('\n');
 
@@ -192,7 +192,7 @@ function buildMidMonthPermissions({ permissions, employees, year, month, today, 
   const tableHtml = rows.length > 0 ? htmlTable(headers, tableRows, hdr) : '<p style="color:#6B7280;font-style:italic">No permission applications recorded so far this month.</p>';
 
   const monthName = MONTH_FULL[month - 1];
-  const range = `1\u201315 ${monthName} ${year}`;
+  const range = `1-15 ${monthName} ${year}`;
 
   const subject = `Permissions Report - Mid-Month Update - ${monthName} ${year}`;
 
@@ -389,7 +389,7 @@ function buildHeadcountSnapshot({ employees, hdr }) {
   const group = (keyFn) => {
     const map = {};
     active.forEach(e => {
-      const k = keyFn(e) || '—';
+      const k = keyFn(e) || '-';
       const g = map[k] || (map[k] = { n: 0, saudi: 0, non: 0, f: 0, m: 0 });
       g.n += 1;
       if (isSaudi(e)) g.saudi += 1; else g.non += 1;
@@ -450,11 +450,11 @@ function buildHeadcountSnapshot({ employees, hdr }) {
       const act = depG[d]?.n || 0;
       budTot += bud; actTot += act;
       const variance = act - bud;
-      const fill = bud ? `${Math.round((act / bud) * 1000) / 10}%` : '—';
+      const fill = bud ? `${Math.round((act / bud) * 1000) / 10}%` : '-';
       return [d, String(bud), String(act), (variance > 0 ? '+' : '') + variance, fill];
     });
     const bHead = ['Department', 'Budget', 'Actual', 'Variance', 'Fill %'];
-    const bTotal = ['Total', String(budTot), String(actTot), (actTot - budTot > 0 ? '+' : '') + (actTot - budTot), budTot ? `${Math.round((actTot / budTot) * 1000) / 10}%` : '—'];
+    const bTotal = ['Total', String(budTot), String(actTot), (actTot - budTot > 0 ? '+' : '') + (actTot - budTot), budTot ? `${Math.round((actTot / budTot) * 1000) / 10}%` : '-'];
     budgetPlain = plainTable(bHead, bRows, [16, 8, 8, 9, 8], bTotal);
     budgetHtml = htmlTable(bHead, bRows, hdr, bTotal);
     budgetKpi = `  ·  Budget ${budTot} / Actual ${actTot} (${budTot ? Math.round((actTot / budTot) * 1000) / 10 : 0}% filled)`;
@@ -587,7 +587,7 @@ function buildDeptHeadLeaveReports({ employees, requests, balances, leaveTypes, 
     const balHtmlT = htmlTable(balHeaders, balRows, hdr);
     const appHtmlT = appRows.length ? htmlTable(appHeaders, appRows, hdr) : '<p style="color:#6B7280;font-style:italic">No leave applications recorded this year.</p>';
 
-    const subject = `Team Leave & Annual Balance — ${manager.name} (${year})`;
+    const subject = `Team Leave & Annual Balance - ${manager.name} (${year})`;
     const intro = [
       `Dear ${salutationFor(manager)},`,
       '',
@@ -728,7 +728,7 @@ function buildLeaveAvailability({ requests, employees, year, month, today, lastP
   const bodyRows = rows.map((r, i) => {
     const bg = i % 2 ? '#F3F4F6' : '#FFFFFF';
     const td = (c, align = 'left') => `<td style="padding:0 6px;border:1px solid #D1D5DB;color:#1F2937;font-family:Calibri,sans-serif;font-size:10pt;background:${bg};text-align:${align};white-space:nowrap">${c}</td>`;
-    return `<tr>${td(escapeHtml(r.psn))}${td(escapeHtml(r.name))}${td(escapeHtml(r.dept))}${td(escapeHtml(r.loc))}${td(typeColored(r))}${td(escapeHtml(fmtDateShort(r.from)))}${td(escapeHtml(fmtDateShort(r.to)))}${td(r.days.toFixed(1) + (r.isHalf ? ' \u00BD' : ''), 'right')}${td(pill(r.status))}${td(escapeHtml(punchFor(r) || '\u2014'))}</tr>`;
+    return `<tr>${td(escapeHtml(r.psn))}${td(escapeHtml(r.name))}${td(escapeHtml(r.dept))}${td(escapeHtml(r.loc))}${td(typeColored(r))}${td(escapeHtml(fmtDateShort(r.from)))}${td(escapeHtml(fmtDateShort(r.to)))}${td(r.days.toFixed(1) + (r.isHalf ? ' \u00BD' : ''), 'right')}${td(pill(r.status))}${td(escapeHtml(punchFor(r) || '-'))}</tr>`;
   }).join('');
   const tableHtml = rows.length
     ? `<table cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;font-family:Calibri,sans-serif;margin:0"><thead>${headRow}</thead><tbody>${bodyRows}</tbody></table>`
@@ -1223,7 +1223,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
     {
       key: 'leave_availability',
       title: 'Leave & Availability',
-      subtitle: `Who's on leave this month — ${MONTH_FULL[month-1]} ${year}`,
+      subtitle: `Who's on leave this month - ${MONTH_FULL[month-1]} ${year}`,
       icon: <Plane className="w-4 h-4" />,
       tone: '#334155',
       build: () => buildLeaveAvailability({ requests, employees, year, month, today, lastPunch: leavePunch, hdr }),
@@ -1231,7 +1231,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
     {
       key: 'mid_month_perms',
       title: 'Mid-month permissions report',
-      subtitle: `Send a 1\u201315 ${MONTH_FULL[month-1]} update to Mr John`,
+      subtitle: `Send a 1-15 ${MONTH_FULL[month-1]} update to Mr John`,
       icon: <Coffee className="w-4 h-4" />,
       tone: '#C97A4F',
       build: () => buildMidMonthPermissions({ permissions: perms, employees, year, month, today, hdr }),
@@ -1246,7 +1246,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
     },
     {
       key: 'dept_head_leaves',
-      title: 'Team leave & balance — to each manager',
+      title: 'Team leave & balance - to each manager',
       subtitle: 'Send each department head their team\u2019s leaves + balances',
       icon: <Mail className="w-4 h-4" />,
       tone: '#2D5F3F',
@@ -1369,7 +1369,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                     : `${escalationsPending.length} staff crossed the monthly review threshold`}
                 </div>
                 <div className="text-[11px]" style={{ color: '#1F1B16' }}>
-                  {REVIEW_THRESHOLD}+ severity-weighted points this month — review and notify direct manager
+                  {REVIEW_THRESHOLD}+ severity-weighted points this month - review and notify direct manager
                 </div>
               </div>
               <span
@@ -1483,7 +1483,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                     : `${pendingDisputes.length} disputes awaiting your review`}
                 </div>
                 <div className="text-xs" style={{ color: '#1F1B16', opacity: 0.7 }}>
-                  Staff filed explanations on flagged incidents — accept to clear, or dismiss to keep counted.
+                  Staff filed explanations on flagged incidents - accept to clear, or dismiss to keep counted.
                 </div>
               </div>
               <span style={{
@@ -1550,7 +1550,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                             background: 'linear-gradient(135deg, #2D5F3F 0%, #1F4530 100%)',
                             color: '#FFFFFF',
                           }}
-                          title="Accept explanation — clears the violation"
+                          title="Accept explanation - clears the violation"
                         >
                           <ShieldCheck className="w-3 h-3"/> Accept &amp; clear
                         </button>
@@ -1566,7 +1566,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                             borderColor: 'var(--border-soft, #E8E5D8)',
                             background: '#FFFFFF', color: '#0A0A0A',
                           }}
-                          title="Dismiss the dispute — violation continues to count"
+                          title="Dismiss the dispute - violation continues to count"
                         >
                           Dismiss
                         </button>
@@ -1612,7 +1612,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                     : `${chronicCandidates.length} staff have chronic borderline patterns`}
                 </div>
                 <div className="text-[11px]" style={{ color: '#1F1B16' }}>
-                  3+ months in the watch zone over the last 6 — coach before next month-end
+                  3+ months in the watch zone over the last 6 - coach before next month-end
                 </div>
               </div>
               <span
@@ -1791,7 +1791,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
             >
               <div>
                 <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">
-                  — {disputeAction.mode === 'accept' ? 'ACCEPT DISPUTE' : 'DISMISS DISPUTE'}
+ - {disputeAction.mode === 'accept' ? 'ACCEPT DISPUTE' : 'DISMISS DISPUTE'}
                 </div>
                 <h2 className="text-lg font-serif">
                   {(employees || []).find(e => e.id === disputeAction.row.employee_id)?.name || disputeAction.row.employee_id}
@@ -1838,8 +1838,8 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                   value={disputeNote}
                   onChange={(e) => setDisputeNote(e.target.value.slice(0, 280))}
                   placeholder={disputeAction.mode === 'accept'
-                    ? 'e.g. "Verified with line manager — flat tire on Pepsi road"'
-                    : 'e.g. "Coached separately — same pattern as April"'}
+                    ? 'e.g. "Verified with line manager - flat tire on Pepsi road"'
+                    : 'e.g. "Coached separately - same pattern as April"'}
                   rows={3}
                   className="w-full px-3 py-2 text-[12px] rounded border resize-none"
                   style={{
@@ -1915,7 +1915,7 @@ export default function BashaierTasksCard({ me, employees, requests, permissions
                     setDisputeAction(null);
                   } catch (e) {
                     console.warn('[disputes] action failed:', e);
-                    setDisputeError(e?.message || 'Action failed — please try again.');
+                    setDisputeError(e?.message || 'Action failed - please try again.');
                   } finally {
                     setDisputeBusy(false);
                   }
@@ -1973,7 +1973,7 @@ function TaskPreviewModal({ task, onClose, onCompose, onCopyHtml, onCopyPlain, c
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: 'linear-gradient(135deg, #2D5F3F 0%, #1F4530 100%)', color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— EMAIL PREVIEW</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">EMAIL PREVIEW</div>
             <h2 className="text-xl font-serif">{task.title}</h2>
           </div>
           <button onClick={onClose}
@@ -2076,7 +2076,7 @@ function DeptHeadReportModal({ title, managers, onClose }) {
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: 'linear-gradient(135deg, #993556 0%, #7A2E47 100%)', color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— ONE EMAIL PER MANAGER</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">ONE EMAIL PER MANAGER</div>
             <h2 className="text-xl font-serif">{title}</h2>
             <div className="text-[11px] opacity-80 mt-0.5">{managers.length} department head{managers.length === 1 ? '' : 's'} · each goes to the manager, CC John, Fahad, Badria, Jaffar, James</div>
           </div>
@@ -2096,7 +2096,7 @@ function DeptHeadReportModal({ title, managers, onClose }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold truncate" style={{ color: '#1F1B16' }}>{m.name}</div>
                   <div className="text-[11px]" style={{ color: '#1F1B16', opacity: 0.65 }}>
-                    {m.dept || '—'} · {m.teamSize} in team · {m.appCount} application{m.appCount === 1 ? '' : 's'}
+                    {m.dept || '-'} · {m.teamSize} in team · {m.appCount} application{m.appCount === 1 ? '' : 's'}
                     {!m.to && <span style={{ color: '#B91C1C', fontWeight: 600 }}> · no email on file</span>}
                   </div>
                 </div>
@@ -2128,7 +2128,7 @@ function DeptHeadReportModal({ title, managers, onClose }) {
               {openId === m.id && (
                 <div className="px-3 pb-3">
                   <div className="text-[11px] mb-2" style={{ color: '#1F1B16', opacity: 0.7 }}>
-                    <strong>To:</strong> {m.to || '—'} &nbsp; <strong>Cc:</strong> {m.cc.join('; ')}
+                    <strong>To:</strong> {m.to || '-'} &nbsp; <strong>Cc:</strong> {m.cc.join('; ')}
                   </div>
                   <div className="rounded-lg border p-3 bg-white overflow-x-auto" style={{ borderColor: 'var(--border-soft)' }}
                        dangerouslySetInnerHTML={{ __html: m.bodyHtml }} />

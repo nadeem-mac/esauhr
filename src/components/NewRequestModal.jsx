@@ -599,12 +599,12 @@ export default function NewRequestModal({ me, employees, leaveTypes, requests, b
                     </span>
                     {sickBracket.crossesBoundary && (
                       <span style={{ color: '#B91C1C', marginLeft: '6px' }}>
-                        — crosses pay-bracket boundary mid-request; payroll will need to split.
+ - crosses pay-bracket boundary mid-request; payroll will need to split.
                       </span>
                     )}
                     {sickBracket.overQuota && (
                       <span style={{ color: '#7F1D1D', marginLeft: '6px' }}>
-                        — exceeds 120-day annual quota.
+ - exceeds 120-day annual quota.
                       </span>
                     )}
                   </div>
@@ -647,7 +647,7 @@ export default function NewRequestModal({ me, employees, leaveTypes, requests, b
           {employee && !isSick && (
             <div>
               <Label>
-                Substitutes <span className="opacity-60">(pick 1–3 colleagues from {employee.department} · {LOCATION_LABELS?.[employee.location] || employee.location})</span>
+                Substitutes <span className="opacity-60">(pick 1-3 colleagues from {employee.department} · {LOCATION_LABELS?.[employee.location] || employee.location})</span>
               </Label>
               <div className="text-xs opacity-60 mb-2">
                 Each colleague you select will be asked to confirm they can cover for you. Your manager only sees this request after they all accept.
@@ -807,7 +807,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
          style={{ borderColor: 'var(--border-soft)', background: tint || '#FAFAF7' }}>
       <div className="flex items-center gap-2 flex-wrap">
         <div className="text-[10px]" style={{ color: '#1F1B16', letterSpacing: '0.2em', fontWeight: 700 }}>
-          — {title}
+ - {title}
         </div>
         {subtitle && (
           <span className="text-[10px]" style={{ color: '#1F1B16', opacity: 0.55 }}>
@@ -840,11 +840,11 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
         </div>
         <div className="sm:col-span-2"><Label>Hospital / clinic</Label>{inp({ k: 'hospital', placeholder: 'e.g. Saudi German Hospital, Al-Khobar' })}</div>
         <div className="sm:col-span-2">
-          <Label>Medical certificate reference <span className="opacity-60 ml-1 font-normal">(obstetrician's cert — confirms pregnancy + EDD)</span></Label>
+          <Label>Medical certificate reference <span className="opacity-60 ml-1 font-normal">(obstetrician's cert - confirms pregnancy + EDD)</span></Label>
           {inp({ k: 'cert_ref', placeholder: 'e.g. SGH-OB-2026-04298' })}
         </div>
         <div className="sm:col-span-2">
-          <Label>Prenatal days <span className="opacity-60 ml-1 font-normal">(how many of the 70-day total to use BEFORE delivery — max 28)</span></Label>
+          <Label>Prenatal days <span className="opacity-60 ml-1 font-normal">(how many of the 70-day total to use BEFORE delivery - max 28)</span></Label>
           <div className="flex items-center gap-3">
             <input type="number" min="0" max="28"
               value={typeDetails.prenatal_days || ''}
@@ -875,7 +875,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
             <span>
               Request nursing-hour entitlement upon return
               <div className="text-[11px] mt-0.5" style={{ color: '#0A0A0A', opacity: 0.75 }}>
-                Article 153 — one paid nursing hour per day for 24 months after birth.
+                Article 153 - one paid nursing hour per day for 24 months after birth.
               </div>
             </span>
           </label>
@@ -887,7 +887,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── PATERNITY ────────────────────────────────────────────────────────────
   if (leaveTypeId === 'paternity') {
     return (
-      <Panel title="PATERNITY DETAILS" subtitle="Per KSA Labour Law Art. 113 — 3 days paid">
+      <Panel title="PATERNITY DETAILS" subtitle="Per KSA Labour Law Art. 113 - 3 days paid">
         <div><Label>Spouse name</Label>{inp({ k: 'spouse_name' })}</div>
         <div><Label>Expected delivery date</Label>{inp({ k: 'expected_delivery', type: 'date' })}</div>
         <div><Label>Hospital / clinic</Label>{inp({ k: 'hospital' })}</div>
@@ -899,7 +899,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── HAJJ ─────────────────────────────────────────────────────────────────
   if (leaveTypeId === 'hajj') {
     return (
-      <Panel title="HAJJ DETAILS" subtitle="Per KSA Labour Law Art. 114 — once per career after 2 yrs service">
+      <Panel title="HAJJ DETAILS" subtitle="Per KSA Labour Law Art. 114 - once per career after 2 yrs service">
         <div><Label>Hajj season (Hijri year)</Label>{inp({ k: 'season_year', placeholder: 'e.g. 1448 AH' })}</div>
         <div><Label>Pilgrimage group / agency</Label>{inp({ k: 'group', placeholder: 'e.g. Group 4, Tawafa Establishment' })}</div>
         <div><Label>Departure date</Label>{inp({ k: 'departure_date', type: 'date' })}</div>
@@ -918,7 +918,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── MARRIAGE ─────────────────────────────────────────────────────────────
   if (leaveTypeId === 'marriage') {
     return (
-      <Panel title="MARRIAGE DETAILS" subtitle="Per KSA Labour Law — 5 days paid">
+      <Panel title="MARRIAGE DETAILS" subtitle="Per KSA Labour Law - 5 days paid">
         <div><Label>Spouse name</Label>{inp({ k: 'spouse_name' })}</div>
         <div><Label>Wedding date</Label>{inp({ k: 'wedding_date', type: 'date' })}</div>
         <div><Label>Location <span className="opacity-60 ml-1 font-normal">(city/town)</span></Label>{inp({ k: 'location' })}</div>
@@ -930,7 +930,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── BEREAVEMENT ──────────────────────────────────────────────────────────
   if (leaveTypeId === 'bereavement') {
     return (
-      <Panel title="BEREAVEMENT DETAILS" subtitle="Per KSA Labour Law — duration varies by relationship">
+      <Panel title="BEREAVEMENT DETAILS" subtitle="Per KSA Labour Law - duration varies by relationship">
         <div><Label>Deceased name</Label>{inp({ k: 'deceased_name' })}</div>
         <div>
           <Label>Relationship</Label>
@@ -969,7 +969,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── STUDY ────────────────────────────────────────────────────────────────
   if (leaveTypeId === 'study') {
     return (
-      <Panel title="STUDY DETAILS" subtitle="Approval discretionary — relevance to role considered">
+      <Panel title="STUDY DETAILS" subtitle="Approval discretionary - relevance to role considered">
         <div><Label>Institution</Label>{inp({ k: 'institution' })}</div>
         <div><Label>Course / program</Label>{inp({ k: 'course' })}</div>
         <div>
@@ -1007,7 +1007,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
           <textarea value={typeDetails.return_commitment || ''}
             onChange={e => updTd({ return_commitment: e.target.value })}
             rows={2}
-            placeholder="Stated intent to resume duties — gives HR a basis to hold the position"
+            placeholder="Stated intent to resume duties - gives HR a basis to hold the position"
             className="w-full px-3 py-2 rounded-lg border bg-white text-sm focus:outline-none resize-none"
             style={{ borderColor: 'var(--border-soft)', color: '#0A0A0A' }}/>
         </div>
@@ -1018,7 +1018,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── IDDAH ────────────────────────────────────────────────────────────────
   if (leaveTypeId === 'iddah') {
     return (
-      <Panel title="IDDAH DETAILS" subtitle="Per KSA Labour Law Art. 160 — 4 months 10 days for widowed Muslim women">
+      <Panel title="IDDAH DETAILS" subtitle="Per KSA Labour Law Art. 160 - 4 months 10 days for widowed Muslim women">
         <div><Label>Date of bereavement</Label>{inp({ k: 'bereavement_date', type: 'date' })}</div>
         <div><Label>Location <span className="opacity-60 ml-1 font-normal">(where iddah will be observed)</span></Label>{inp({ k: 'location' })}</div>
         <div><Label>Death certificate ref</Label>{inp({ k: 'cert_ref' })}</div>
@@ -1030,7 +1030,7 @@ function TypeDetailsSection({ leaveTypeId, typeDetails, updTd, Label }) {
   // ── OTHER ────────────────────────────────────────────────────────────────
   if (leaveTypeId === 'other') {
     return (
-      <Panel title="OTHER LEAVE — JUSTIFICATION" subtitle="Approval discretionary">
+      <Panel title="OTHER LEAVE - JUSTIFICATION" subtitle="Approval discretionary">
         <div className="sm:col-span-2"><Label>Full justification</Label>
           <textarea value={typeDetails.justification || ''}
             onChange={e => updTd({ justification: e.target.value })}

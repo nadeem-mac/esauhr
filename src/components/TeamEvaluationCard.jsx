@@ -73,7 +73,7 @@ function escapeHtml(s) {
 // ─── coaching email composer ──────────────────────────────────────────────
 
 function buildCoachingEmail({ employee, manager, summary, zone, monthLabel, hrEmail }) {
-  const subject = `Quick word on attendance — ${monthLabel}`;
+  const subject = `Quick word on attendance - ${monthLabel}`;
   const empGreet = salutationFor(employee);
   const mgrName  = manager?.name || 'Your manager';
   const score    = Math.max(0, BASE_SCORE - summary.deduction);
@@ -95,7 +95,7 @@ function buildCoachingEmail({ employee, manager, summary, zone, monthLabel, hrEm
   // never lands here — clean rows don't get a coach button.
   const toneLine = zone === 'review'
     ? `I want to flag this directly because the deduction has crossed the ${REVIEW_THRESHOLD}-point review threshold for ${monthLabel}, which means HR will be notified at month-end if the pattern doesn't change. I'd rather we close this out between us before then.`
-    : `I'd like to flag it before the pattern grows. The current deduction is ${summary.deduction} point${summary.deduction === 1 ? '' : 's'} — still within the watch zone, but close enough that another incident or two would trigger an HR review.`;
+    : `I'd like to flag it before the pattern grows. The current deduction is ${summary.deduction} point${summary.deduction === 1 ? '' : 's'} - still within the watch zone, but close enough that another incident or two would trigger an HR review.`;
 
   const bodyPlain = [
     `Dear ${empGreet},`,
@@ -104,7 +104,7 @@ function buildCoachingEmail({ employee, manager, summary, zone, monthLabel, hrEm
     '',
     toneLine,
     '',
-    `If there's a reason for any of the above that I should know about — health, family, scheduling, anything — please let me know so we can either get it documented properly (medical certificate, approved permission, etc.) or work out a solution together.`,
+    `If there's a reason for any of the above that I should know about - health, family, scheduling, anything - please let me know so we can either get it documented properly (medical certificate, approved permission, etc.) or work out a solution together.`,
     '',
     `Otherwise, please make sure each shift is punched in within 15 min of start, punched out at end of day, and that any planned absence has an approved leave or permission on file.`,
     '',
@@ -119,7 +119,7 @@ function buildCoachingEmail({ employee, manager, summary, zone, monthLabel, hrEm
   <p style="margin:0 0 12px 0">Dear ${escapeHtml(empGreet)},</p>
   <p style="margin:0 0 12px 0">I'm reaching out about attendance for <strong>${escapeHtml(monthLabel)}</strong>. The system shows ${escapeHtml(breakdown)}, bringing the attendance score to <strong>${score} / ${BASE_SCORE}</strong> for the month.</p>
   <p style="margin:0 0 12px 0">${escapeHtml(toneLine)}</p>
-  <p style="margin:0 0 12px 0">If there's a reason for any of the above that I should know about — health, family, scheduling, anything — please let me know so we can either get it documented properly (medical certificate, approved permission, etc.) or work out a solution together.</p>
+  <p style="margin:0 0 12px 0">If there's a reason for any of the above that I should know about - health, family, scheduling, anything - please let me know so we can either get it documented properly (medical certificate, approved permission, etc.) or work out a solution together.</p>
   <p style="margin:0 0 14px 0">Otherwise, please make sure each shift is punched in within 15 min of start, punched out at end of day, and that any planned absence has an approved leave or permission on file.</p>
   <p style="margin:14px 0 4px 0">Thanks,</p>
   <p style="margin:0;color:#0A0A0A"><strong>${escapeHtml(mgrName)}</strong></p>
@@ -183,7 +183,7 @@ function CoachingPreviewModal({ payload, employee, onClose }) {
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: `linear-gradient(135deg, ${BRAND_GREEN} 0%, ${BRAND_GREEN_DARK} 100%)`, color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— COACHING NOTE</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">COACHING NOTE</div>
             <h2 className="text-xl font-serif">{employee?.name}</h2>
           </div>
           <button onClick={onClose}
@@ -195,8 +195,8 @@ function CoachingPreviewModal({ payload, employee, onClose }) {
 
         <div className="px-5 sm:px-6 py-3 border-b text-xs space-y-1"
              style={{ borderColor: 'var(--border-soft, #E8E5D8)', background: '#FBFAF6' }}>
-          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '—'}</div>
-          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '—'} <span style={{ opacity: 0.5 }}>(HR — for visibility)</span></div>
+          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '-'}</div>
+          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '-'} <span style={{ opacity: 0.5 }}>(HR - for visibility)</span></div>
           <div><strong className="opacity-60 inline-block w-14">Subject:</strong> {payload.subject}</div>
         </div>
 
@@ -333,7 +333,7 @@ function StaffRow({ employee, monthlyDeductions, currentSummary, months, onCoach
         title={!employee.email
           ? 'No email on file for this staff'
           : currentZone === 'clean'
-            ? 'No coaching needed — clean month'
+            ? 'No coaching needed - clean month'
             : `Draft a coaching note to ${employee.name}`}
         className="text-[10px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full border font-medium flex-shrink-0"
         style={{

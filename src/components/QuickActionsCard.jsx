@@ -87,7 +87,7 @@ export default function QuickActionsCard({
            style={{ borderBottom: '1px solid #F4F4EE' }}>
         <div>
           <div className="text-[10px]" style={{ color: '#1F1B16', letterSpacing: '0.3em', fontWeight: 700 }}>
-            — QUICK ACTIONS
+ - QUICK ACTIONS
           </div>
           <h2 className="serif" style={{
             fontSize: '22px', color: '#1F1B16', marginTop: '4px',
@@ -111,7 +111,7 @@ export default function QuickActionsCard({
               value={search}
               onChange={e => { setSearch(e.target.value); setShowResults(true); }}
               onFocus={() => setShowResults(true)}
-              placeholder="Find staff — name or PSN"
+              placeholder="Find staff - name or PSN"
               className="w-full pl-10 pr-9 py-2.5 rounded-lg text-sm focus:outline-none"
               style={{
                 background: '#FAFAF7',
@@ -216,7 +216,7 @@ function SearchResults({ results, onSelect }) {
               {salutationFor(emp)} <span className="opacity-60">· {emp.name}</span>
             </div>
             <div className="text-[11px] truncate" style={{ opacity: 0.65 }}>
-              {emp.id} · {emp.department || '—'}{emp.location ? ` · ${emp.location}` : ''}
+              {emp.id} · {emp.department || '-'}{emp.location ? ` · ${emp.location}` : ''}
             </div>
           </div>
           <ArrowRight className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#1F1B16', opacity: 0.4 }}/>

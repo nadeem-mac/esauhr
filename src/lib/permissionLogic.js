@@ -80,7 +80,7 @@ export const LATE_ARRIVAL_REASONS = [
   'Medical appointment',
   'Government / Iqama / official paperwork',
   'Bank or financial appointment',
-  'Family responsibility — school drop-off / dependent care',
+  'Family responsibility - school drop-off / dependent care',
   'Traffic or road delay',
   'Other',
 ];
@@ -89,7 +89,7 @@ export const EARLY_LEAVE_REASONS = [
   'Medical appointment',
   'Government / Iqama / official paperwork',
   'Bank or financial appointment',
-  'Family responsibility — school pickup / dependent care',
+  'Family responsibility - school pickup / dependent care',
   'Personal urgent matter',
   'Other',
 ];

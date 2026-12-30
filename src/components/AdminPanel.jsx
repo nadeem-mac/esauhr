@@ -313,7 +313,7 @@ export default function AdminPanel({ session, me, onRefreshMe }) {
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="text-[11px] font-mono" style={{ color: '#0A0A0A', opacity: 0.75 }}>{req.psn}</span>
                       <span className="text-sm truncate" style={{ color: '#0A0A0A', fontWeight: 500 }}>
-                        {req.employee?.name || '—'}
+                        {req.employee?.name || '-'}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -412,7 +412,7 @@ export default function AdminPanel({ session, me, onRefreshMe }) {
                   style={{ background: '#FFFFFF', border: '1px solid var(--border-soft)' }}>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="font-mono text-[10px]" style={{ color: '#0A0A0A', opacity: 0.75 }}>{log.actor_psn || '—'}</span>
+                      <span className="font-mono text-[10px]" style={{ color: '#0A0A0A', opacity: 0.75 }}>{log.actor_psn || '-'}</span>
                       <span className="truncate" style={{ color: '#0A0A0A', fontWeight: 500 }}>{log.actor_name || 'unknown'}</span>
                       <span className="text-[10px] tracking-wider px-1.5 py-0.5 rounded-full font-bold"
                         style={{ background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }}>
@@ -493,7 +493,7 @@ function SignInActivity({ auditLog, loading, onRefresh }) {
   sessions.sort((a, b) => (b.signedInAt || '').localeCompare(a.signedInAt || ''));
 
   const fmt = (iso) => {
-    if (!iso) return '—';
+    if (!iso) return '-';
     const d = new Date(iso);
     return d.toLocaleString('en-GB', {
       day: '2-digit', month: 'short',
@@ -550,10 +550,10 @@ function SignInActivity({ auditLog, loading, onRefresh }) {
                 style={{ background: '#FFFFFF', border: '1px solid var(--border-soft)' }}>
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-[11px] font-mono" style={{ color: '#0A0A0A', opacity: 0.75 }}>
-                    {s.actor_psn || '—'}
+                    {s.actor_psn || '-'}
                   </span>
                   <span className="text-sm truncate" style={{ color: '#0A0A0A', fontWeight: 500 }}>
-                    {s.actor_name || '—'}
+                    {s.actor_name || '-'}
                   </span>
                   {isActive && (
                     <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold tracking-wider"

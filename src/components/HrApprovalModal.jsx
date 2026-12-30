@@ -374,7 +374,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
         // note field if Bashaier typed something, otherwise a
         // standard placeholder.
         sehhaty_verification_note: (confirmNote && confirmNote.trim())
-          || 'Approved as cert-exempt — no Sehhaty cert required for this declaration.',
+          || 'Approved as cert-exempt - no Sehhaty cert required for this declaration.',
         stage: 'approved',
         hr_decided_at: now,
         hr_decided_by: me?.auth_user_id || me?.id || null,
@@ -663,7 +663,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                 <div className="flex items-start gap-3 pt-3 border-t" style={{ borderColor: 'var(--border-soft, #E8E5D8)' }}>
                   <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#2D5F3F' }} />
                   <div className="flex-1 text-xs">
-                    <div>Department approval: <span className="font-semibold">{manager?.name || '—'}</span></div>
+                    <div>Department approval: <span className="font-semibold">{manager?.name || '-'}</span></div>
                     {request.manager_decided_at && (
                       <div className="opacity-50 mt-0.5">on {fmtDate(new Date(request.manager_decided_at))}</div>
                     )}
@@ -754,7 +754,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                     <div>
                       <div className="text-[9px] tracking-wider opacity-70 mb-0.5">PERIOD ON FILE</div>
                       <div className="text-sm">
-                        {request.days || '—'} day{request.days === 1 ? '' : 's'}
+                        {request.days || '-'} day{request.days === 1 ? '' : 's'}
                         {request.start_date && (
                           <span className="opacity-70 ml-1">
                             ({fmtDate(new Date(request.start_date))}
@@ -786,11 +786,11 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                         </span>
                         {sickBracket.crossesBoundary && (
                           <span style={{ color: '#B91C1C', marginLeft: '6px' }}>
-                            — crosses bracket boundary; payroll split required
+ - crosses bracket boundary; payroll split required
                           </span>
                         )}
                         {sickBracket.overQuota && (
-                          <span style={{ color: '#7F1D1D', marginLeft: '6px' }}>— exceeds 120-day quota</span>
+                          <span style={{ color: '#7F1D1D', marginLeft: '6px' }}>exceeds 120-day quota</span>
                         )}
                       </div>
                     </div>
@@ -868,7 +868,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                                 </>
                               ) : (
                                 <div style={{ color: '#1F1B16', opacity: 0.7 }}>
-                                  Preview only — could not read structured fields.
+                                  Preview only - could not read structured fields.
                                 </div>
                               )}
                             </div>
@@ -1148,12 +1148,12 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                 <>
                   <div className="text-xs leading-relaxed"
                     style={{ color: '#0A0A0A' }}>
-                    Click <strong>Open email composer</strong> — the email opens with subject, recipients, and a structured verification record pre-filled.
-                    The body lists every certificate field you cross-checked, so the email is self-contained proof — no attachment needed.
+                    Click <strong>Open email composer</strong> - the email opens with subject, recipients, and a structured verification record pre-filled.
+                    The body lists every certificate field you cross-checked, so the email is self-contained proof - no attachment needed.
                   </div>
                   <div className="rounded-lg p-3 text-[11px]"
                     style={{ background: '#F0FDF4', color: '#047857', border: '1px solid #86EFAC' }}>
-                    ✓ <strong>Self-contained verification record:</strong> patient name, dates, day count, doctor, and specialty are all in the email body. If you also want to attach the Sehhaty screenshot for extra evidence, capture with <code className="px-1 rounded" style={{ background: '#FFFFFF' }}>Cmd+Shift+4</code> (Mac) or <code className="px-1 rounded" style={{ background: '#FFFFFF' }}>Win+Shift+S</code> (Windows) and drag-drop into the email — but it's optional.
+                    ✓ <strong>Self-contained verification record:</strong> patient name, dates, day count, doctor, and specialty are all in the email body. If you also want to attach the Sehhaty screenshot for extra evidence, capture with <code className="px-1 rounded" style={{ background: '#FFFFFF' }}>Cmd+Shift+4</code> (Mac) or <code className="px-1 rounded" style={{ background: '#FFFFFF' }}>Win+Shift+S</code> (Windows) and drag-drop into the email - but it's optional.
                   </div>
                   <div className="grid grid-cols-1 gap-3">
                     <a href={draft?.mailto || '#'}
@@ -1167,7 +1167,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                 <>
                   <div className="text-xs opacity-70 leading-relaxed">
                     Two final steps. Click <strong>Download Vacation Form</strong> to save the bilingual EN/AR form to your computer,
-                    then click <strong>Open email composer</strong> — your mail client will open with the approval email pre-filled.
+                    then click <strong>Open email composer</strong> - your mail client will open with the approval email pre-filled.
                     Attach the form you just downloaded before sending.
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1196,7 +1196,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
                   <div className="mt-2 p-3 rounded-lg space-y-1 font-mono text-[11px] leading-relaxed"
                        style={{ background: 'var(--paper-2, #FAF7EE)', border: '1px solid var(--border-soft, #E8E5D8)' }}>
                     <div><span className="opacity-50">To: </span>{draft.to}</div>
-                    <div><span className="opacity-50">Cc: </span>{draft.cc || '—'}</div>
+                    <div><span className="opacity-50">Cc: </span>{draft.cc || '-'}</div>
                     <div><span className="opacity-50">Subject: </span>{draft.subject}</div>
                   </div>
                 </details>
@@ -1310,7 +1310,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
               {crossCheck.mismatches.filter(m => m.severity === 'block').length > 0 && (
                 <div className="rounded-lg p-3 text-[11px]"
                   style={{ background: '#FEE2E2', color: '#991B1B', border: '1px solid #FCA5A5' }}>
-                  <div style={{ fontWeight: 700 }} className="mb-1">✕ Cannot verify — these fields don't match:</div>
+                  <div style={{ fontWeight: 700 }} className="mb-1">✕ Cannot verify - these fields don't match:</div>
                   <ul className="space-y-0.5">
                     {crossCheck.mismatches.filter(m => m.severity === 'block').map((m, i) => (
                       <li key={i}>
@@ -1326,7 +1326,7 @@ export default function HrApprovalModal({ request, employee, manager, substitute
               {crossCheck.mismatches.filter(m => m.severity === 'warn').length > 0 && (
                 <div className="rounded-lg p-3 text-[11px]"
                   style={{ background: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D' }}>
-                  <div style={{ fontWeight: 700 }} className="mb-1">⚠ Heads-up — these are unusual but allowed:</div>
+                  <div style={{ fontWeight: 700 }} className="mb-1">⚠ Heads-up - these are unusual but allowed:</div>
                   <ul className="space-y-0.5">
                     {crossCheck.mismatches.filter(m => m.severity === 'warn').map((m, i) => (
                       <li key={i}>
@@ -1555,7 +1555,7 @@ function OcrPasteZone({ busy, error, thumb, lastRun, onDrop, onPick }) {
               <div className="text-[10px]" style={{ color: '#0A0A0A', opacity: 0.6 }}>
                 Tip: take a screenshot of the Sehhaty inquiry result with{' '}
                 <kbd className="px-1 py-0.5 rounded font-mono text-[9px]" style={{ background: '#FFFFFF', border: '1px solid var(--border-soft)' }}>{isMac ? '⌘⇧4' : 'Win+Shift+S'}</kbd>
-                {' '}then paste it here. The image stays in your browser — nothing is uploaded.
+                {' '}then paste it here. The image stays in your browser - nothing is uploaded.
               </div>
             </>
           )}
@@ -1572,12 +1572,12 @@ function OcrPasteZone({ busy, error, thumb, lastRun, onDrop, onPick }) {
                 <Check className="w-3.5 h-3.5"/> Filled {lastRun.fieldsFound.length} field{lastRun.fieldsFound.length === 1 ? '' : 's'}: {lastRun.fieldsFound.join(', ')}
               </div>
               <div className="text-[10px]" style={{ color: '#0A0A0A', opacity: 0.7 }}>
-                Spot-check the values below — OCR isn't perfect. Re-paste a sharper screenshot if anything looks off.
+                Spot-check the values below - OCR isn't perfect. Re-paste a sharper screenshot if anything looks off.
               </div>
               {lastRun.fieldsFound.length === 0 && (
                 <div className="text-[11px] mt-1 px-2 py-1 rounded inline-block"
                   style={{ background: '#FEF3C7', color: '#92400E' }}>
-                  No fields recognised. The image may be too small or blurry — try a sharper screenshot.
+                  No fields recognised. The image may be too small or blurry - try a sharper screenshot.
                 </div>
               )}
             </>
@@ -1781,7 +1781,7 @@ function SehhatyTopBox({ value, onChange, placeholder, editable = true, monoLg, 
             color: '#0A0A0A',
             wordBreak: 'break-all',
           }}>
-          {value || '—'}
+          {value || '-'}
         </div>
       )}
     </div>

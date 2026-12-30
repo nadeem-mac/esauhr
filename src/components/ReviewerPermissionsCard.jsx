@@ -113,7 +113,7 @@ export default function ReviewerPermissionsCard({ employees = [], me }) {
       </ul>
       {filtered.length > 50 && (
         <div className="text-[11px] opacity-60 mt-2 text-center">
-          Showing 50 of {filtered.length} matches — narrow your search to see more.
+          Showing 50 of {filtered.length} matches - narrow your search to see more.
         </div>
       )}
     </Card>

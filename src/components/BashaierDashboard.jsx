@@ -91,7 +91,7 @@ export default function BashaierDashboard({ me, employees, leaveTypes, requests 
         </h1>
         <p className="text-sm opacity-70 mt-2">
           {pending.length === 0
-            ? 'The pipeline is clear — no pending requests company-wide.'
+            ? 'The pipeline is clear - no pending requests company-wide.'
             : `${pending.length} request${pending.length !== 1 ? 's' : ''} pending across the company. Open the Reviews tab to act on them.`}
         </p>
       </section>
@@ -198,10 +198,10 @@ export default function BashaierDashboard({ me, employees, leaveTypes, requests 
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">
                       {emp?.name || r.employee_id}
-                      <span className="opacity-60 text-xs ml-2">— {isPerm ? labelPerm(r.type) : 'Leave request'}</span>
+                      <span className="opacity-60 text-xs ml-2">{isPerm ? labelPerm(r.type) : 'Leave request'}</span>
                     </div>
                     <div className="text-xs opacity-60">
-                      {decided ? fmtDate(new Date(decided)) : '—'}
+                      {decided ? fmtDate(new Date(decided)) : '-'}
                       {emp?.department && <span className="ml-2">· {emp.department}</span>}
                     </div>
                   </div>
@@ -356,7 +356,7 @@ function WeeklyDigestCard({ me, employees = [], requests = [], permissions = [] 
   const buildEmailBody = useCallback(() => {
     const fmt = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     const lines = [
-      `Weekly HR digest — ${fmt(stats.windowStart)} to ${fmt(stats.windowEnd)}`,
+      `Weekly HR digest - ${fmt(stats.windowStart)} to ${fmt(stats.windowEnd)}`,
       '',
       'Approvals this week',
       `  • Permissions: ${stats.permApproved} approved, ${stats.permRejected} rejected`,
@@ -374,7 +374,7 @@ function WeeklyDigestCard({ me, employees = [], requests = [], permissions = [] 
       });
       lines.push('');
     }
-    lines.push('— ESAU HR · Leave Desk');
+    lines.push('ESAU HR · Leave Desk');
     lines.push('https://esauhr.netlify.app');
     return lines.join('\n');
   }, [stats]);

@@ -61,7 +61,7 @@ function fmtDayLabel(iso) {
 }
 
 function fmtTime(t) {
-  return t ? String(t).slice(0, 5) : '—';
+  return t ? String(t).slice(0, 5) : '-';
 }
 
 const HTML_VERDICT_STYLE = {
@@ -110,10 +110,10 @@ function staffTableHtml(staff) {
 function buildManagerDigest({ manager, monthLabel, rangeLabel, sonnieEmail }) {
   const totalIssues = manager.totalIssues;
   const staffCount  = manager.staff.length;
-  const subject = `Shift compliance — your team — ${monthLabel} (${staffCount} staff, ${totalIssues} issue${totalIssues === 1 ? '' : 's'})`;
+  const subject = `Shift compliance - your team - ${monthLabel} (${staffCount} staff, ${totalIssues} issue${totalIssues === 1 ? '' : 's'})`;
 
   const plainStaffBlock = (s) => {
-    const lines = [`${s.empName} (${s.empId}) — ${s.issueDays.length} issue${s.issueDays.length === 1 ? '' : 's'}`];
+    const lines = [`${s.empName} (${s.empId}) - ${s.issueDays.length} issue${s.issueDays.length === 1 ? '' : 's'}`];
     for (const d of s.issueDays) {
       const shiftLabel = `Assigned ${fmtTime(d.shift.start_time)} → ${fmtTime(d.shift.end_time)}`;
       const verdictLabel = (VERDICT_LABEL[d.verdict] || d.verdict).toUpperCase();
@@ -177,7 +177,7 @@ function buildManagerDigest({ manager, monthLabel, rangeLabel, sonnieEmail }) {
 // ─── staff clarification ──────────────────────────────────────────────────
 
 function buildStaffEmail({ staff, manager, monthLabel, rangeLabel }) {
-  const subject = `Shift attendance — clarification needed — ${monthLabel}`;
+  const subject = `Shift attendance - clarification needed - ${monthLabel}`;
 
   const dateLines = staff.issueDays.map(d => {
     const dateLabel = new Date(d.date).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
@@ -191,7 +191,7 @@ function buildStaffEmail({ staff, manager, monthLabel, rangeLabel }) {
     '',
     ...dateLines,
     '',
-    `Please reply to this email confirming, for each day above, what actually happened — late arrival reason, missed punch-out reason, or any approved permission you may have on file that we should match against.`,
+    `Please reply to this email confirming, for each day above, what actually happened - late arrival reason, missed punch-out reason, or any approved permission you may have on file that we should match against.`,
     '',
     `Days that remain unclarified by month-end will NOT be processed in payroll for this cycle, per the standing policy.`,
     '',
@@ -226,7 +226,7 @@ function buildStaffEmail({ staff, manager, monthLabel, rangeLabel }) {
     </thead>
     <tbody>${rows}</tbody>
   </table>
-  <p style="margin:14px 0 8px 0">Please reply to this email confirming, for each day above, what actually happened — late arrival reason, missed punch-out reason, or any approved permission you may have on file that we should match against.</p>
+  <p style="margin:14px 0 8px 0">Please reply to this email confirming, for each day above, what actually happened - late arrival reason, missed punch-out reason, or any approved permission you may have on file that we should match against.</p>
   <p style="margin:0 0 12px 0;color:#7F1D1D"><strong>Days that remain unclarified by month-end will not be processed in payroll for this cycle.</strong></p>
   <p style="margin:0 0 14px 0">If you believe any of the above is a system error (the assigned times were wrong, the punches were wrong, you were on leave that day), please flag it in your reply so we can correct the record.</p>
   ${renderHrSignatureHtml()}
@@ -247,7 +247,7 @@ function buildStaffEmail({ staff, manager, monthLabel, rangeLabel }) {
 function buildStaffDayEmail({ staff, manager, day }) {
   const dayLabel = fmtDayLabel(day.date);
   const verdictLabel = (VERDICT_LABEL[day.verdict] || day.verdict).toUpperCase();
-  const subject = `Shift attendance — clarification needed — ${dayLabel}`;
+  const subject = `Shift attendance - clarification needed - ${dayLabel}`;
 
   const bodyPlain = [
     `Dear ${salutationFor({ id: staff.empId, name: staff.empName })},`,
@@ -256,7 +256,7 @@ function buildStaffDayEmail({ staff, manager, day }) {
     '',
     `  • ${dayLabel}   Assigned ${fmtTime(day.shift.start_time)} → ${fmtTime(day.shift.end_time)}   ${day.detail}   [${verdictLabel}]`,
     '',
-    `Please reply confirming what actually happened on this day — late arrival reason, missed punch-out reason, or any approved permission on file we should match against.`,
+    `Please reply confirming what actually happened on this day - late arrival reason, missed punch-out reason, or any approved permission on file we should match against.`,
     '',
     `If you believe this is a system error (the assigned times were wrong, the punches were wrong, or you were on approved leave that day), please flag it in your reply so we can correct the record.`,
     '',
@@ -286,7 +286,7 @@ function buildStaffDayEmail({ staff, manager, day }) {
       </tr>
     </tbody>
   </table>
-  <p style="margin:14px 0 8px 0">Please reply confirming what actually happened on this day — late arrival reason, missed punch-out reason, or any approved permission on file we should match against.</p>
+  <p style="margin:14px 0 8px 0">Please reply confirming what actually happened on this day - late arrival reason, missed punch-out reason, or any approved permission on file we should match against.</p>
   <p style="margin:0 0 14px 0">If you believe this is a system error (the assigned times were wrong, the punches were wrong, or you were on approved leave that day), please flag it in your reply so we can correct the record.</p>
   ${renderHrSignatureHtml()}
 </div>`;
@@ -341,8 +341,8 @@ function EmailPreviewModal({ payload, kind, onClose }) {
   };
 
   const title = kind === 'manager'
-    ? 'Manager digest — shift compliance'
-    : 'Staff clarification — shift attendance';
+    ? 'Manager digest - shift compliance'
+    : 'Staff clarification - shift attendance';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-6 overflow-y-auto"
@@ -353,7 +353,7 @@ function EmailPreviewModal({ payload, kind, onClose }) {
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: 'linear-gradient(135deg, #2D5F3F 0%, #1F4530 100%)', color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— EMAIL PREVIEW</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">EMAIL PREVIEW</div>
             <h2 className="text-xl font-serif">{title}</h2>
           </div>
           <button onClick={onClose}
@@ -365,8 +365,8 @@ function EmailPreviewModal({ payload, kind, onClose }) {
 
         <div className="px-5 sm:px-6 py-3 border-b text-xs space-y-1"
              style={{ borderColor: 'var(--border-soft, #E8E5D8)', background: '#FBFAF6' }}>
-          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '—'}</div>
-          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '—'}</div>
+          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '-'}</div>
+          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '-'}</div>
           <div><strong className="opacity-60 inline-block w-14">Subject:</strong> {payload.subject}</div>
         </div>
 
@@ -462,7 +462,7 @@ export default function ShiftComplianceCard({ employees = [], me, monthKey = nul
     if (monthEnd === fullMonthEnd) return monthLabel;
     const startD = new Date(monthStart).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
     const endD   = new Date(monthEnd).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    return `${startD} – ${endD}`;
+    return `${startD} - ${endD}`;
   }, [monthRange, monthLabel]);
 
   const [loading,  setLoading]  = useState(false);

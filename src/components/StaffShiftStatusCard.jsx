@@ -221,7 +221,7 @@ function Row({ shift }) {
           {dow} · {pretty}
         </div>
         <div className="text-[11px] tabular-nums mt-0.5" style={SMALL_TEXT}>
-          {trim(shift.start_time)} – {trim(shift.end_time)}
+          {trim(shift.start_time)} - {trim(shift.end_time)}
         </div>
       </div>
       <div className="flex-1 min-w-0">

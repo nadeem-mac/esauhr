@@ -90,7 +90,7 @@ const HR_SIGNATURE_DEFAULTS = {
   company: 'Evergreen Shipping Agency Saudi Co.,(L.L.C)',
   unit:    'ESAU - SADMN SUP/ HR DEPT',
   whatsapp:'966-54 320 9694',
-  tel:     '966-013 813 8563 – Ext 8543',
+  tel:     '966-013 813 8563 - Ext 8543',
   email:   'bashaier.alsubaie@evergreen-shipping.com.sa',
 };
 // Proxy that always returns the live value at access time. Using a
@@ -106,7 +106,7 @@ const HR_SIGNATURE = new Proxy({}, {
 
 const POLICY_BULLETS = [
   {
-    en: 'Maximum 3 permissions per calendar month — Late Arrival or Early Departure.',
+    en: 'Maximum 3 permissions per calendar month - Late Arrival or Early Departure.',
     ar: '3 استئذانات كحد أقصى في الشهر، تأخير أو انصراف مبكر.',
   },
   {
@@ -171,22 +171,22 @@ const HEADER_REF  = 2400;
 
 // ─── formatters ──────────────────────────────────────────────────────────────
 const fmtDateMed = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const fmtDateLong = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
 const fmtDateShort = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 };
 const fmtDateTime = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}  ·  ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 };
@@ -407,8 +407,8 @@ export async function generatePermissionLetterBlob({ employee, manager, hrApprov
   const typeKey  = TYPE[request.type] ? request.type : 'late_arrival';
   const typeBoth = TYPE[typeKey];
 
-  const dept = DEPT_NAMES[employee?.department] || employee?.department || '—';
-  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '—';
+  const dept = DEPT_NAMES[employee?.department] || employee?.department || '-';
+  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '-';
   const today = new Date().toISOString();
   const dur  = (() => {
     if (request.time_from && request.time_to) {
@@ -514,7 +514,7 @@ export async function generatePermissionLetterBlob({ employee, manager, hrApprov
   // ── TITLE ─────────────────────────────────────────────────────────────────
   const titleStrip = new Paragraph({
     children: [
-      run('Permission Request — ', { bold: true, size: 24, color: C_TEXT }),
+      run('Permission Request - ', { bold: true, size: 24, color: C_TEXT }),
       run(typeBoth.en, { bold: true, italics: true, size: 24, color: C_COPPER }),
     ],
     spacing: { before: 80, after: 30 },
@@ -532,8 +532,8 @@ export async function generatePermissionLetterBlob({ employee, manager, hrApprov
     width: { size: PAGE_W, type: WidthType.DXA },
     columnWidths: [LABEL_W, VALUE_W],
     rows: [
-      formRow('Employee name',  'اسم الموظف',   employee?.name || '—', { bold: true }),
-      formRow('PSN ID',         'الرقم الوظيفي', employee?.id || '—'),
+      formRow('Employee name',  'اسم الموظف',   employee?.name || '-', { bold: true }),
+      formRow('PSN ID',         'الرقم الوظيفي', employee?.id || '-'),
       formRow('Department',     'القسم',         `${dept}  ·  ${loc}`),
       formRow('Submitted',      'تاريخ التقديم', fmtDateTime(request.requested_at || today)),
     ],
@@ -553,7 +553,7 @@ export async function generatePermissionLetterBlob({ employee, manager, hrApprov
   ).flat();
 
   const timeRuns = [
-    run(`${request.time_from || '—'}  →  ${request.time_to || '—'}`, { bold: true, size: 21, color: C_BRAND }),
+    run(`${request.time_from || '-'}  →  ${request.time_to || '-'}`, { bold: true, size: 21, color: C_BRAND }),
     run('   ·   ', { size: 21, color: C_MUTED }),
     run(`Duration: ${dur} mins`, { size: 21 }),
   ];
@@ -577,7 +577,7 @@ export async function generatePermissionLetterBlob({ employee, manager, hrApprov
       formRow('Monthly usage',    'الاستخدام الشهري', usageRuns),
       formRow('Notice',           'الإشعار',         noticeChecks),
       formRow('Reason category',  'فئة السبب',       reasonChecks),
-      formRow('Reason details',   'السبب',           request.reason || '—'),
+      formRow('Reason details',   'السبب',           request.reason || '-'),
     ],
   });
 
@@ -853,8 +853,8 @@ export function buildPermissionEmailDraft({ employee, manager, hrApprover, reque
   //   TYPE: PSN — NAME — TYPE_DETAIL — DATE
   const subjectDate = request.permission_date
     ? new Date(request.permission_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    : '—';
-  const subject = `PERMISSION APPROVED: ${employee?.id || ''} — ${employee?.name || ''} — ${typeBoth.en} — ${subjectDate}`;
+    : '-';
+  const subject = `PERMISSION APPROVED: ${employee?.id || ''} - ${employee?.name || ''} - ${typeBoth.en} - ${subjectDate}`;
   const dur = (() => {
     if (request.time_from && request.time_to) {
       const toMin = (s) => {
@@ -867,7 +867,7 @@ export function buildPermissionEmailDraft({ employee, manager, hrApprover, reque
     return Math.round(Number(request.hours || 0) * 60);
   })();
   const win = (request.time_from && request.time_to)
-    ? ` (${request.time_from}–${request.time_to}, ${dur} mins)`
+    ? ` (${request.time_from}-${request.time_to}, ${dur} mins)`
     : ` (${dur} mins)`;
 
   const body = [
@@ -875,13 +875,13 @@ export function buildPermissionEmailDraft({ employee, manager, hrApprover, reque
     ``,
     `Your request for a ${typeBoth.en.toLowerCase()} permission on ${fmtDateShort(request.permission_date)}${win} has been approved.`,
     ``,
-    `Reason on file, as mentioned by you: ${request.reason || '—'}.`,
+    `Reason on file, as mentioned by you: ${request.reason || '-'}.`,
     ``,
     `Kindly find the signed permission letter attached. Please print the document, obtain your manager's signature, and submit the hard copy to the HR office.`,
     ``,
-    `— Company Policy Reminder | تنبيه بسياسة الشركة —`,
+    `Company Policy Reminder | تنبيه بسياسة الشركة`,
     ``,
-    `  • Maximum of three (3) permissions per calendar month — late arrival or early departure.`,
+    `  • Maximum of three (3) permissions per calendar month - late arrival or early departure.`,
     `    ثلاث استئذانات كحد أقصى في الشهر، تأخير أو انصراف مبكر.`,
     ``,
     `  • Each request shall not exceed sixty (60) minutes.`,

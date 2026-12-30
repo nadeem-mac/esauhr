@@ -36,7 +36,7 @@ export default function Landing({ onEnter }) {
               <span className="italic" style={{ color: 'var(--evergreen-300)' }}>accounted for.</span>
             </h1>
             <p className="text-lg md:text-xl mt-8 max-w-xl opacity-80" style={{ fontWeight: 300, lineHeight: 1.5 }}>
-              A deliberate, elegant HR platform built for Saudi businesses. Service-based entitlements, working-day calculations, pro-rated joiners — all computed correctly, every time.
+              A deliberate, elegant HR platform built for Saudi businesses. Service-based entitlements, working-day calculations, pro-rated joiners - all computed correctly, every time.
             </p>
             <div className="flex flex-wrap gap-3 mt-10">
               <button onClick={onEnter}
@@ -129,7 +129,7 @@ export default function Landing({ onEnter }) {
               Compliance,<br />by default.
             </h2>
             <p className="text-lg opacity-75 mb-8" style={{ fontWeight: 300 }}>
-              The nine leave categories come pre-configured with the statutory defaults from the Saudi Labor Law. Adjust any category to match your company policy — the system will never silently under-accrue.
+              The nine leave categories come pre-configured with the statutory defaults from the Saudi Labor Law. Adjust any category to match your company policy - the system will never silently under-accrue.
             </p>
             <ul className="space-y-3">
               {[
@@ -137,7 +137,7 @@ export default function Landing({ onEnter }) {
                 'Sick leave: 30 full pay → 60 at three-quarters → 30 unpaid',
                 'Hajj leave gated by two-year service minimum',
                 'Maternity 10-week allowance with attachment requirement',
-                'Friday–Saturday weekend and KSA public holidays excluded',
+                'Friday-Saturday weekend and KSA public holidays excluded',
               ].map((t, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <Check className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--evergreen-500)' }} />

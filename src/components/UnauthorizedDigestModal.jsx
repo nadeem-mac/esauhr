@@ -163,7 +163,7 @@ export default function UnauthorizedDigestModal({
       const nextIdx = targets.findIndex((t, i) => i > selectedIdx && !sent[t.employeeId]);
       if (nextIdx >= 0) setSelectedIdx(nextIdx);
     } catch (e) {
-      setError(e?.message || 'Could not stamp the violations as notified. The mail draft was opened — please retry the log.');
+      setError(e?.message || 'Could not stamp the violations as notified. The mail draft was opened - please retry the log.');
     } finally {
       setBusy(false);
     }
@@ -200,7 +200,7 @@ export default function UnauthorizedDigestModal({
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" style={{ color: '#991B1B' }} />
             <div>
-              <div className="text-[10px] tracking-[0.25em] opacity-60">— UNAUTHORIZED ABSENCE DIGEST</div>
+              <div className="text-[10px] tracking-[0.25em] opacity-60">UNAUTHORIZED ABSENCE DIGEST</div>
               <div className="text-sm" style={{ fontWeight: 600, color: '#0A0A0A' }}>
                 {targets.length} staff to notify
               </div>
@@ -277,7 +277,7 @@ export default function UnauthorizedDigestModal({
                   <div className="flex flex-wrap gap-x-4 gap-y-1" style={{ color: '#0A0A0A' }}>
                     <div>
                       <span style={{ opacity: 0.6 }}>To:</span>{' '}
-                      <span style={{ fontWeight: 500 }}>{draft.to || '— no email on file —'}</span>
+                      <span style={{ fontWeight: 500 }}>{draft.to || 'no email on file'}</span>
                     </div>
                   </div>
                   <div className="mt-1.5" style={{ color: '#0A0A0A' }}>

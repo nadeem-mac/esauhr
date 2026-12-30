@@ -433,8 +433,8 @@ function styleFor(node, tier) {
 function roleLabel(node, tier) {
   const title = titleFor(node, tier);
   if (tier === 0 || title === 'CEO') return `MGT · ${title}`;
-  const d = node.department || '—';
-  const l = node.location || '—';
+  const d = node.department || '-';
+  const l = node.location || '-';
   return `${d} · ${l} · ${title}`;
 }
 
@@ -464,7 +464,7 @@ const TREE_CSS = `
   font-family: 'Anthropic Sans', -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* Root row — same shape as recursive rows but no parent connector
+/* Root row - same shape as recursive rows but no parent connector
    geometry above it (the CEO has no manager visualised). */
 .esau-tree-wrap .h-row {
   display: flex;
@@ -529,7 +529,7 @@ const TREE_CSS = `
    bus-to-child lines naturally merge into one horizontal line. */
 .esau-tree-wrap .h-child:only-child::before { display: none; }
 
-/* Card hover — gentle lift, suppressed in print. */
+/* Card hover - gentle lift, suppressed in print. */
 .esau-tree-wrap .esau-card {
   transition: transform 140ms ease-out, box-shadow 140ms ease-out;
 }
@@ -537,7 +537,7 @@ const TREE_CSS = `
   transform: translateX(2px);
 }
 
-/* Print rules — A4 landscape, fit-to-page via JS-set CSS variable.
+/* Print rules - A4 landscape, fit-to-page via JS-set CSS variable.
    Hide everything outside the print target so only the chart prints. */
 @page {
   size: A4 landscape;
@@ -688,8 +688,8 @@ function NodeCard({ node, tier, isCollapsed, onToggle }) {
               onToggle(node.id);
             }}
             title={isCollapsed
-              ? `Expand — ${directReports} direct${totalReports > directReports ? ` (${totalReports} total below)` : ''}`
-              : `Collapse — ${directReports} direct${totalReports > directReports ? ` (${totalReports} total below)` : ''}`}
+              ? `Expand - ${directReports} direct${totalReports > directReports ? ` (${totalReports} total below)` : ''}`
+              : `Collapse - ${directReports} direct${totalReports > directReports ? ` (${totalReports} total below)` : ''}`}
             style={{
               fontSize: 10,
               color: s.tagColor,
@@ -895,7 +895,7 @@ function buildStandaloneHtml(roots, totalEmployees, collapsedIds, viewLabel) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Evergreen Org Chart — ${today}</title>
+  <title>Evergreen Org Chart - ${today}</title>
   <style>
     body { margin: 0; padding: 24px; background: #F4EFE3; font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; }
     .org-shell { max-width: 1400px; margin: 0 auto; background: #FFFBF1; border-radius: 16px; box-shadow: 0 8px 32px rgba(31,27,22,0.10); padding-bottom: 8px; }
@@ -934,7 +934,7 @@ function buildStandaloneHtml(roots, totalEmployees, collapsedIds, viewLabel) {
         var w = tree.scrollWidth;
         var h = tree.scrollHeight;
         // Headroom for the title block and footer in the print
-        // target — about 80px combined at 96dpi
+        // target - about 80px combined at 96dpi
         var pageW = 1063;
         var pageH = 734 - 90;
         var s = Math.min(pageW / w, pageH / h, 1);
@@ -1205,7 +1205,7 @@ export default function OrgChartView({ employees, onClose }) {
               </button>
               <button
                 onClick={handlePresetFull}
-                title="Expand every subtree — show every employee."
+                title="Expand every subtree - show every employee."
                 style={{
                   padding: '5px 12px',
                   borderRadius: 999,

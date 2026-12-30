@@ -75,7 +75,7 @@ export default function QuickSickConfirm({ me, employees = [], onSubmit, onClose
 
   // Manager name for the confirm panel.
   const manager     = (employees || []).find(e => e.id === me?.manager_id);
-  const managerName = manager?.name || '—';
+  const managerName = manager?.name || '-';
 
   async function handleConfirm() {
     if (busy) return;
@@ -97,7 +97,7 @@ export default function QuickSickConfirm({ me, employees = [], onSubmit, onClose
       };
       console.log('[QuickSick] submitting', payload);
       await onSubmit(payload);
-      console.log('[QuickSick] success — closing immediately');
+      console.log('[QuickSick] success - closing immediately');
       onClose && onClose();
     } catch (e) {
       console.error('[QuickSick] submission failed', e);
@@ -182,7 +182,7 @@ export default function QuickSickConfirm({ me, employees = [], onSubmit, onClose
         </div>
 
         <div className="mt-3 text-[11px] text-center" style={{ color: '#1F1B16', opacity: 0.7 }}>
-          Upload your Sehhaty certificate when you have it — we'll send a one-tap link to your email tomorrow.
+          Upload your Sehhaty certificate when you have it - we'll send a one-tap link to your email tomorrow.
         </div>
 
         {error && (

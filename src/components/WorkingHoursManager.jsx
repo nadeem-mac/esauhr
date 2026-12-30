@@ -59,7 +59,7 @@ const ANIM_CSS = `
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const [y, m, d] = iso.split('-').map(n => parseInt(n, 10));
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
@@ -520,7 +520,7 @@ function WorkingHoursTab({ me, employees, canEdit }) {
                   fontFamily: 'inherit',
                 }}
               >
-                Mark all as SUP (08:00–16:00)
+                Mark all as SUP (08:00-16:00)
               </button>
               <button
                 onClick={() => applyBulk(null)}
@@ -649,7 +649,7 @@ function WorkingHoursTab({ me, employees, canEdit }) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {isSup ? '08:00–16:00' : '08:00–17:00'}
+                  {isSup ? '08:00-16:00' : '08:00-17:00'}
                 </div>
                 {canEdit && (
                   <button
@@ -1067,7 +1067,7 @@ function AddMawaniVisit({ me, employees, onSaved, onCancel }) {
             onChange={(e) => setEmployeeId(e.target.value)}
             style={selectStyle}
           >
-            <option value="">— Select —</option>
+            <option value="">Select</option>
             {sortedEmps.map(e => (
               <option key={e.id} value={e.id}>
                 {e.name || e.id} ({e.id})

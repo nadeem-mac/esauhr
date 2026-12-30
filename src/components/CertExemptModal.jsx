@@ -67,7 +67,7 @@ export default function CertExemptModal({ request, employee, me, onClose, onComp
       // (human-readable) both available.
       const cat = CERT_EXEMPT_CATEGORIES.find(c => c.id === categoryId);
       const reasonText = note.trim()
-        ? `${categoryId}: ${cat?.label || categoryId} — ${note.trim()}`
+        ? `${categoryId}: ${cat?.label || categoryId} - ${note.trim()}`
         : `${categoryId}: ${cat?.label || categoryId}`;
 
       await directPatch('leave_requests', 'id', request.id, {
@@ -139,7 +139,7 @@ export default function CertExemptModal({ request, employee, me, onClose, onComp
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4" style={{ color: '#0F4C2A' }} />
             <div>
-              <div className="text-[10px] tracking-[0.25em] opacity-60">— MARK CERT EXEMPT</div>
+              <div className="text-[10px] tracking-[0.25em] opacity-60">MARK CERT EXEMPT</div>
               <div className="text-sm" style={{ fontWeight: 600, color: '#0A0A0A' }}>
                 {employee?.name || request.employee_id}
               </div>

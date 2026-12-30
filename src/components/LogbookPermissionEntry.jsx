@@ -103,7 +103,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
     const all = [...counted, { type, permission_date: date, time_from: timeFrom, time_to: timeTo }];
     const lines = all
       .sort((a, b) => String(a.permission_date).localeCompare(String(b.permission_date)))
-      .map(r => `  • ${r.permission_date}  ·  ${PERMISSION_TYPES[r.type]?.label || r.type}  ·  ${String(r.time_from || '').slice(0,5)}–${String(r.time_to || '').slice(0,5)}`);
+      .map(r => `  • ${r.permission_date}  ·  ${PERMISSION_TYPES[r.type]?.label || r.type}  ·  ${String(r.time_from || '').slice(0,5)}-${String(r.time_to || '').slice(0,5)}`);
     const totalH = Math.round((monthSummary.hoursUsed + hours) * 10) / 10;
     const totalN = monthSummary.occurrences + 1;
     const firstRaw = (selectedEmp.name || '').trim().split(/\s+/)[0] || selectedEmp.name || '';
@@ -114,13 +114,13 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
       ...lines, '',
       `Total this month: ${totalH} hour(s) across ${totalN} permission(s).`, '',
       `As per company policy, each employee is allowed a maximum of ${PERMISSION_QUOTA.monthlyOccurrences} permissions (${PERMISSION_QUOTA.monthlyHours} hours) per calendar month. You have now reached or exceeded this allowance.`, '',
-      `Kindly note that permissions beyond the monthly limit may be reflected in your attendance evaluation and personal score. This is only a gentle reminder — please plan accordingly, and for any genuine need coordinate in advance with your manager and HR.`, '',
+      `Kindly note that permissions beyond the monthly limit may be reflected in your attendance evaluation and personal score. This is only a gentle reminder - please plan accordingly, and for any genuine need coordinate in advance with your manager and HR.`, '',
       `Thanks and regards,`,
       `BASHAIER ALI`,
       `Evergreen Shipping Agency Saudi Co., (L.L.C)`,
       `ESAU - SADMN SUP / HR DEPT`,
     ].join('\n');
-    const subject = `Permission usage reminder — ${monthLabel}`;
+    const subject = `Permission usage reminder - ${monthLabel}`;
     window.open(`mailto:${selectedEmp.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
   }
 
@@ -139,7 +139,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
     const counted = monthRows.filter(r => r.status === 'pending' || r.status === 'approved');
     const lines = counted
       .sort((a, b) => String(a.permission_date).localeCompare(String(b.permission_date)))
-      .map(r => `  • ${r.permission_date}  ·  ${PERMISSION_TYPES[r.type]?.label || r.type}  ·  ${String(r.time_from || '').slice(0,5)}–${String(r.time_to || '').slice(0,5)}`);
+      .map(r => `  • ${r.permission_date}  ·  ${PERMISSION_TYPES[r.type]?.label || r.type}  ·  ${String(r.time_from || '').slice(0,5)}-${String(r.time_to || '').slice(0,5)}`);
     const totalH = Math.round(monthSummary.hoursUsed * 10) / 10;
     const totalN = monthSummary.occurrences;
     const firstRaw = (selectedEmp.name || '').trim().split(/\s+/)[0] || selectedEmp.name || '';
@@ -149,14 +149,14 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
       `This is a reminder regarding your permission (late arrival / early departure) usage for ${monthLabel}.`, '',
       `You have already used your full monthly allowance:`, '',
       ...lines, '',
-      `Total this month: ${totalH} hour(s) across ${totalN} permission(s) — the monthly limit is ${PERMISSION_QUOTA.monthlyOccurrences} permissions (${PERMISSION_QUOTA.monthlyHours} hours).`, '',
+      `Total this month: ${totalH} hour(s) across ${totalN} permission(s) - the monthly limit is ${PERMISSION_QUOTA.monthlyOccurrences} permissions (${PERMISSION_QUOTA.monthlyHours} hours).`, '',
       `As your quota for ${monthLabel} is now complete, no further permissions can be accommodated this month. Any additional late arrival or early departure may be recorded as a violation and reflected in your attendance evaluation and personal score. Kindly plan accordingly, and for any genuine emergency please coordinate in advance with your manager and HR.`, '',
       `Thanks and regards,`,
       `BASHAIER ALI`,
       `Evergreen Shipping Agency Saudi Co., (L.L.C)`,
       `ESAU - SADMN SUP / HR DEPT`,
     ].join('\n');
-    const subject = `Permission quota completed — ${monthLabel}`;
+    const subject = `Permission quota completed - ${monthLabel}`;
     window.open(`mailto:${selectedEmp.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
   }
 
@@ -190,7 +190,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
   async function save() {
     if (!canSave) return;
     if (quotaCompleted) {
-      setMsg({ kind: 'err', text: `${selectedEmp?.name || 'This employee'} has completed the monthly permission quota — this cannot be logged. Please send the reminder email instead.` });
+      setMsg({ kind: 'err', text: `${selectedEmp?.name || 'This employee'} has completed the monthly permission quota - this cannot be logged. Please send the reminder email instead.` });
       return;
     }
     setBusy(true); setMsg(null);
@@ -224,7 +224,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
         logAction(me, 'permission_create', {
           targetType: 'permission_request',
           targetId: data?.id,
-          targetLabel: `Manual · ${PERMISSION_TYPES[type]?.label} · ${date} · ${timeFrom}–${timeTo}`,
+          targetLabel: `Manual · ${PERMISSION_TYPES[type]?.label} · ${date} · ${timeFrom}-${timeTo}`,
           details: { manual: true, type, hours, time_from: timeFrom, time_to: timeTo },
         });
       } catch { /* audit best-effort */ }
@@ -336,14 +336,14 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
         <div>
           <label className="text-xs font-semibold" style={{ color: '#1F1B16' }}>From</label>
           <select className={inputCls + ' mt-1'} value={timeFrom} onChange={e => setTimeFrom(e.target.value)}>
-            <option value="">— select —</option>
+            <option value="">select</option>
             {TIME_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div>
           <label className="text-xs font-semibold" style={{ color: '#1F1B16' }}>To</label>
           <select className={inputCls + ' mt-1'} value={timeTo} onChange={e => setTimeTo(e.target.value)}>
-            <option value="">— select —</option>
+            <option value="">select</option>
             {TIME_OPTIONS.filter(t => !timeFrom || toMin(t) > toMin(timeFrom)).map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
@@ -357,7 +357,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
       <div>
         <label className="text-xs font-semibold" style={{ color: '#1F1B16' }}>Reason</label>
         <select className={inputCls + ' mt-1'} value={reasonCategory} onChange={e => setReasonCategory(e.target.value)}>
-          <option value="">— select a reason —</option>
+          <option value="">select a reason</option>
           {reasonOptions.map(r => <option key={r} value={r}>{r}</option>)}
         </select>
         {isOtherReason && (
@@ -379,7 +379,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
                 <button type="button" onClick={emailQuotaCompleted}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-semibold"
                   style={{ background: '#FFFFFF', color: '#991B1B', border: '1px solid #FCA5A5' }}>
-                  <Mail size={12} /> Email {selectedEmp?.name?.split(' ')[0] || 'staff'} — quota completed
+                  <Mail size={12} /> Email {selectedEmp?.name?.split(' ')[0] || 'staff'} - quota completed
                 </button>
               </div>
             </div>
@@ -396,7 +396,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
             <div className="flex-1">
               <strong>{selectedEmp?.name}</strong> will be over the monthly permission allowance this month
               {' '}({Math.round((monthSummary.hoursUsed + hours) * 10) / 10} h / {monthSummary.occurrences + 1} permissions vs the {PERMISSION_QUOTA.monthlyHours} h · {PERMISSION_QUOTA.monthlyOccurrences} limit).
-              You can still log it — it will be flagged for evaluation. You may also send the staff a soft reminder.
+              You can still log it - it will be flagged for evaluation. You may also send the staff a soft reminder.
               <div className="mt-2">
                 <button type="button" onClick={emailStaffNotice}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-semibold"
@@ -418,7 +418,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
 
       <div className="flex justify-end">
         <button onClick={save} disabled={!canSave}
-          title={quotaCompleted ? 'Monthly permission quota already completed — cannot log' : undefined}
+          title={quotaCompleted ? 'Monthly permission quota already completed - cannot log' : undefined}
           className="flex items-center gap-2 px-4 py-2 rounded text-sm font-semibold text-white disabled:opacity-50"
           style={{ background: '#0F4C2A' }}>
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
@@ -450,7 +450,7 @@ export default function LogbookPermissionEntry({ me, employees = [], onSaved }) 
                     <td className="py-2">{e?.name || r.employee_id}</td>
                     <td className="py-2">{PERMISSION_TYPES[r.type]?.short || r.type}</td>
                     <td className="py-2">{r.permission_date}</td>
-                    <td className="py-2 font-mono">{String(r.time_from || '').slice(0,5)}–{String(r.time_to || '').slice(0,5)}</td>
+                    <td className="py-2 font-mono">{String(r.time_from || '').slice(0,5)}-{String(r.time_to || '').slice(0,5)}</td>
                     <td className="py-2 text-right whitespace-nowrap">
                       <button type="button" title="Open prefilled email" onClick={() => emailEntry(r)}
                         className="inline-flex items-center justify-center rounded p-1 hover:bg-emerald-50 mr-1" style={{ color: '#0F6E56' }}>

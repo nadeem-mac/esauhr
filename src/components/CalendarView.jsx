@@ -697,7 +697,7 @@ function HoverTooltip({ iso, leaves, perms, shifts, holiday, empMap, typeMap, an
                 const Icon = p.type === 'late_arrival' ? Sunrise : Sunset;
                 const color = p.type === 'late_arrival' ? '#1D4ED8' : '#A16207';
                 const label = p.type === 'late_arrival' ? 'Late arrival' : 'Early leave';
-                const timeStr = `${String(p.time_from || '').slice(0,5)} – ${String(p.time_to || '').slice(0,5)}`;
+                const timeStr = `${String(p.time_from || '').slice(0,5)} - ${String(p.time_to || '').slice(0,5)}`;
                 return (
                   // Inline row, same shape as shifts. Wrapping happens
                   // at the gap between name and detail when narrow;
@@ -726,7 +726,7 @@ function HoverTooltip({ iso, leaves, perms, shifts, holiday, empMap, typeMap, an
               {shifts.map(s => {
                 const emp = empMap[s.employee_id];
                 const timeStr = (s.start_time && s.end_time)
-                  ? `${String(s.start_time).slice(0,5)} – ${String(s.end_time).slice(0,5)}`
+                  ? `${String(s.start_time).slice(0,5)} - ${String(s.end_time).slice(0,5)}`
                   : '';
                 return (
                   // Single inline row: name → time. Wraps at word
@@ -854,7 +854,7 @@ function DayDetailModal({ iso, leaves, perms, shifts, holiday, empMap, typeMap, 
           {sortedEntries.length === 0 ? (
             <div className="text-center py-6 text-sm" style={{ color: '#0A0A0A', opacity: 0.7 }}>
               {holiday
-                ? 'No staff events on this day — only the public holiday.'
+                ? 'No staff events on this day - only the public holiday.'
                 : 'No events on this day.'}
             </div>
           ) : (
@@ -912,7 +912,7 @@ function DayDetailModal({ iso, leaves, perms, shifts, holiday, empMap, typeMap, 
                           <div>
                             <span style={{ fontWeight: 600 }}>{label}</span>
                             <span style={{ opacity: 0.75 }}>
-                              {' · '}{String(p.time_from || '').slice(0,5)}–{String(p.time_to || '').slice(0,5)}
+                              {' · '}{String(p.time_from || '').slice(0,5)}-{String(p.time_to || '').slice(0,5)}
                               {p.hours ? ` · ${p.hours}h` : ''}
                             </span>
                             {p.reason && (
@@ -931,7 +931,7 @@ function DayDetailModal({ iso, leaves, perms, shifts, holiday, empMap, typeMap, 
                           <span style={{ fontWeight: 600 }}>Shift assignment</span>
                           <span style={{ opacity: 0.75 }}>
                             {s.start_time && s.end_time
-                              ? ` · ${String(s.start_time).slice(0,5)}–${String(s.end_time).slice(0,5)}`
+                              ? ` · ${String(s.start_time).slice(0,5)}-${String(s.end_time).slice(0,5)}`
                               : ''}
                             {s.status ? ` · ${s.status}` : ''}
                           </span>

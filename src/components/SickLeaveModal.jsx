@@ -676,7 +676,7 @@ export default function SickLeaveModal({
                       <div className="text-[11px]" style={{ color: '#0A0A0A', opacity: 0.85 }}>
                         Existing declaration: {formatDeclarationRange(extendable)}.
                         Extending it to today ({todayStr}) keeps your record as
-                        one continuous illness — total {projected.days} day{projected.days === 1 ? '' : 's'}.
+                        one continuous illness - total {projected.days} day{projected.days === 1 ? '' : 's'}.
                       </div>
                     </div>
                   </div>
@@ -775,7 +775,7 @@ export default function SickLeaveModal({
                   letterSpacing: reasonId ? '0.02em' : 'normal',
                 }}
               >
-                <option value="">— Select a reason —</option>
+                <option value="">Select a reason</option>
                 {REASON_OPTIONS.map(opt => (
                   <option key={opt.id} value={opt.id}>{opt.label}</option>
                 ))}
@@ -822,7 +822,7 @@ export default function SickLeaveModal({
                 })}
               </div>
               <div className="text-[10px] mt-1.5" style={{ color: '#0A0A0A', opacity: 0.6 }}>
-                No firm commitment — you can extend each morning you're still out.
+                No firm commitment - you can extend each morning you're still out.
               </div>
 
               {/* Expected return date — only shown when 'A few days' is
@@ -954,7 +954,7 @@ export default function SickLeaveModal({
                   Drop your Sehhaty PDF here, or click to choose
                 </div>
                 <div className="text-[11px] mt-1.5" style={{ color: '#0A0A0A', opacity: 0.7 }}>
-                  The PDF is read on your device — only the Leave ID and Iqama are submitted to HR.
+                  The PDF is read on your device - only the Leave ID and Iqama are submitted to HR.
                 </div>
                 <div className="text-[10px] mt-2" style={{ color: '#0A0A0A', opacity: 0.55 }}>
                   Original PDF from Seha.sa only. Photos and screenshots aren't accepted.
@@ -1019,7 +1019,7 @@ export default function SickLeaveModal({
                       "wrong PDF picked" mistakes before submitting. */}
                   <PreviewField
                     label="Name"
-                    value={extracted.name || '—'}
+                    value={extracted.name || '-'}
                     wide
                     matchStatus={nameMatchStatus}
                   />
@@ -1078,7 +1078,7 @@ export default function SickLeaveModal({
                   </div>
                 )}
                 <div className="px-3 pb-3 text-[10px]" style={{ color: '#0A0A0A', opacity: 0.6 }}>
-                  Your PDF stays on this device — only the Leave ID and Iqama are submitted. HR will verify on the official Sehhaty portal.
+                  Your PDF stays on this device - only the Leave ID and Iqama are submitted. HR will verify on the official Sehhaty portal.
                 </div>
 
                 {/* TEMPORARY DIAGNOSTIC PANEL.
@@ -1201,7 +1201,7 @@ function PreviewField({ label, value, mono, wide, required, matchStatus }) {
     badge = { ico: '✓', bg: '#D1FAE5', col: '#065F46' };
   } else if (matchStatus === 'mismatch') {
     badge = { ico: '⚠', bg: '#FEF3C7', col: '#92400E' };
-  } else if (required && value && value !== '—') {
+  } else if (required && value && value !== '-') {
     badge = { ico: '✓', bg: '#D1FAE5', col: '#065F46' };
   }
   return (

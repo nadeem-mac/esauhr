@@ -351,7 +351,7 @@ export function checkEligibility(employee, leaveType, requests = [], asOf = new 
   const warnings = [];
 
   if (!employee.join_date && (leaveType.min_service_months || 0) > 0) {
-    warnings.push(`Join date missing — cannot verify ${leaveType.min_service_months} month service minimum.`);
+    warnings.push(`Join date missing - cannot verify ${leaveType.min_service_months} month service minimum.`);
   } else if (leaveType.min_service_months > 0) {
     const months = monthsOfService(employee.join_date, asOf);
     if (months < leaveType.min_service_months) {
@@ -485,7 +485,7 @@ export const REJECTION_REASONS = [
   },
   {
     code: 'business_critical',
-    label: 'Business-critical period — cannot be granted',
+    label: 'Business-critical period - cannot be granted',
     description: 'The dates fall in a peak/freeze window where leave is restricted.',
     scopes: ['*'],
     requiresNote: false,
@@ -513,7 +513,7 @@ export const REJECTION_REASONS = [
   },
   {
     code: 'late_submission',
-    label: 'Submitted too late — notice period not met',
+    label: 'Submitted too late - notice period not met',
     description: 'Company policy requires advance notice that has not been given.',
     scopes: ['annual', 'hajj', 'maternity', 'paternity', 'unpaid', 'other'],
     requiresNote: false,
@@ -535,7 +535,7 @@ export const REJECTION_REASONS = [
   {
     code: 'other',
     label: 'Other reason (note required)',
-    description: 'Free-text reason — a note is required.',
+    description: 'Free-text reason - a note is required.',
     scopes: ['*'],
     requiresNote: true,
   },

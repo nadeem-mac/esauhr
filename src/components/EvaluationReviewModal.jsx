@@ -64,7 +64,7 @@ const HR_SIGNATURE =
   'Evergreen Shipping Agency Saudi Co.,(L.L.C)\n' +
   'ESAU - SADMN SUP/ HR DEPT\n' +
   'Whatsapp: 966-54 320 9694\n' +
-  'Tel: 966-013 813 8563 – Ext 8543\n' +
+  'Tel: 966-013 813 8563 - Ext 8543\n' +
   'Email:bashaier.alsubaie@evergreen-shipping.com.sa';
 
 function buildMailto({ to, cc, subject, body }) {
@@ -115,7 +115,7 @@ function buildWarningEmail({ employee, manager, monthLong, totalCount, lateCount
   // email composer in the app. Nadeem 2026-05-17.
   const mgrFirst = salutationFor(manager);
 
-  const subject = `Attendance Escalation — ${empPsn} ${empName} — ${monthLong}`;
+  const subject = `Attendance Escalation - ${empPsn} ${empName} - ${monthLong}`;
 
   // Build the breakdown bullets — only include the categories that
   // actually fired in this month so the email doesn't list '0 missed'
@@ -137,20 +137,20 @@ function buildWarningEmail({ employee, manager, monthLong, totalCount, lateCount
 
   const body =
     `Dear ${mgrFirst},\n\n` +
-    `I am writing to flag an attendance concern with ${employee?.name || empPsn} for ${monthLong}. ` +
-    `Across the month, ${employee?.first_name || (employee?.name || '').split(' ')[0] || 'they'} ` +
-    `accumulated ${totalCount} incident${totalCount === 1 ? '' : 's'} carrying a total of ` +
-    `${pointsDeducted} severity-weighted point${pointsDeducted === 1 ? '' : 's'} — above our 10-point review threshold:\n\n` +
+    `I want to raise an attendance concern about ${employee?.name || empPsn} for ${monthLong}. ` +
+    `During the month, ${employee?.first_name || (employee?.name || '').split(' ')[0] || 'they'} ` +
+    `had ${totalCount} incident${totalCount === 1 ? '' : 's'} adding up to ` +
+    `${pointsDeducted} point${pointsDeducted === 1 ? '' : 's'}, which is over our 10-point review level:\n\n` +
     breakdown + '\n\n' +
     (sampleLine ? sampleLine + '\n\n' : '') +
-    `Per ESAU policy, each incident is weighted by type and magnitude (unauthorized absences 5 pts, late >30 min 3 pts, ` +
-    `late 15-30 min 2 pts, etc.). ${pointsDeducted} point${pointsDeducted === 1 ? '' : 's'} ` +
-    `${pointsDeducted === 1 ? 'has' : 'have'} been deducted from the 100-point baseline for ${monthLong}, ` +
-    `bringing the attendance evaluation score to ${Math.max(0, 100 - pointsDeducted)}.\n\n` +
-    `I would appreciate it if you could speak with ${employee?.first_name || 'them'} directly. If there are ` +
-    `extenuating reasons HR should be aware of — medical, family, scheduling — please loop me in so we can ` +
-    `reflect them in the record. Otherwise, I would ask that we reset expectations for next month together.\n\n` +
-    `Thank you for your support on this.\n\n` +
+    `Under ESAU policy, each incident counts for a set number of points depending on its type and size (an unauthorized absence is 5 points, late over 30 minutes is 3, ` +
+    `late 15 to 30 minutes is 2, and so on). So ${pointsDeducted} point${pointsDeducted === 1 ? '' : 's'} ` +
+    `${pointsDeducted === 1 ? 'has' : 'have'} been taken off the starting 100 for ${monthLong}, ` +
+    `which brings the attendance score to ${Math.max(0, 100 - pointsDeducted)}.\n\n` +
+    `Could you please speak with ${employee?.first_name || 'them'} directly? If there is a reason HR should know about, ` +
+    `such as a medical, family or schedule matter, please let me know so we can note it on the record. If not, ` +
+    `let's agree together what we expect from next month.\n\n` +
+    `Thank you for your help with this.\n\n` +
     HR_SIGNATURE;
 
   return { subject, body };
@@ -360,7 +360,7 @@ export default function EvaluationReviewModal({ row, employee, manager, onClose,
             </div>
             <div className="px-3 py-3">
               <div className="text-xs mb-1" style={{ color: '#1F1B16' }}>
-                <strong>To:</strong> {recipientTo || <em>(no manager email — please verify before sending)</em>}
+                <strong>To:</strong> {recipientTo || <em>(no manager email - please verify before sending)</em>}
               </div>
               <div className="text-xs mb-2" style={{ color: '#1F1B16' }}>
                 <strong>CC:</strong> {cc.join(', ')}

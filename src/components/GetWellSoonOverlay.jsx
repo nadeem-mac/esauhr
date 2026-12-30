@@ -110,7 +110,7 @@ export default function GetWellSoonOverlay({ open, me, employees = [], payload, 
     //   TYPE: PSN — NAME — DATE_RANGE
     // PSN-first so HR can spot the employee at a glance in the inbox;
     // short date format keeps the line tidy.
-    const subject = `SICK LEAVE: ${me.id || ''} — ${me.name || ''} — ${dateRangeShort}`;
+    const subject = `SICK LEAVE: ${me.id || ''} - ${me.name || ''} - ${dateRangeShort}`;
     const opener  = days === 1
       ? `This is to inform you that I will be on sick leave ${durationPhrase}.`
       : `This is to inform you that I will be on sick leave ${durationPhrase}.`;
@@ -265,7 +265,7 @@ export default function GetWellSoonOverlay({ open, me, employees = [], payload, 
             width: '100%',
           }}
         >
-          Skip — close
+          Skip - close
         </button>
       </div>
     </div>,

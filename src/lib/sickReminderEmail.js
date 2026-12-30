@@ -52,7 +52,7 @@ import { salutationFor } from './salutations.js';
 const POLICY_LINE = 'Per Evergreen HR policy, the Sehhaty certificate must be submitted within 48 hours of returning to work after a declared sick day.';
 
 function fmtDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   // Accept either YYYY-MM-DD strings or full ISO timestamps; normalise
   // to a readable medium form (e.g. "03 May 2026") for the email body.
   const d = new Date(iso);
@@ -81,7 +81,7 @@ function templateFor(kind, { declaration, employee, hrApprover, extraNote }) {
   const declEnd = fmtDate(declaration.end_date || declaration.start_date);
   const dateRange = (declaration.start_date === declaration.end_date || !declaration.end_date)
     ? declStart
-    : `${declStart} – ${declEnd}`;
+    : `${declStart} - ${declEnd}`;
 
   switch (kind) {
     case REMINDER_KINDS.GENTLE_24H:
@@ -92,7 +92,7 @@ function templateFor(kind, { declaration, employee, hrApprover, extraNote }) {
           '',
           `This is a friendly reminder to upload your Sehhaty certificate for the sick leave you declared on ${dateRange}.`,
           '',
-          `You can upload it via the HR portal — Sick leave → "Yes, I have it" — and it will attach automatically to your declaration.`,
+          `You can upload it via the HR portal - Sick leave, then "Yes, I have it" - and it will attach automatically to your declaration.`,
           ...(extraNote ? ['', extraNote] : []),
           '',
           renderHrSignature(),
@@ -118,7 +118,7 @@ function templateFor(kind, { declaration, employee, hrApprover, extraNote }) {
 
     case REMINDER_KINDS.FINAL_5D:
       return {
-        subject: `Final notice: Sehhaty certificate for ${dateRange} — pending action`,
+        subject: `Final notice: Sehhaty certificate for ${dateRange} - pending action`,
         body: [
           `Dear ${firstName},`,
           '',
@@ -143,7 +143,7 @@ function templateFor(kind, { declaration, employee, hrApprover, extraNote }) {
           `Following up on the Sehhaty certificate for your sick leave on ${dateRange}.`,
           ...(extraNote ? ['', extraNote] : []),
           '',
-          `You can upload it via the HR portal at your earliest convenience.`,
+          `You can upload it via the HR portal as soon as you can.`,
           '',
           renderHrSignature(),
         ].join('\n'),
@@ -230,7 +230,7 @@ export function reminderKindLabel(kind) {
     case REMINDER_KINDS.FIRMER_72H: return 'Firmer (72h)';
     case REMINDER_KINDS.FINAL_5D:   return 'Final (5 days)';
     case REMINDER_KINDS.MANUAL:     return 'Manual';
-    default:                         return kind || '—';
+    default:                         return kind || '-';
   }
 }
 
@@ -267,12 +267,12 @@ export function buildUnauthorizedAbsenceDigestEmail({
     .map(d => fmtDate(d));
   const declarationsLine = declarations.length
     ? declarations.map(d => formatDeclarationCompact(d)).join(', ')
-    : '—';
+    : '-';
 
   const to = (employee?.email || '').trim();
   const cc = ''; // staff only; the digest is a private notice
 
-  const subject = `Unauthorized absence recorded — ${dayCount} day${dayCount === 1 ? '' : 's'}`;
+  const subject = `Unauthorized absence recorded - ${dayCount} day${dayCount === 1 ? '' : 's'}`;
   const body = [
     `Dear ${firstName},`,
     '',
@@ -281,7 +281,7 @@ export function buildUnauthorizedAbsenceDigestEmail({
     ...dayList.map(d => `  • ${d}`),
     '',
     'How to clear this:',
-    '  1. Submit your Sehhaty certificate within 14 days of this notice via the HR portal (Sick leave → "Yes, I have it"). The unauthorized status will be removed automatically.',
+    '  1. Submit your Sehhaty certificate within 14 days of this notice via the HR portal (Sick leave, then "Yes, I have it"). The unauthorized status will be removed automatically.',
     '  2. After 14 days, the unauthorized status becomes final and only HR can adjust it on documented grounds.',
     '',
     'Unauthorized absence may be deducted from your salary per the Evergreen HR policy. Please contact HR if you believe this notice was sent in error.',
@@ -294,9 +294,9 @@ export function buildUnauthorizedAbsenceDigestEmail({
 }
 
 function formatDeclarationCompact(d) {
-  if (!d) return '—';
+  if (!d) return '-';
   if (!d.end_date || d.start_date === d.end_date) return fmtDate(d.start_date);
-  return `${fmtDate(d.start_date)} – ${fmtDate(d.end_date)}`;
+  return `${fmtDate(d.start_date)} - ${fmtDate(d.end_date)}`;
 }
 
 /**

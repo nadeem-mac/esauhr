@@ -153,7 +153,7 @@ export default function SilentAbsencesCard({ silentAbsences, empById }) {
                 </ul>
               )}
               <div className="px-3 pb-2.5 text-[10px]" style={{ color: '#0F6E56' }}>
-                Covered by approved leave — no absence reminder needed.
+                Covered by approved leave - no absence reminder needed.
               </div>
             </div>
           )}

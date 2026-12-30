@@ -62,7 +62,7 @@ function fmtRange(start, end) {
   const opts = { day: 'numeric', month: 'short' };
   const s = start.toLocaleDateString(SAR_LOCALE, opts);
   const e = end.toLocaleDateString(SAR_LOCALE, { ...opts, year: 'numeric' });
-  return `${s} – ${e}`;
+  return `${s} - ${e}`;
 }
 
 function trimTime(t) {
@@ -369,11 +369,11 @@ export default function ManagerShiftCard({ me, employees }) {
       //   3. Nothing changed — terse no-op.
       let summary;
       if (nDays && nRemoved) {
-        summary = `\u2713 Saved \u2014 ${nDays} day${nDays === 1 ? '' : 's'} dispatched, ${nRemoved} cleared. Waiting for ${staffName} to acknowledge. Once accepted, the shift is final and locked \u2014 they must attend at the time you've set.`;
+        summary = `\u2713 Saved - ${nDays} day${nDays === 1 ? '' : 's'} dispatched, ${nRemoved} cleared. Waiting for ${staffName} to acknowledge. Once accepted, the shift is final and locked - they must attend at the time you've set.`;
       } else if (nDays) {
-        summary = `\u2713 Saved \u2014 ${nDays} day${nDays === 1 ? '' : 's'} dispatched. Waiting for ${staffName} to acknowledge. Once accepted, the shift is final and locked \u2014 they must attend at the time you've set.`;
+        summary = `\u2713 Saved - ${nDays} day${nDays === 1 ? '' : 's'} dispatched. Waiting for ${staffName} to acknowledge. Once accepted, the shift is final and locked - they must attend at the time you've set.`;
       } else if (nRemoved) {
-        summary = `\u2713 Saved \u2014 ${nRemoved} day${nRemoved === 1 ? '' : 's'} cleared.`;
+        summary = `\u2713 Saved - ${nRemoved} day${nRemoved === 1 ? '' : 's'} cleared.`;
       } else {
         summary = '\u2713 No changes to save.';
       }
@@ -388,7 +388,7 @@ export default function ManagerShiftCard({ me, employees }) {
       const raw = e?.message || 'Save failed';
       let friendly = raw;
       if (raw.includes('23505') || raw.includes('duplicate key')) {
-        friendly = 'A schedule already exists for one of those days. Try saving again — the conflict should clear automatically.';
+        friendly = 'A schedule already exists for one of those days. Try saving again - the conflict should clear automatically.';
       } else if (raw.includes('HTTP 4')) {
         friendly = 'Server rejected the save. ' + raw.replace(/^HTTP \d+:\s*/, '');
       }
@@ -488,9 +488,9 @@ export default function ManagerShiftCard({ me, employees }) {
   // obligations under MHRSD guidance). Mawani as port-operations
   // regulator works under that same labor-law framework, so this
   // is the regulation-aligned 8-hour night shift.
-  const PRESET_9_5   = { start: '09:00', end: '17:00', label: '9 \u2013 5' };
-  const PRESET_8_4   = { start: '08:00', end: '16:00', label: '8 \u2013 4' };
-  const PRESET_NIGHT = { start: '23:00', end: '07:00', label: 'Night 23 \u2013 07' };
+  const PRESET_9_5   = { start: '09:00', end: '17:00', label: '9 - 5' };
+  const PRESET_8_4   = { start: '08:00', end: '16:00', label: '8 - 4' };
+  const PRESET_NIGHT = { start: '23:00', end: '07:00', label: 'Night 23 - 07' };
   const focusedShift  = selectedDay ? shifts[selectedDay] : null;
   const matchPreset = (p) =>
     focusedShift?.start === p.start && focusedShift?.end === p.end;
@@ -562,7 +562,7 @@ export default function ManagerShiftCard({ me, employees }) {
                     transform: isSel ? 'translateY(-1px)' : 'none',
                   }}
                   aria-pressed={isSel}
-                  title={`${staff.name || staff.id} \u2014 ${staff.id}${staff.department ? ' \u2014 ' + staff.department : ''}`}
+                  title={`${staff.name || staff.id} - ${staff.id}${staff.department ? ' - ' + staff.department : ''}`}
                 >
                   <div
                     className="rounded-full flex-none flex items-center justify-center"
@@ -714,7 +714,7 @@ export default function ManagerShiftCard({ me, employees }) {
                   const overnight = s.start && s.end && s.start > s.end;
                   label = overnight
                     ? `${s.start}\u2192${s.end}`
-                    : `${s.start}\u2013${s.end}`;
+                    : `${s.start}-${s.end}`;
                 } else if (kind === 'pending') {
                   // Saved & dispatched, awaiting staff acknowledgment.
                   // Light amber background to visually echo the pending
@@ -727,7 +727,7 @@ export default function ManagerShiftCard({ me, employees }) {
                   const overnight = s.start && s.end && s.start > s.end;
                   label = overnight
                     ? `${s.start}\u2192${s.end}`
-                    : `${s.start}\u2013${s.end}`;
+                    : `${s.start}-${s.end}`;
                 } else if (kind === 'declined') {
                   bg = 'var(--clay-50, #FCF1ED)'; fg = '#0A0A0A'; br = '0.5px solid var(--clay-200, #E5C5BD)'; label = 'Declined';
                 } else if (kind === 'on') {
@@ -741,7 +741,7 @@ export default function ManagerShiftCard({ me, employees }) {
                   const overnight = s.start && s.end && s.start > s.end;
                   label = overnight
                     ? `${s.start}\u2192${s.end}`
-                    : `${s.start}\u2013${s.end}`;
+                    : `${s.start}-${s.end}`;
                 } else {
                   bg = 'var(--paper-2)'; fg = '#0A0A0A'; br = '0.5px solid var(--border)'; label = 'Off';
                 }
@@ -759,11 +759,11 @@ export default function ManagerShiftCard({ me, employees }) {
                 // to edit' that just states the obvious.
                 let lockTitle = '';
                 if (kind === 'accepted') {
-                  lockTitle = `Accepted by staff on ${s?.accepted_at ? new Date(s.accepted_at).toLocaleDateString(SAR_LOCALE, { day: 'numeric', month: 'short' }) : 'an earlier date'}. Shift is final — to change, staff must decline first.`;
+                  lockTitle = `Accepted by staff on ${s?.accepted_at ? new Date(s.accepted_at).toLocaleDateString(SAR_LOCALE, { day: 'numeric', month: 'short' }) : 'an earlier date'}. Shift is final - to change, staff must decline first.`;
                 } else if (kind === 'pending') {
-                  lockTitle = 'Dispatched — waiting for staff to acknowledge. To change times, wait for the staff to decline or accept.';
+                  lockTitle = 'Dispatched - waiting for staff to acknowledge. To change times, wait for the staff to decline or accept.';
                 } else if (kind === 'past') {
-                  lockTitle = 'Past date — read-only.';
+                  lockTitle = 'Past date - read-only.';
                 }
 
                 return (
@@ -783,7 +783,7 @@ export default function ManagerShiftCard({ me, employees }) {
                       minHeight: 78,
                     }}
                     aria-pressed={isSel}
-                    aria-label={`${DOW_SHORT[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString(SAR_LOCALE, { month: 'short' })} — ${label}${kind === 'accepted' ? ' — accepted, locked' : kind === 'pending' ? ' — pending acknowledgment, locked' : ''}`}
+                    aria-label={`${DOW_SHORT[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString(SAR_LOCALE, { month: 'short' })} - ${label}${kind === 'accepted' ? ' - accepted, locked' : kind === 'pending' ? ' - pending acknowledgment, locked' : ''}`}
                   >
                     <div className="text-[11px]" style={{ opacity: 0.8, fontWeight: 600 }}>
                       {DOW_SHORT[d.getDay()]}
@@ -1019,7 +1019,7 @@ export default function ManagerShiftCard({ me, employees }) {
                         {row.dow} {row.dayLabel}
                       </span>
                       <span style={{ color: '#854F0B', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
-                        {row.start} {row.isOvernight ? '\u2192' : '\u2013'} {row.end}
+                        {row.start} {row.isOvernight ? '\u2192' : '-'} {row.end}
                         {row.isOvernight && (
                           <span style={{ fontSize: 10, fontWeight: 500, marginLeft: 4, opacity: 0.85 }}>
                             next day

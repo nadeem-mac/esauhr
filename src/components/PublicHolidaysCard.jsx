@@ -87,7 +87,7 @@ export default function PublicHolidaysCard({ me }) {
     } catch (e) {
       const msg = String(e?.message || e);
       // A unique-violation on date means it already exists.
-      if (/duplicate|unique|23505/i.test(msg)) setErr('A holiday already exists on that date — edit the existing one instead.');
+      if (/duplicate|unique|23505/i.test(msg)) setErr('A holiday already exists on that date - edit the existing one instead.');
       else setErr(msg || 'Save failed');
     } finally {
       setSaving(false);

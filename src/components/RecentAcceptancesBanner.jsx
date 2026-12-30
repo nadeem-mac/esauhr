@@ -150,7 +150,7 @@ function AcceptanceRow({ offer, onDismiss }) {
           {offer.candidate_name || 'Candidate'}
           {offer.position_title && (
             <span style={{ fontWeight: 400, color: '#1F1B16' }}>
-              {' — '}{offer.position_title}
+              {' - '}{offer.position_title}
             </span>
           )}
           {offer.department && (

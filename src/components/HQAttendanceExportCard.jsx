@@ -461,10 +461,10 @@ export default function HQAttendanceExportCard({ me, employees = [] }) {
       const noteLines = [
         '',
         ['NOTES'],
-        [`\u2022 Reporting period: 01 Sep ${fromYear} \u2013 31 Aug ${fromYear + 1} (${yearLabel}).`],
-        ['\u2022 Working days only \u2014 excludes Ramadan, weekends (Fri & Sat), and public holidays.'],
+        [`\u2022 Reporting period: 01 Sep ${fromYear} - 31 Aug ${fromYear + 1} (${yearLabel}).`],
+        ['\u2022 Working days only - excludes Ramadan, weekends (Fri & Sat), and public holidays.'],
         ['\u2022 Late: clock-in after 08:00 (no grace).'],
-        ['\u2022 Early leave: clock-out before 16:15 \u2014 before 16:00 for SUP / 4 PM staff (16:00 departure not counted early).'],
+        ['\u2022 Early leave: clock-out before 16:15 - before 16:00 for SUP / 4 PM staff (16:00 departure not counted early).'],
         ['\u2022 Forgot sign-on / sign-off: a worked day missing the clock-in or clock-out.'],
         ['\u2022 Single-punch day: a morning punch counts as sign-in (missing sign-off); a midday/afternoon punch as sign-out (missing sign-on).'],
         [`\u2022 Times = occurrences; Minutes = total minutes; Days = working days; leave hours = days \u00d7 ${C.workdayHours}.`],
@@ -529,7 +529,7 @@ export default function HQAttendanceExportCard({ me, employees = [] }) {
         <div className="flex-1 min-w-0">
           <h3 className="font-serif text-lg" style={{ color: '#0A0A0A' }}>HQ Attendance Export</h3>
           <p className="text-xs mt-0.5" style={{ color: '#1F1B16' }}>
-            Annual attendance summary for Evergreen HQ (Sep → Aug) — leave, lateness,
+            Annual attendance summary for Evergreen HQ (Sep → Aug) - leave, lateness,
             early-leave, missed punches and absence, in HQ's bilingual format.
           </p>
 
@@ -559,7 +559,7 @@ export default function HQAttendanceExportCard({ me, employees = [] }) {
             <p className="text-xs mt-2" style={{ color: '#B83A2E' }}>{err}</p>
           )}
           <p className="text-[11px] mt-2" style={{ color: '#1F1B16' }}>
-            Period: {periodFrom} → {periodTo}. Working days only — excludes Ramadan,
+            Period: {periodFrom} → {periodTo}. Working days only - excludes Ramadan,
             weekends (Fri/Sat) and public holidays. Sorted by Company. Leave hours = days × {CONFIG.workdayHours}.
           </p>
         </div>

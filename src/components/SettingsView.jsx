@@ -297,7 +297,7 @@ export default function SettingsView({ leaveTypes, onUpdateType, employees, requ
                     </div>
                     <div className="text-[10px] opacity-55 leading-tight mt-0.5">
                       {s.id === 'migrations' && pendingMigrationCount > 0
-                        ? `${pendingMigrationCount} pending — apply now`
+                        ? `${pendingMigrationCount} pending - apply now`
                         : s.desc}
                     </div>
                   </div>

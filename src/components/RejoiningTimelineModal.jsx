@@ -52,9 +52,9 @@ export default function RejoiningTimelineModal({ request, empMap = {}, onClose }
       icon: UserCheck,
       titleEn: 'Manager review',
       detail: stage === 'pending_manager'      ? 'Your manager will review this next'
-            : stage === 'rejected_by_manager'  ? `Sent back by manager · ${fmtDateTime(request.return_manager_decided_at)}${request.return_rejection_reason ? ` — "${request.return_rejection_reason}"` : ''}`
+            : stage === 'rejected_by_manager'  ? `Sent back by manager · ${fmtDateTime(request.return_manager_decided_at)}${request.return_rejection_reason ? ` - "${request.return_rejection_reason}"` : ''}`
             : request.return_manager_decided_at ? `Approved by ${empMap[request.return_manager_decided_by]?.name || 'manager'} · ${fmtDateTime(request.return_manager_decided_at)}`
-            : '—',
+            : '-',
       status: stage === 'pending_manager'      ? 'now'
             : stage === 'rejected_by_manager'  ? 'rejected'
             : request.return_manager_decided_at ? 'done'
@@ -65,7 +65,7 @@ export default function RejoiningTimelineModal({ request, empMap = {}, onClose }
       icon: Crown,
       titleEn: 'HR (SUP) final approval',
       detail: stage === 'approved'         ? `Approved by ${empMap[request.return_hr_decided_by]?.name || 'HR'} · ${fmtDateTime(request.return_hr_decided_at)}`
-            : stage === 'rejected_by_hr'   ? `Sent back by HR · ${fmtDateTime(request.return_hr_decided_at)}${request.return_rejection_reason ? ` — "${request.return_rejection_reason}"` : ''}`
+            : stage === 'rejected_by_hr'   ? `Sent back by HR · ${fmtDateTime(request.return_hr_decided_at)}${request.return_rejection_reason ? ` - "${request.return_rejection_reason}"` : ''}`
             : stage === 'pending_hr'       ? 'HR will review this next'
             : 'HR reviews after manager approval',
       status: stage === 'approved'         ? 'done'

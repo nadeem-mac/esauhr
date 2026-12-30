@@ -371,10 +371,10 @@ export default function PendingReturnsCard({ me, employees, scope = 'manager' })
               {open && (
                 <div className="mt-3 pt-3 border-t space-y-2" style={{ borderColor: '#86EFAC' }}>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <Field label="Submitted" value={req.return_submitted_at ? fmtDateShort(req.return_submitted_at) : '—'} />
-                    <Field label="Return date" value={req.actual_return_date ? fmtDateShort(req.actual_return_date) : '—'} bold />
+                    <Field label="Submitted" value={req.return_submitted_at ? fmtDateShort(req.return_submitted_at) : '-'} />
+                    <Field label="Return date" value={req.actual_return_date ? fmtDateShort(req.actual_return_date) : '-'} bold />
                     <Field label="Original end" value={fmtDateShort(req.end_date)} />
-                    <Field label="Notes from staff" value={req.return_notes || '—'} />
+                    <Field label="Notes from staff" value={req.return_notes || '-'} />
                   </div>
 
                   {!rejectMode && (

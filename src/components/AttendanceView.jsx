@@ -367,7 +367,7 @@ const HR_SIGNATURE =
   'Evergreen Shipping Agency Saudi Co.,(L.L.C)\n' +
   'ESAU - SADMN SUP/ HR DEPT\n' +
   'Whatsapp: 966-54 320 9694\n' +
-  'Tel: 966-013 813 8563 – Ext 8543\n' +
+  'Tel: 966-013 813 8563 - Ext 8543\n' +
   'Email:bashaier.alsubaie@evergreen-shipping.com.sa';
 
 // ────────────────────────────────────────────────────────────────────────
@@ -425,7 +425,7 @@ function timeToMinutes(s) {
 }
 
 function minutesToHHMM(min) {
-  if (min == null) return '—';
+  if (min == null) return '-';
   const h = Math.floor(min / 60);
   const m = min % 60;
   return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
@@ -469,9 +469,9 @@ function isSupTeam(emp) {
 // Lookup the schedule for an employee.
 function scheduleFor(emp) {
   if (isSupTeam(emp)) {
-    return { startStr: OFFICIAL_START, endStr: SUP_END, lateCutoffStr: LATE_CUTOFF, earlyCutoffStr: SUP_EARLY_CUTOFF, label: 'SUP team (08:00–16:00)' };
+    return { startStr: OFFICIAL_START, endStr: SUP_END, lateCutoffStr: LATE_CUTOFF, earlyCutoffStr: SUP_EARLY_CUTOFF, label: 'SUP team (08:00-16:00)' };
   }
-  return { startStr: OFFICIAL_START, endStr: STD_END, lateCutoffStr: LATE_CUTOFF, earlyCutoffStr: STD_EARLY_CUTOFF, label: 'Standard (08:00–17:00)' };
+  return { startStr: OFFICIAL_START, endStr: STD_END, lateCutoffStr: LATE_CUTOFF, earlyCutoffStr: STD_EARLY_CUTOFF, label: 'Standard (08:00-17:00)' };
 }
 
 // Detect the date represented by the CSV. Looks for the most-common Date value
@@ -565,7 +565,7 @@ function todayInLocal() {
 }
 
 function formatDateLong(yyyymmdd) {
-  if (!yyyymmdd) return '—';
+  if (!yyyymmdd) return '-';
   const d = new Date(yyyymmdd + 'T00:00:00');
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
@@ -598,10 +598,10 @@ function buildAssignedShiftsBlock(shifts, violationDate, divider) {
   const lines = shifts.map(s => {
     const isViolation = String(s.date) === String(violationDate);
     const overnight = s.startStr && s.endStr && s.startStr > s.endStr;
-    const timeStr = (s.startStr || '') + ' \u2192 ' + (s.endStr || '') + (overnight ? ' (overnight)' : '');
+    const timeStr = (s.startStr || '') + ' to ' + (s.endStr || '') + (overnight ? ' (overnight)' : '');
     const marker = isViolation ? '\u25B6' : '\u2022';
-    const suffix = isViolation ? '   \u2190 THIS DATE' : '';
-    return marker + ' ' + dayName(s.date) + ', ' + dayLong(s.date) + '  \u2014  ' + timeStr + suffix;
+    const suffix = isViolation ? '   (this date)' : '';
+    return marker + ' ' + dayName(s.date) + ', ' + dayLong(s.date) + ' - ' + timeStr + suffix;
   });
   // Try to extract the YYYY-MM from the first shift to title the
   // block with the actual month — falls back to a generic title.
@@ -613,10 +613,8 @@ function buildAssignedShiftsBlock(shifts, violationDate, divider) {
       monthLabel = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     }
   } catch { /* ignore */ }
-  return 'YOUR ASSIGNED SHIFTS — ' + monthLabel.toUpperCase() + ' (set by your line manager):\n'
-    + divider + '\n'
-    + lines.join('\n') + '\n'
-    + divider + '\n\n';
+  return 'Your shifts for ' + monthLabel + ', as set by your line manager:\n\n'
+    + lines.join('\n') + '\n\n';
 }
 
 function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, scheduledStart, lateCutoff, isCustomShift, scheduleLabel, isNightShiftStart, assignedBy, assignedAt, managerName, assignedShifts, violationDate, staffHasShifts }) {
@@ -637,7 +635,7 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   const subjectPrefix = isShiftFlow
     ? (isNightShiftStart ? 'Shift Late Arrival Notice (Night Shift)' : 'Shift Late Arrival Notice')
     : 'Late Arrival Notice';
-  const subject = subjectPrefix + ' — ' + psn + ' ' + fullName + ' — ' + dateLong;
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName + ' - ' + dateLong;
   const firstName = (employee.first_name || (employee.name || '').split(' ')[0] || '').trim();
   const greetName = firstName
     ? firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()
@@ -652,13 +650,13 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   const policyBullets = isCustomShift
     ? [
         '\u2022 Your scheduled shift start is ' + startStr12h + (isNightShiftStart ? ' (overnight shift to next morning)' : '') + '.',
-        '\u2022 Per company policy effective July 2026, arrivals after ' + cutoffStr12h + ' are recorded as late (no grace period).',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Since July 2026, any arrival after ' + cutoffStr12h + ' is recorded as late. There is no grace period.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ]
     : [
         '\u2022 The official clock-in time is 8:00 AM on regular working days.',
-        '\u2022 Per company policy effective July 2026, arrivals after 8:00 AM are recorded as late (no grace period).',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Since July 2026, any arrival after 8:00 AM is recorded as late. There is no grace period.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ];
 
   const divider = '='.repeat(71);
@@ -676,9 +674,9 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   // Per Nadeem (2026-05-06): "remind the staff this manager has
   // assigned the days and time".
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
-    ? 'This shift schedule (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ') was set by your line manager'
+    ? 'Your line manager set this shift (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' through the ESAU HR Portal. Your acknowledgment of the shift is on file in the same system.\n\n'
+      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -699,19 +697,17 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'Note: you are on the shift roster for this month (see the schedule below). However, no specific shift was assigned for ' + dateLong + ' in the ESAU HR Portal, so the punches for this date were evaluated against the standard office-hours window. If a shift should have been assigned for this date, please raise it with your line manager so the schedule can be corrected.\n\n'
-        : 'Note: you are flagged as a shift worker on this month\u2019s roster, but your line manager has not yet entered specific shift dates and times for you in the ESAU HR Portal. Without an entered schedule, the system cannot evaluate your punches against your actual shift hours \u2014 please coordinate with your line manager so the schedule can be entered, after which the attendance log can be re-evaluated.\n\n')
+        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
+        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'HR\u2019s daily attendance review for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchInStr + ', ' + minutesLate + ' minutes after the 8:00 AM start time and with no approved permission on file. This is recorded as a late-arrival violation.' + shiftContext + '\n\n' +
+    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchInStr + '. That is ' + minutesLate + ' minutes after your ' + (isCustomShift ? startStr12h : '8:00 AM') + ' start time, and there is no approved permission on file, so it has been recorded as a late arrival.' + shiftContext + '\n\n' +
     assignmentPara +
     noAssignmentNote +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    policyBullets.join('\n') + '\n' +
-    divider + '\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    policyBullets.join('\n') + '\n\n' +
     'You are still required to submit a late-arrival permission request via the ESAU HR Portal (esauhr.netlify.app \u2192 New Request \u2192 Permission) for today\u2019s ' + punchPhrase + '. Submitting it after the fact lets HR record the reason and consider it against your monthly entitlement. Without an approved permission, the day stands as an unexcused violation on your evaluation record.\n\n' +
     'For exceptional cases (medical, official, or other documented emergencies that go beyond the monthly entitlement), please reply to this email within two working days with the supporting details.\n\n' +
     HR_SIGNATURE;
@@ -725,7 +721,7 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
   const subjectPrefix = isShiftFlow
     ? (isNightShiftEnd ? 'Shift Early Departure Notice (Night Shift)' : 'Shift Early Departure Notice')
     : 'Early Departure Notice';
-  const subject = subjectPrefix + ' — ' + psn + ' ' + fullName + ' — ' + dateLong;
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName + ' - ' + dateLong;
   const firstName = (employee.first_name || (employee.name || '').split(' ')[0] || '').trim();
   const greetName = firstName
     ? firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()
@@ -748,13 +744,13 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
   const policyBullets = isCustomShift
     ? [
         '\u2022 Your scheduled shift end is ' + endStr12h + (isNightShiftEnd ? ' (overnight shift completed in the morning)' : '') + '.',
-        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave \u2014 no grace period applies on the clock-out side.',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave. There is no grace period at the end of the day.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ]
     : [
         '\u2022 Your scheduled clock-out time is ' + endStr12h + ' on regular working days.',
-        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave \u2014 no grace period applies on the clock-out side.',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave. There is no grace period at the end of the day.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ];
 
   // Divider — 71 equals signs, character + count both confirmed by
@@ -770,9 +766,9 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
     ? ' Your assigned ' + scheduleLabel.toLowerCase() + ' ends at ' + endStr12h + '.'
     : '';
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
-    ? 'This shift schedule (end ' + endStr12h + (isNightShiftEnd ? ', overnight completing today' : '') + ') was set by your line manager'
+    ? 'Your line manager set this shift (end ' + endStr12h + (isNightShiftEnd ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' through the ESAU HR Portal. Your acknowledgment of the shift is on file in the same system.\n\n'
+      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -793,19 +789,17 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'Note: you are on the shift roster for this month (see the schedule below). However, no specific shift was assigned for ' + dateLong + ' in the ESAU HR Portal, so the punches for this date were evaluated against the standard office-hours window. If a shift should have been assigned for this date, please raise it with your line manager so the schedule can be corrected.\n\n'
-        : 'Note: you are flagged as a shift worker on this month\u2019s roster, but your line manager has not yet entered specific shift dates and times for you in the ESAU HR Portal. Without an entered schedule, the system cannot evaluate your punches against your actual shift hours \u2014 please coordinate with your line manager so the schedule can be entered, after which the attendance log can be re-evaluated.\n\n')
+        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
+        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'HR\u2019s daily attendance review for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchOutStr + ', ' + minutesEarly + ' minutes before your scheduled ' + endStr12h + (isCustomShift ? ' shift end' : ' clock-out time') + ' and with no approved permission on file. This is recorded as an early-departure violation.' + shiftContext + '\n\n' +
+    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchOutStr + '. That is ' + minutesEarly + ' minutes before your ' + endStr12h + (isCustomShift ? ' shift end' : ' finishing time') + ', and there is no approved permission on file, so it has been recorded as an early departure.' + shiftContext + '\n\n' +
     assignmentPara +
     noAssignmentNote +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    policyBullets.join('\n') + '\n' +
-    divider + '\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    policyBullets.join('\n') + '\n\n' +
     'You are still required to submit an early-departure permission request via the ESAU HR Portal (esauhr.netlify.app \u2192 New Request \u2192 Permission) for today\u2019s ' + punchPhrase + '. Submitting it after the fact lets HR record the reason and consider it against your monthly entitlement. Without an approved permission, the day stands as an unexcused violation on your evaluation record.\n\n' +
     'For exceptional cases (medical, official, or other documented emergencies that go beyond the monthly entitlement), please reply to this email within two working days with the supporting details.\n\n' +
     HR_SIGNATURE;
@@ -847,7 +841,7 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
     : (isShiftFlow
         ? ((isNightShiftStart || isNightShiftEnd) ? 'Shift Missing Punch Notice (Night Shift)' : 'Shift Missing Punch Notice')
         : 'Missing Punch Notice');
-  const subject = subjectPrefix + ' — ' + psn + ' ' + fullName + ' — ' + dateLong;
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName + ' - ' + dateLong;
   const firstName = (employee.first_name || (employee.name || '').split(' ')[0] || '').trim();
   const greetName = firstName
     ? firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()
@@ -866,14 +860,14 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   const policyBullets = isCustomShift
     ? [
         '\u2022 A complete shift-IN and shift-OUT punch is required on every assigned shift'
-          + (startStr12h && endStr12h ? ' (' + startStr12h + ' \u2192 ' + endStr12h + ((isNightShiftStart || isNightShiftEnd) ? ', overnight' : '') + ').' : '.'),
-        '\u2022 Missing punches affect payroll, overtime, and Saudi labor law compliance.',
-        '\u2022 Missed shift punches must be reported and confirmed by your line manager within two working days.',
+          + (startStr12h && endStr12h ? ' (' + startStr12h + ' to ' + endStr12h + ((isNightShiftStart || isNightShiftEnd) ? ', overnight' : '') + ').' : '.'),
+        '\u2022 Missing punches affect your payroll, your overtime and our Saudi labour law records.',
+        '\u2022 A missed shift punch has to be confirmed by your line manager within two working days.',
       ]
     : [
         '\u2022 A complete punch-in and punch-out is required on every working day.',
-        '\u2022 Missing punches affect payroll, overtime, and Saudi labor law compliance.',
-        '\u2022 Missed punches must be reported and confirmed by your manager within two working days.',
+        '\u2022 Missing punches affect your payroll, your overtime and our Saudi labour law records.',
+        '\u2022 A missed punch has to be confirmed by your manager within two working days.',
       ];
 
   // Same 71-char "=" divider as the late/early emails (visual fit
@@ -883,13 +877,12 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   // Manager attribution — same wording shape as the late/early
   // shift emails so the staff sees who set their schedule and when.
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
-    ? 'This shift schedule'
+    ? 'Your line manager set this shift'
       + (startStr12h && endStr12h
-          ? ' (' + startStr12h + ' \u2192 ' + endStr12h + ((isNightShiftStart || isNightShiftEnd) ? ', overnight' : '') + ')'
+          ? ' (' + startStr12h + ' to ' + endStr12h + ((isNightShiftStart || isNightShiftEnd) ? ', overnight' : '') + ')'
           : '')
-      + ' was set by your line manager'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' through the ESAU HR Portal. Your acknowledgment of the shift is on file in the same system.\n\n'
+      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -910,8 +903,8 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'Note: you are on the shift roster for this month (see the schedule below). However, no specific shift was assigned for ' + dateLong + ' in the ESAU HR Portal, so the punches for this date were evaluated against the standard office-hours window. If a shift should have been assigned for this date, please raise it with your line manager so the schedule can be corrected.\n\n'
-        : 'Note: you are flagged as a shift worker on this month\u2019s roster, but your line manager has not yet entered specific shift dates and times for you in the ESAU HR Portal. Without an entered schedule, the system cannot evaluate your punches against your actual shift hours \u2014 please coordinate with your line manager so the schedule can be entered, after which the attendance log can be re-evaluated.\n\n')
+        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
+        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
     : '';
 
   // Shift context line — reinforces in the opening paragraph that
@@ -919,7 +912,7 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   // generic working day.
   const shiftContext = isCustomShift && scheduleLabel
     ? ' Your assigned ' + scheduleLabel.toLowerCase() + ' covers '
-      + (startStr12h || '?') + ' \u2192 ' + (endStr12h || '?')
+      + (startStr12h || '?') + ' to ' + (endStr12h || '?')
       + ((isNightShiftStart || isNightShiftEnd) ? ' (overnight)' : '') + '.'
     : '';
 
@@ -941,21 +934,19 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   // path, but the framing makes clear this is a more serious flag
   // than a routine missed-punch correction.
   const opener = isShiftAbsence
-    ? 'HR\u2019s daily attendance review for ' + dateLong + ' shows neither a shift-IN nor a shift-OUT punch on record for your manager-assigned ' + (scheduleLabel || 'shift') + '. As no leave or permission is on file for this date, this is logged as an unexcused absence on an assigned shift.'
-    : 'HR\u2019s daily attendance review for ' + dateLong + ' shows ' + missingPhrase + ' missing from the time card. This leaves the day\u2019s record incomplete and cannot be processed for payroll until corrected.';
+    ? 'Our attendance record for ' + dateLong + ' shows no shift-IN or shift-OUT punch for the ' + (scheduleLabel || 'shift') + ' your manager assigned you. There is no leave or permission on file for that day, so it has been recorded as an unexcused absence.'
+    : 'Our attendance record for ' + dateLong + ' shows ' + missingPhrase + ' is missing from the time card. Until it is corrected, that day is incomplete and cannot go through payroll.';
   const closer = isShiftAbsence
-    ? 'If you were present for this shift but the terminal failed to register your punches, please coordinate with your direct manager (copied on this email) within two working days so the absence can be reclassified. Without timely manager confirmation, this stands on your record as an unexcused shift absence and may carry implications for your evaluation and payroll.'
-    : 'Please discuss ' + actualTimesPhrase + ' for ' + dateLong + ' with your direct manager (copied on this email). Your manager must then reply confirming the times within two working days, after which the attendance log will be updated. Without manager confirmation, the day stands as incomplete on your record.';
+    ? 'If you did work this shift and the machine did not record your punches, please speak to your manager (copied here) within two working days so we can correct it. If your manager does not confirm it in time, it stays on your record as an unexcused absence and may affect your evaluation and pay.'
+    : 'Please share ' + actualTimesPhrase + ' for ' + dateLong + ' with your manager (copied here). Your manager then needs to reply confirming the times within two working days, and we will update your record. Without that confirmation, the day stays incomplete on your record.';
   const body =
     'Dear ' + greetName + ',\n\n' +
     opener + shiftContext + '\n\n' +
     assignmentPara +
     noAssignmentNote +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    policyBullets.join('\n') + '\n' +
-    divider + '\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    policyBullets.join('\n') + '\n\n' +
     closer + '\n\n' +
     HR_SIGNATURE;
   return { subject, body };
@@ -1005,7 +996,7 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
   const subjectPrefix = isShiftFlow
     ? (isNightShiftStart ? 'Shift Late Arrival Notice (Night Shift)' : 'Shift Late Arrival Notice')
     : 'Late Arrival Notice';
-  const subject = subjectPrefix + ' — ' + psn + ' ' + fullName + ' — ' + dateLong;
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName + ' - ' + dateLong;
   const firstName = (employee.first_name || (employee.name || '').split(' ')[0] || '').trim();
   const greetName = firstName
     ? firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()
@@ -1016,13 +1007,13 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
   const policyBullets = isCustomShift
     ? [
         '\u2022 Your scheduled shift start is ' + startStr12h + (isNightShiftStart ? ' (overnight shift to next morning)' : '') + '.',
-        '\u2022 Per company policy effective July 2026, arrivals after ' + cutoffStr12h + ' are recorded as late (no grace period).',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Since July 2026, any arrival after ' + cutoffStr12h + ' is recorded as late. There is no grace period.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ]
     : [
         '\u2022 The official clock-in time is 8:00 AM on regular working days.',
-        '\u2022 Per company policy effective July 2026, arrivals after 8:00 AM are recorded as late (no grace period).',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Since July 2026, any arrival after 8:00 AM is recorded as late. There is no grace period.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ];
 
   const divider = '='.repeat(71);
@@ -1032,9 +1023,9 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
     ? ' Your assigned ' + scheduleLabel.toLowerCase() + ' begins at ' + startStr12h + '.'
     : '';
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
-    ? 'This shift schedule (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ') was set by your line manager'
+    ? 'Your line manager set this shift (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' through the ESAU HR Portal. Your acknowledgment of the shift is on file in the same system.\n\n'
+      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -1055,20 +1046,18 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'Note: you are on the shift roster for this month (see the schedule below). However, no specific shift was assigned for ' + dateLong + ' in the ESAU HR Portal, so the punches for this date were evaluated against the standard office-hours window. If a shift should have been assigned for this date, please raise it with your line manager so the schedule can be corrected.\n\n'
-        : 'Note: you are flagged as a shift worker on this month\u2019s roster, but your line manager has not yet entered specific shift dates and times for you in the ESAU HR Portal. Without an entered schedule, the system cannot evaluate your punches against your actual shift hours \u2014 please coordinate with your line manager so the schedule can be entered, after which the attendance log can be re-evaluated.\n\n')
+        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
+        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'HR\u2019s daily attendance review for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchInStr + ', ' + minutesLate + ' minutes after the 8:00 AM start time and with no approved permission on file. This is recorded as a late-arrival violation.' + shiftContext + '\n\n' +
+    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchInStr + '. That is ' + minutesLate + ' minutes after your ' + (isCustomShift ? startStr12h : '8:00 AM') + ' start time, and there is no approved permission on file, so it has been recorded as a late arrival.' + shiftContext + '\n\n' +
     assignmentPara +
     noAssignmentNote +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    policyBullets.join('\n') + '\n' +
-    divider + '\n\n' +
-    'If you had a valid reason for this lateness (medical, official, or other documented circumstances), please reply to this email within two working days with the supporting details so HR can record it on file. Your line manager is copied on this email and may be consulted as part of the review.\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    policyBullets.join('\n') + '\n\n' +
+    'If there was a valid reason, such as a medical or official matter, please reply to this email within two working days with the details so we can note it on your record. Your line manager is copied and may be asked about it.\n\n' +
     HR_SIGNATURE;
   return { subject, body };
 }
@@ -1080,7 +1069,7 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
   const subjectPrefix = isShiftFlow
     ? (isNightShiftEnd ? 'Shift Early Departure Notice (Night Shift)' : 'Shift Early Departure Notice')
     : 'Early Departure Notice';
-  const subject = subjectPrefix + ' — ' + psn + ' ' + fullName + ' — ' + dateLong;
+  const subject = subjectPrefix + ' - ' + psn + ' ' + fullName + ' - ' + dateLong;
   const firstName = (employee.first_name || (employee.name || '').split(' ')[0] || '').trim();
   const greetName = firstName
     ? firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()
@@ -1093,13 +1082,13 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
   const policyBullets = isCustomShift
     ? [
         '\u2022 Your scheduled shift end is ' + endStr12h + (isNightShiftEnd ? ' (overnight shift completed in the morning)' : '') + '.',
-        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave \u2014 no grace period applies on the clock-out side.',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave. There is no grace period at the end of the day.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ]
     : [
         '\u2022 Your scheduled clock-out time is ' + endStr12h + ' on regular working days.',
-        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave \u2014 no grace period applies on the clock-out side.',
-        '\u2022 Each staff is entitled to 3 permissions per month (late or early), 1 hour each, 3 times only.',
+        '\u2022 Any departure before ' + endStr12h + ' is recorded as early leave. There is no grace period at the end of the day.',
+        '\u2022 Each staff can take 3 permissions a month (late or early), up to 1 hour each.',
       ];
 
   const divider = '='.repeat(71);
@@ -1109,9 +1098,9 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
     ? ' Your assigned ' + scheduleLabel.toLowerCase() + ' ends at ' + endStr12h + '.'
     : '';
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
-    ? 'This shift schedule (end ' + endStr12h + (isNightShiftEnd ? ', overnight completing today' : '') + ') was set by your line manager'
+    ? 'Your line manager set this shift (end ' + endStr12h + (isNightShiftEnd ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' through the ESAU HR Portal. Your acknowledgment of the shift is on file in the same system.\n\n'
+      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -1132,20 +1121,18 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'Note: you are on the shift roster for this month (see the schedule below). However, no specific shift was assigned for ' + dateLong + ' in the ESAU HR Portal, so the punches for this date were evaluated against the standard office-hours window. If a shift should have been assigned for this date, please raise it with your line manager so the schedule can be corrected.\n\n'
-        : 'Note: you are flagged as a shift worker on this month\u2019s roster, but your line manager has not yet entered specific shift dates and times for you in the ESAU HR Portal. Without an entered schedule, the system cannot evaluate your punches against your actual shift hours \u2014 please coordinate with your line manager so the schedule can be entered, after which the attendance log can be re-evaluated.\n\n')
+        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
+        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'HR\u2019s daily attendance review for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchOutStr + ', ' + minutesEarly + ' minutes before your scheduled ' + endStr12h + (isCustomShift ? ' shift end' : ' clock-out time') + ' and with no approved permission on file. This is recorded as an early-departure violation.' + shiftContext + '\n\n' +
+    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchOutStr + '. That is ' + minutesEarly + ' minutes before your ' + endStr12h + (isCustomShift ? ' shift end' : ' finishing time') + ', and there is no approved permission on file, so it has been recorded as an early departure.' + shiftContext + '\n\n' +
     assignmentPara +
     noAssignmentNote +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'As a reminder, according to the ESAU attendance policy:\n\n' +
-    divider + '\n' +
-    policyBullets.join('\n') + '\n' +
-    divider + '\n\n' +
-    'If you had a valid reason for leaving early (medical, official, or other documented circumstances), please reply to this email within two working days with the supporting details so HR can record it on file. Your line manager is copied on this email and may be consulted as part of the review.\n\n' +
+    'A quick reminder of the ESAU attendance policy:\n\n' +
+    policyBullets.join('\n') + '\n\n' +
+    'If there was a valid reason for leaving early, such as a medical or official matter, please reply to this email within two working days with the details so we can note it on your record. Your line manager is copied and may be asked about it.\n\n' +
     HR_SIGNATURE;
   return { subject, body };
 }
@@ -1732,7 +1719,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         { timeoutMs: 15000 }
       );
     } catch (e) {
-      alert('Could not load this month\u2019s data — ' + (e?.message || e));
+      alert('Could not load this month\u2019s data - ' + (e?.message || e));
       return;
     }
 
@@ -1850,7 +1837,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
 
     const html = '<!DOCTYPE html>\n'
 + '<html><head><meta charset="utf-8">'
-+ '<title>Monthly Attendance \u2014 ' + escapeHtml(monthLabel) + '</title>'
++ '<title>Monthly Attendance - ' + escapeHtml(monthLabel) + '</title>'
 + '<style>'
 + '@page { size: A4 landscape; margin: 0.8cm; }'
 + 'html, body { background: #FFFFFF; margin: 0; padding: 0; '
@@ -1907,7 +1894,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
 + '</style></head><body>'
 + '<div class="export-header">'
 +   '<div>'
-+     '<h1 class="export-title">Monthly Attendance \u2014 ' + escapeHtml(monthLabel) + '</h1>'
++     '<h1 class="export-title">Monthly Attendance - ' + escapeHtml(monthLabel) + '</h1>'
 +     '<div class="export-subtitle">Evergreen Shipping Agency Saudi Co. (L.L.C) \u00b7 ESAU HR Portal</div>'
 +   '</div>'
 +   '<div class="export-meta">'
@@ -1950,7 +1937,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
 
     const win = window.open('', '_blank', 'width=1400,height=900');
     if (!win) {
-      alert('Pop-up blocked \u2014 allow pop-ups for this site to use the export feature.');
+      alert('Pop-up blocked - allow pop-ups for this site to use the export feature.');
       return;
     }
     win.document.open();
@@ -2659,7 +2646,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         const mgr = empById[mid];
         byManagerMap[mid] = {
           managerId: mid === '__UNASSIGNED__' ? null : mid,
-          managerName: mgr?.name || (mid === '__UNASSIGNED__' ? '— No manager on file —' : mid),
+          managerName: mgr?.name || (mid === '__UNASSIGNED__' ? 'No manager on file' : mid),
           staff: [],
           totalGaps: 0,
         };
@@ -2866,7 +2853,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             earlyCutoffStr: effectiveOverride.endStr,
             label: isNightShiftStart
               ? 'Night shift (' + effectiveOverride.startStr + ' → ' + effectiveOverride.endStr + ' next day)'
-              : 'Custom shift (' + effectiveOverride.startStr + '–' + effectiveOverride.endStr + ')',
+              : 'Custom shift (' + effectiveOverride.startStr + '-' + effectiveOverride.endStr + ')',
             isCustom: true,
             isNightShift: isNightShiftStart,
             // Manager who assigned this shift, plus when. Threaded
@@ -3276,8 +3263,8 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         punchInMin,
         punchOutMin: punchOutMin || null,
         hoursDecimal,
-        department: emp.department || '—',
-        location:   emp.location   || '—',
+        department: emp.department || '-',
+        location:   emp.location   || '-',
       });
     });
 
@@ -3477,8 +3464,8 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       }
       out.entries.push({
         id: 'shift-' + up, employee: emp,
-        shiftLabel: `${s.start_time || '—'}–${s.end_time || '—'}${overnight ? ' (+1)' : ''}`,
-        actualIn: inStr || '—', actualOut: outStr || '—',
+        shiftLabel: `${s.start_time || '-'}-${s.end_time || '-'}${overnight ? ' (+1)' : ''}`,
+        actualIn: inStr || '-', actualOut: outStr || '-',
         status, problem, lateMin, earlyMin,
         scheduledStart: s.start_time, scheduledEnd: s.end_time,
         dateLabel: refDate,
@@ -3654,7 +3641,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             const evt = new CustomEvent('esauhr_toast', { detail:
               noChange ? {
                 kind: 'warning',
-                title: 'No changes — nothing new uploaded',
+                title: 'No changes - nothing new uploaded',
                 body: `This file matches what is already recorded for ${dateLabel}. All ${unchanged} ${unchanged === 1 ? 'row is' : 'rows are'} unchanged, so nothing was updated. If you expected changes, check you selected the right export file.`,
               } : isReupload ? {
                 kind: 'info',
@@ -3691,7 +3678,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     // file silently producing wrong results.
     if (!/\.xlsx$/i.test(file.name)) {
       setParseError(
-        'Please upload the .xlsx Time Card export. CSV files are no longer accepted — ' +
+        'Please upload the .xlsx Time Card export. CSV files are no longer accepted - ' +
         're-export from the fingerprint device as Excel and try again.',
       );
       return;
@@ -4158,7 +4145,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     const mgrEmail = getManagerEmail(emp);
     const mgr = emp.manager_id ? empById[String(emp.manager_id).toUpperCase()] : null;
     const mgrName = mgr?.name || 'Manager';
-    const subject = `ABSENT WITHOUT NOTICE — ${emp.name} (${emp.id}) · ${dateLong}`;
+    const subject = `ABSENT WITHOUT NOTICE - ${emp.name} (${emp.id}) · ${dateLong}`;
     const body = mode === 'test'
       ? (
         `Dear ${mgrName},\n\n` +
@@ -4208,11 +4195,11 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     const detailBits = [];
     if (entry.lateMin > 0)  detailBits.push(`checked in ${entry.lateMin} min after shift start`);
     if (entry.earlyMin > 0) detailBits.push(`checked out ${entry.earlyMin} min before shift end`);
-    const subject = `SHIFT — ${issue} — ${emp.name} (${emp.id}) · ${dateLong}`;
+    const subject = `SHIFT - ${issue} - ${emp.name} (${emp.id}) · ${dateLong}`;
     const body = mode === 'test'
       ? (
         `Dear ${mgrName},\n\n` +
-        `Shift review for ${dateLong} flags ${emp.name} (${emp.id}) — ${issue}.\n` +
+        `Shift review for ${dateLong} flags ${emp.name} (${emp.id}) - ${issue}.\n` +
         `${punchLine}\n\n` +
         `Kindly confirm the reason with the staff member and advise HR.\n\n` +
         `Thanks and regards,\nBASHAIER ALI\nESAU - SADMN SUP / HR DEPT`
@@ -4365,7 +4352,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       return {
         kind: 'MOSTLY_INCOMPLETE',
         message: `${incomplete} of ${rows.length} rows (${pct}%) have only one punch on file. ` +
-                 `This usually means the file was exported before staff punched out — please re-export at end of day.`,
+                 `This usually means the file was exported before staff punched out - please re-export at end of day.`,
       };
     }
     return null;
@@ -4395,7 +4382,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       return {
         kind: 'SHEET_BEFORE_DATA',
         sheetDate,
-        message: `The sheet is named '${name}' (decoded ${sheetDate}) but the punches are dated ${csvDate} — the export pre-dates the data. ` +
+        message: `The sheet is named '${name}' (decoded ${sheetDate}) but the punches are dated ${csvDate} - the export pre-dates the data. ` +
                  `Likely the wrong file or the device clock has drifted; please verify.`,
       };
     }
@@ -4404,7 +4391,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         kind: 'SHEET_FAR_AFTER',
         sheetDate,
         diffDays,
-        message: `The sheet is named '${name}' (decoded ${sheetDate}) but the punches are dated ${csvDate} — that's ${diffDays} days apart. ` +
+        message: `The sheet is named '${name}' (decoded ${sheetDate}) but the punches are dated ${csvDate} - that's ${diffDays} days apart. ` +
                  `Make sure this is the file you intended to process.`,
       };
     }
@@ -4491,7 +4478,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             sampleCount: sameDow.length,
             message: `This file has ${todayRows} rows for ${todayStaff} staff. The recent ` +
                      `${sameDow.length}-${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow]} median is ${baseline}. ` +
-                     `That's ${Math.round(ratio * 100)}% of the typical volume — likely a partial biometric outage. ` +
+                     `That's ${Math.round(ratio * 100)}% of the typical volume - likely a partial biometric outage. ` +
                      `Verify with the device admin before sending any missed-punch emails; many "missed" punches may be ` +
                      `unrecorded due to the outage rather than real absences.`,
           });
@@ -4505,7 +4492,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             message: `This file has ${todayRows} rows. The recent ` +
                      `${sameDow.length}-${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow]} median is ${baseline} ` +
                      `(${Math.round(ratio * 100)}%). The shortfall could be a normal low-attendance day or a partial ` +
-                     `biometric issue — review counts before bulk-emailing.`,
+                     `biometric issue - review counts before bulk-emailing.`,
           });
         } else {
           setFileVolumeSanity(null);
@@ -4584,22 +4571,22 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     );
     return (
     <FlaggedSection
-      title={shiftMode ? 'Shift staff — Late arrivals' : 'Late arrivals'}
+      title={shiftMode ? 'Shift staff - Late arrivals' : 'Late arrivals'}
       kicker={shiftMode ? 'BEYOND SHIFT START + 15 MIN GRACE' : 'AFTER ' + LATE_CUTOFF + ' · TODAY'}
       iconColor="#BE123C"
       barFrom="#FB7185" barTo="#BE123C"
-      empty={shiftMode ? 'No shift staff flagged for late shift-IN.' : 'Nobody arrived late today — well done team.'}
+      empty={shiftMode ? 'No shift staff flagged for late shift-IN.' : 'Nobody arrived late today - well done team.'}
       onBulk={actionsEnabled ? (rows) => setBulkSession({ kind: 'late', queue: rows, sentIds: new Set(), mode: 'live' }) : null}
       onExplain={(entry) => setExplainPayload({ entry, kind: 'late' })}
       entries={filteredEntries.map(e => {
-        const baseDetail = 'Punched in at ' + e.punchInStr + ' — '
+        const baseDetail = 'Punched in at ' + e.punchInStr + ' - '
           + e.minutesLate + ' min after grace period'
           + (e.isCustomShift ? ' · ' + e.scheduleLabel : '');
         let detail = baseDetail;
         let permBadge = null;
         if (e.permStatus === 'LATE_PERMITTED') {
           detail = baseDetail + ' · Covered by approved permission '
-            + (e.permission?.time_from || '').slice(0,5) + '–'
+            + (e.permission?.time_from || '').slice(0,5) + '-'
             + (e.permission?.time_to   || '').slice(0,5);
           permBadge = { tone: 'amber', text: 'PERMITTED' };
         } else if (e.permStatus === 'LATE_BEYOND') {
@@ -4611,7 +4598,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
           // actionable), with the wording reflecting the nuance.
           detail = baseDetail + ' · Permitted only until '
             + (e.permission?.time_to || '').slice(0,5)
-            + ' — still ' + e.minutesBeyond + ' min late beyond permission';
+            + ' - still ' + e.minutesBeyond + ' min late beyond permission';
           permBadge = { tone: 'red', text: 'LATE BEYOND PERMISSION' };
         } else {
           permBadge = { tone: 'red', text: 'NO PERMISSION' };
@@ -4632,7 +4619,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       renderButton={(entry) => !actionsEnabled ? (
         <span className="text-[10px] tracking-wider font-semibold px-2 py-1 rounded-md"
           style={{ background: '#F4F4EE', color: '#0A0A0A', border: '1px solid #E5E5E5' }}
-          title="Read-only mode — toggle 'Actions on' in the file summary above to enable emailing.">
+          title="Read-only mode - toggle 'Actions on' in the file summary above to enable emailing.">
           READ-ONLY
         </span>
       ) : entry.actionable ? (
@@ -4672,7 +4659,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         return ({
           ...e,
           detail: (e.missingType === 'both'
-            ? 'No punch-in or punch-out on record — likely absent today'
+            ? 'No punch-in or punch-out on record - likely absent today'
             : 'No punch-in on record')
             + (e.isCustomShift ? ' · ' + e.scheduleLabel : ''),
           metaIcon: <AlertTriangle className="w-4 h-4"/>,
@@ -4816,7 +4803,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     return (
       <div className="rounded-xl border" style={{ borderColor: '#E5E5E5', overflow: 'hidden' }}>
         <div className="px-3 py-2" style={{ background: 'linear-gradient(90deg,#60A5FA,#1D4ED8)', color: '#fff' }}>
-          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.04em' }}>SHIFT STAFF — {shiftReview.refDate || csvDate}</div>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.04em' }}>SHIFT STAFF - {shiftReview.refDate || csvDate}</div>
           <div style={{ fontSize: 10.5, opacity: .95 }}>completed-day check · {shiftReview.total} assigned · {shiftReview.issues} with punch issues</div>
         </div>
         {shiftReview.total === 0 ? (
@@ -4878,28 +4865,28 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     );
     return (
     <FlaggedSection
-      title={shiftMode ? 'Shift staff — Early departures' : 'Early departures'}
+      title={shiftMode ? 'Shift staff - Early departures' : 'Early departures'}
       kicker={shiftMode ? 'LEFT BEFORE SHIFT END − 15 MIN GRACE' : 'LEFT BEFORE GRACE WINDOW · YESTERDAY'}
       iconColor="#A16207"
       barFrom="#FACC15" barTo="#A16207"
-      empty={shiftMode ? 'No shift staff flagged for early shift-OUT.' : 'Nobody left early yesterday — full day attendance recorded.'}
+      empty={shiftMode ? 'No shift staff flagged for early shift-OUT.' : 'Nobody left early yesterday - full day attendance recorded.'}
       onBulk={actionsEnabled ? (rows) => setBulkSession({ kind: 'early', queue: rows, sentIds: new Set(), mode: 'live' }) : null}
       onExplain={(entry) => setExplainPayload({ entry, kind: 'early' })}
       entries={filteredEntries.map(e => {
-        const baseDetail = 'Punched out at ' + e.punchOutStr + ' — '
+        const baseDetail = 'Punched out at ' + e.punchOutStr + ' - '
           + e.minutesEarly + ' min before scheduled ' + e.scheduledEnd
           + (e.isCustomShift ? ' · ' + e.scheduleLabel : (e.isSup ? ' (SUP team)' : ''));
         let detail = baseDetail;
         let permBadge = null;
         if (e.permStatus === 'EARLY_PERMITTED') {
           detail = baseDetail + ' · Covered by approved permission '
-            + (e.permission?.time_from || '').slice(0,5) + '–'
+            + (e.permission?.time_from || '').slice(0,5) + '-'
             + (e.permission?.time_to   || '').slice(0,5);
           permBadge = { tone: 'amber', text: 'PERMITTED' };
         } else if (e.permStatus === 'EARLY_BEYOND') {
           detail = baseDetail + ' · Permitted only from '
             + (e.permission?.time_from || '').slice(0,5)
-            + ' — still ' + e.minutesBeyond + ' min early beyond permission';
+            + ' - still ' + e.minutesBeyond + ' min early beyond permission';
           permBadge = { tone: 'red', text: 'EARLY BEYOND PERMISSION' };
         } else {
           permBadge = { tone: 'red', text: 'NO PERMISSION' };
@@ -4959,8 +4946,8 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         return ({
           ...e,
           detail: (e.missingType === 'both'
-            ? 'No punch-in or punch-out on record — likely absent yesterday'
-            : 'No punch-out on record (punch-in: ' + (e.punchInStr || '—') + ')')
+            ? 'No punch-in or punch-out on record - likely absent yesterday'
+            : 'No punch-out on record (punch-in: ' + (e.punchInStr || '-') + ')')
             + (e.isCustomShift ? ' · ' + e.scheduleLabel : ''),
           metaIcon: <AlertTriangle className="w-4 h-4"/>,
           logged: allLogged,
@@ -5454,7 +5441,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     };
     const dayName = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long' }); };
     const sel = availableWeekends.find(w => w.key === selectedWeekendKey) || availableWeekends[0];
-    const rangeLbl = sel ? `${formatDateLong(sel.fridayKey)} – ${formatDateLong(sel.saturdayKey)}` : (selectedWeekendKey || '');
+    const rangeLbl = sel ? `${formatDateLong(sel.fridayKey)} - ${formatDateLong(sel.saturdayKey)}` : (selectedWeekendKey || '');
 
     // Group rows by date (already sorted location→dept→check-in within).
     const groups = new Map();
@@ -5463,7 +5450,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     const COLS = 7;
     const rows = [];                 // { cells, kind }
     const push = (cells, kind) => rows.push({ cells, kind });
-    push(['ESAU — Weekend Attendance Report'], 'title');
+    push(['ESAU - Weekend Attendance Report'], 'title');
     push([`Weekend: ${rangeLbl}`], 'sub');
     push([`Staff attended: ${weekendSorted.length}`], 'sub');
     push([''], 'blank');
@@ -5476,7 +5463,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         const h = e.hoursDecimal != null ? Number(e.hoursDecimal.toFixed(2)) : null;
         if (h != null) { dayTot += h; grand += h; }
         push([e.location || '', e.department || '', e.employee?.id || '', e.employee?.name || '',
-              e.punchInStr || '', e.punchOutStr || 'missing', h != null ? h : '—'], 'data');
+              e.punchInStr || '', e.punchOutStr || 'missing', h != null ? h : '-'], 'data');
       });
       push(['', '', '', '', '', 'Day total', Number(dayTot.toFixed(2))], 'total');
       push([''], 'blank');
@@ -5546,7 +5533,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     const tDate = activeWeekend ? formatDateLong(activeWeekend.saturdayKey) : formatDateLong(csvDate);
     const subjFrom = activeWeekend ? activeWeekend.fridayKey   : yesterdayDate;
     const subjTo   = activeWeekend ? activeWeekend.saturdayKey : csvDate;
-    const subject = `Weekend Attendance Report \u2014 ${subjFrom} to ${subjTo}`;
+    const subject = `Weekend Attendance Report - ${subjFrom} to ${subjTo}`;
 
     // Per-day staff count + total hours — high-level summary numbers
     // only, no per-employee rows.
@@ -5595,7 +5582,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
     const LINE    = isPink ? '#E7C9D5' : '#CBE5D6';
     const dayName = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long' }); };
     const sel = availableWeekends.find(w => w.key === selectedWeekendKey) || availableWeekends[0];
-    const rangeLbl = sel ? `${formatDateLong(sel.fridayKey)} \u2013 ${formatDateLong(sel.saturdayKey)}` : '';
+    const rangeLbl = sel ? `${formatDateLong(sel.fridayKey)} - ${formatDateLong(sel.saturdayKey)}` : '';
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
     const groups = new Map();
@@ -5619,7 +5606,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
           + `<td style="${td}font-weight:bold">${esc(e.employee?.name)}</td>`
           + `<td style="${td}text-align:center">${esc(e.punchInStr)}</td>`
           + `<td style="${td}text-align:center">${e.punchOutStr ? esc(e.punchOutStr) : '<span style="color:#A16207;font-style:italic">missing</span>'}</td>`
-          + `<td style="${tdr}">${h != null ? h.toFixed(2) + 'h' : '\u2014'}</td></tr>`;
+          + `<td style="${tdr}">${h != null ? h.toFixed(2) + 'h' : '-'}</td></tr>`;
       }).join('');
       return `<div style="margin:0 0 16px 0">`
         + `<div style="font-size:11px;font-weight:bold;color:${ACC};background:${LITE};padding:6px 9px;border:1px solid ${LINE};border-bottom:none;letter-spacing:.04em">${esc(dayName(date))} \u00b7 ${esc(formatDateLong(date))} \u00b7 ${list.length} staff</div>`
@@ -5671,7 +5658,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
         const [y, m, d] = yyyymmdd.split('-').map(Number);
         return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
       };
-      return `${fmt(w.fridayKey)} \u2013 ${fmt(w.saturdayKey)}`;
+      return `${fmt(w.fridayKey)} - ${fmt(w.saturdayKey)}`;
     };
     const activeWeekend = availableWeekends.find(w => w.key === selectedWeekendKey);
     return (
@@ -5701,7 +5688,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
                 fontWeight: 600,
                 cursor: weekendSorted.length ? 'pointer' : 'not-allowed',
               }}
-              title="Download the weekend attendance as an Excel (.xlsx) file — one row per staff, sorted by location, department and check-in.">
+              title="Download the weekend attendance as an Excel (.xlsx) file - one row per staff, sorted by location, department and check-in.">
               <FileSpreadsheet className="w-3.5 h-3.5"/> Export Excel
             </button>
             <button onClick={emailWeekendReport}
@@ -5738,7 +5725,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
           <div className="mb-4 rounded-xl border overflow-hidden" style={{ borderColor: '#E5E5E5' }}>
             <div className="px-3 py-2 flex items-center justify-between gap-2"
                  style={{ background: '#F7F7F5', borderBottom: '1px solid #E5E5E5' }}>
-              <span className="text-[11px] font-bold" style={{ color: '#0F4C2A' }}>Email preview — exactly what pastes into Outlook</span>
+              <span className="text-[11px] font-bold" style={{ color: '#0F4C2A' }}>Email preview - exactly what pastes into Outlook</span>
               <span className="flex items-center gap-1.5">
                 <button type="button" onClick={copyWeekendHtml}
                         className="text-[11px] font-semibold px-2.5 py-1 rounded-lg inline-flex items-center gap-1"
@@ -5825,7 +5812,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
                           <td className="px-3 py-2 text-center">{e.punchInStr}</td>
                           <td className="px-3 py-2 text-center">{e.punchOutStr || <span style={{ color: '#A16207', fontStyle: 'italic' }}>missing</span>}</td>
                           <td className="px-3 py-2 text-right" style={{ fontWeight: 700 }}>
-                            {e.hoursDecimal != null ? e.hoursDecimal.toFixed(2) + 'h' : '—'}
+                            {e.hoursDecimal != null ? e.hoursDecimal.toFixed(2) + 'h' : '-'}
                           </td>
                         </tr>
                       ))}
@@ -5939,7 +5926,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             dotColor = '#DC2626'; bg = '#FEF2F2'; border = '#FCA5A5'; fg = '#7F1D1D';
           }
           const fmtRel = (ms) => {
-            if (ms == null) return '—';
+            if (ms == null) return '-';
             const mins = Math.floor(ms / 60000);
             if (mins < 1) return 'just now';
             if (mins < 60) return `${mins} min ago`;
@@ -5972,9 +5959,9 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
               tone: dateSanity.kind === 'FUTURE' ? 'red' : 'amber',
               title: dateSanity.label + '.',
               body: dateSanity.kind === 'TODAY'
-                ? "This file is for today — staff who haven't punched out yet will appear as Incomplete. Wait until end of day for a complete picture."
+                ? "This file is for today - staff who haven't punched out yet will appear as Incomplete. Wait until end of day for a complete picture."
                 : dateSanity.kind === 'FUTURE'
-                  ? `The data date (${formatDateLong(csvDate)}) is in the future. Likely the wrong file — please verify before sending notices.`
+                  ? `The data date (${formatDateLong(csvDate)}) is in the future. Likely the wrong file - please verify before sending notices.`
                   : `The data date (${formatDateLong(csvDate)}) is ${dateSanity.ageDays} days old. Make sure this is the file you intended to process.`,
             });
           }
@@ -6147,7 +6134,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
             <p className="text-sm mt-1.5" style={{ color: '#0A0A0A' }}>
               These working days were reviewed for late arrivals only. Re-import each file
               to complete the <strong>early departure</strong> and <strong>missed punch</strong> checks.
-              The list clears itself as soon as you import the file again — nothing else to do.
+              The list clears itself as soon as you import the file again - nothing else to do.
             </p>
             <ul className="mt-3 space-y-1.5">
               {pendingEodDates.map(p => {
@@ -6178,7 +6165,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
                       <span style={{ color: '#0A0A0A', fontWeight: 600 }}>{dateLabel}</span>
                       <span className="text-xs" style={{ color: '#0A0A0A', opacity: 0.7 }}>·</span>
                       <span className="text-xs" style={{ color: '#0A0A0A', opacity: 0.85 }}>
-                        late check at {morningTime || '—'}
+                        late check at {morningTime || '-'}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded"
                         style={{
@@ -6245,7 +6232,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
               <button onClick={() => setDailyReviewOpen(false)}
                 className="p-1.5 rounded hover:bg-[#EEEAE0] flex-shrink-0"
                 style={{ color: '#1F1B16' }}
-                title="Close — your data stays loaded; reopen via the calendar header.">
+                title="Close - your data stays loaded; reopen via the calendar header.">
                 <X className="w-4 h-4"/>
               </button>
             </div>
@@ -6408,7 +6395,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
           <div className="text-sm flex-1 min-w-0" style={{ color: '#0A0A0A' }}>
             <div className="font-bold mb-1">
               {uploadDelta.unchangedRows.length > 0
-                ? 'Re-upload processed — here\'s what changed'
+                ? 'Re-upload processed - here\'s what changed'
                 : 'Attendance recorded'}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
@@ -6484,7 +6471,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
           <Calendar className="w-8 h-8 mx-auto mb-3" style={{ color: '#1F1B16' }}/>
           <div style={{ fontFamily: 'inherit', fontSize: '18px', color: '#1F1B16' }}>This was a weekend day.</div>
           <div className="text-sm mt-2" style={{ color: '#0A0A0A' }}>
-            {formatDateLong(csvDate)} is a Friday or Saturday — no detection runs on KSA weekends.
+            {formatDateLong(csvDate)} is a Friday or Saturday - no detection runs on KSA weekends.
           </div>
         </div>
       )}
@@ -6639,7 +6626,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
               uploadMs <= dayMs ? '#10B981' :
               uploadMs <= 3 * dayMs ? '#F59E0B' : '#DC2626';
             const fmt = (ms) => {
-              if (ms == null) return '—';
+              if (ms == null) return '-';
               const mins = Math.floor(ms / 60000);
               if (mins < 1)  return 'now';
               if (mins < 60) return `${mins}m`;
@@ -6742,7 +6729,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
                   ? '0 1px 2px rgba(122,46,71,0.35), inset 0 1px 0 rgba(255,255,255,0.18)'
                   : '0 1px 2px rgba(49,46,129,0.35), inset 0 1px 0 rgba(255,255,255,0.18)',
               }}
-              title="Open the Attendance Report — search a date range and export an enriched report (HTML / Print / Excel)."
+              title="Open the Attendance Report - search a date range and export an enriched report (HTML / Print / Excel)."
             >
               🕐 ATTENDANCE REPORT {shiftReportOpen ? '·  hide' : ''}
             </button>
@@ -6828,7 +6815,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
                 color: '#FFFFFF',
                 border: `1px solid ${isPink ? '#7A2E47' : '#5B21B6'}`,
               }}
-              title="Import historical attendance — Sep 1 last year through today. One-shot bulk import for catching up on past months."
+              title="Import historical attendance - Sep 1 last year through today. One-shot bulk import for catching up on past months."
             >
               📚 Historical backfill
             </button>
@@ -7309,7 +7296,7 @@ function UnifiedShiftStaffPanel({
             padding: '10px 14px',
           }}>
             <div className="text-[11px]" style={{ color: '#0A0A0A', opacity: 0.7, marginBottom: 8 }}>
-              Punched in on a date with no shift planned. Informational only — not counted as a violation.
+              Punched in on a date with no shift planned. Informational only - not counted as a violation.
             </div>
             {offRosterEntries.map((e) => (
               <div key={e.id} className="flex items-baseline gap-2" style={{ paddingTop: 4, paddingBottom: 4 }}>
@@ -7320,7 +7307,7 @@ function UnifiedShiftStaffPanel({
                   ({e.employee?.id || ''})
                 </span>
                 <span className="text-[11px]" style={{ color: '#1F1B16' }}>
-                  {e.dateLabel} &middot; {e.punchInStr || '—'} → {e.punchOutStr || '—'}
+                  {e.dateLabel} &middot; {e.punchInStr || '-'} → {e.punchOutStr || '-'}
                 </span>
               </div>
             ))}
@@ -7337,7 +7324,7 @@ function UnifiedShiftStaffPanel({
           opacity: 0.7,
           fontSize: 13,
         }}>
-          ✓ No shift activity to flag for this period — roster complete and all assigned shifts attended on time.
+          ✓ No shift activity to flag for this period - roster complete and all assigned shifts attended on time.
         </div>
       )}
     </div>
@@ -7506,7 +7493,7 @@ function FileSummary({
           </div>
           <div className="text-sm mt-2" style={{ color: '#0A0A0A' }}>
             <strong>Date detected:</strong> {csvDate ? formatDateLong(csvDate) : 'unknown'}
-            {isWeekend && <span style={{ color: '#A16207', marginLeft: '8px' }}>(KSA weekend — skipped)</span>}
+            {isWeekend && <span style={{ color: '#A16207', marginLeft: '8px' }}>(KSA weekend - skipped)</span>}
             {' · '}<strong>{totalRows}</strong> rows in 2-day window
           </div>
           {/* Two-day workflow note — describe what's being checked
@@ -7515,7 +7502,7 @@ function FileSummary({
             {hasToday && hasYesterday ? (
               <>Today ({shortDate(today)}) → late arrivals + missed punch-in. Yesterday ({shortDate(yesterday)}) → early departures + missed punch-out.</>
             ) : hasToday ? (
-              <>Today only ({shortDate(today)}) → late arrivals + missed punch-in. Yesterday's data not in this file — early departures + missed punch-out won't appear.</>
+              <>Today only ({shortDate(today)}) → late arrivals + missed punch-in. Yesterday's data not in this file - early departures + missed punch-out won't appear.</>
             ) : hasYesterday ? (
               <>Yesterday only ({shortDate(yesterday)}) → early departures + missed punch-out.</>
             ) : null}
@@ -7575,7 +7562,7 @@ function FileSummary({
                 fontWeight: 600,
                 cursor: savingClose ? 'wait' : 'pointer',
               }}
-              title="Mark this upload's review as complete. Triggers a re-evaluation against current permissions, leaves, and shift assignments — calendar will refresh below.">
+              title="Mark this upload's review as complete. Triggers a re-evaluation against current permissions, leaves, and shift assignments - calendar will refresh below.">
               {savingClose ? '… Saving' : '✓ Save & Close'}
             </button>
           )}
@@ -7869,7 +7856,7 @@ function CountPill({ icon, label, count, color, tint, subtext, isOpen, onClick, 
 function BreakdownPanel({ kind, detection, onClose, monthlyShiftsByEmp }) {
   const config = {
     onTime:    { title: 'On time',         accent: '#047857', tint: '#ECFDF5', icon: '✓',  empty: 'No on-time entries.' },
-    late:      { title: 'Late arrival',    accent: '#BE123C', tint: '#FFF1F2', icon: '⚠',  empty: 'Nobody arrived late — well done team.' },
+    late:      { title: 'Late arrival',    accent: '#BE123C', tint: '#FFF1F2', icon: '⚠',  empty: 'Nobody arrived late - well done team.' },
     missedIn:  { title: 'Missed punch-in', accent: '#4338CA', tint: '#EEF2FF', icon: '🚫', empty: 'All staff have a punch-in on record.' },
     early:     { title: 'Early departure', accent: '#A16207', tint: '#FEFCE8', icon: '⏰', empty: 'Nobody left early.' },
     missedOut: { title: 'Missed punch-out',accent: '#7E22CE', tint: '#FAF5FF', icon: '🚪', empty: 'All staff have a punch-out on record.' },
@@ -7910,22 +7897,22 @@ function BreakdownPanel({ kind, detection, onClose, monthlyShiftsByEmp }) {
       return d;
     }
     if (kind === 'missedIn') {
-      return e.missingType === 'both' ? 'Both punch-in and punch-out missing — likely absent'
+      return e.missingType === 'both' ? 'Both punch-in and punch-out missing - likely absent'
                                       : 'No punch-in on record';
     }
     if (kind === 'missedOut') {
-      return e.missingType === 'both' ? 'Both punch-in and punch-out missing — likely absent'
-                                      : `No punch-out on record (punch-in: ${e.punchInStr || '—'})`;
+      return e.missingType === 'both' ? 'Both punch-in and punch-out missing - likely absent'
+                                      : `No punch-out on record (punch-in: ${e.punchInStr || '-'})`;
     }
-    if (kind === 'onTime')  return `In ${e.punchInStr || '—'} · Out ${e.punchOutStr || '—'}`;
-    if (kind === 'onLeave') return 'Approved leave on file — excluded from violation checks';
-    if (kind === 'unknown') return `File listed: "${e.csvName || '(no name)'}" · ID ${e.empId || '?'} — not in employee directory`;
+    if (kind === 'onTime')  return `In ${e.punchInStr || '-'} · Out ${e.punchOutStr || '-'}`;
+    if (kind === 'onLeave') return 'Approved leave on file - excluded from violation checks';
+    if (kind === 'unknown') return `File listed: "${e.csvName || '(no name)'}" · ID ${e.empId || '?'} - not in employee directory`;
     if (kind === 'shiftOffDay') {
       // Phrasing chosen to be unambiguous: tells Bashaier (1) what
       // they punched, (2) that there's no shift on file for the
       // date, and (3) explicitly that this is NOT a violation.
-      const inOut = `Punched ${e.punchInStr || '—'} → ${e.punchOutStr || '—'}`;
-      return `${inOut} · No shift planned for this date — not flagged as late or absent`;
+      const inOut = `Punched ${e.punchInStr || '-'} → ${e.punchOutStr || '-'}`;
+      return `${inOut} · No shift planned for this date - not flagged as late or absent`;
     }
     return '';
   };
@@ -7983,7 +7970,7 @@ function BreakdownPanel({ kind, detection, onClose, monthlyShiftsByEmp }) {
               </div>
               <p style={{ margin: 0 }}>
                 These employees punched in on a date with <strong>no shift assigned</strong> in the system.
-                They are <strong>not late or absent</strong> — the schedule check is skipped because the manager has
+                They are <strong>not late or absent</strong> - the schedule check is skipped because the manager has
                 not planned a shift here.
               </p>
               <p style={{ margin: '6px 0 0 0' }}>
@@ -8073,7 +8060,7 @@ function RosterDiagnostic({ empKey, flaggedDate, monthShifts }) {
         className="mt-1.5 rounded text-[11px] px-2 py-1.5"
         style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#7F1D1D' }}
       >
-        <strong>No shifts on file</strong> for this employee in the month — this row should
+        <strong>No shifts on file</strong> for this employee in the month - this row should
         have been evaluated against the standard schedule, not flagged as off-roster.
         Refresh the page; if the gap persists, the data fetch may have hit a transient error.
       </div>
@@ -8128,7 +8115,7 @@ function RosterDiagnostic({ empKey, flaggedDate, monthShifts }) {
           return (
             <span
               key={s.date}
-              title={`${dowFull} ${d} · ${s.startStr}–${s.endStr} · ${s.status}`}
+              title={`${dowFull} ${d} · ${s.startStr}-${s.endStr} · ${s.status}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -8152,7 +8139,7 @@ function RosterDiagnostic({ empKey, flaggedDate, monthShifts }) {
       <div style={{ marginTop: 6, fontSize: 10.5, color: '#64748B' }}>
         Flagged date <strong style={{ color: '#BE123C' }}>{flaggedDate}</strong> is not in the planned dates above.
         {counts.declined === monthShifts.length && (
-          <> All planned shifts are <strong>declined</strong> — that's why no schedule applied.</>
+          <> All planned shifts are <strong>declined</strong> - that's why no schedule applied.</>
         )}
       </div>
     </div>
@@ -8226,8 +8213,8 @@ function FlaggedSection({ title, kicker, iconColor, barFrom, barTo, entries, emp
                         }
                         title={
                           entry.permBadge.tone === 'amber'
-                            ? 'This row is covered by an approved permission — recorded for audit but no action needed.'
-                            : 'No permission on file (or punched outside the permitted window) — action required.'
+                            ? 'This row is covered by an approved permission - recorded for audit but no action needed.'
+                            : 'No permission on file (or punched outside the permitted window) - action required.'
                         }
                       >
                         {entry.permBadge.text}
@@ -8248,8 +8235,8 @@ function FlaggedSection({ title, kicker, iconColor, barFrom, barTo, entries, emp
                         }}
                         title={
                           entry.monthlyCount >= 5
-                            ? `${entry.monthlyCount} incidents this month — past the 5-per-month threshold for HR review.`
-                            : `${entry.monthlyCount} incidents this month — close to the 5-per-month review threshold.`
+                            ? `${entry.monthlyCount} incidents this month - past the 5-per-month threshold for HR review.`
+                            : `${entry.monthlyCount} incidents this month - close to the 5-per-month review threshold.`
                         }
                       >
                         REPEAT × {entry.monthlyCount}
@@ -8292,7 +8279,7 @@ function FlaggedSection({ title, kicker, iconColor, barFrom, barTo, entries, emp
                       color: '#7A7A7A',
                       background: '#FFFFFF',
                     }}
-                    title="Show the full evaluation chain — punches, schedule, comparison, permission lookup, classification.">
+                    title="Show the full evaluation chain - punches, schedule, comparison, permission lookup, classification.">
                     Why?
                   </button>
                 )}
@@ -8355,14 +8342,14 @@ function RowButton({ onClick, onClickTest, onMarkSent, sent, logged, emailSentAt
         <button onClick={onClick}
           className="text-[11px] px-2.5 py-1.5 rounded-full border inline-flex items-center gap-1"
           style={{ borderColor: '#D4D4D4', color: '#0A0A0A', background: '#FFFFFF' }}
-          title="Re-send the production-wording notice — only do this if a genuine follow-up is needed.">
+          title="Re-send the production-wording notice - only do this if a genuine follow-up is needed.">
           <Mail className="w-3 h-3"/> Re-send (Live)
         </button>
         {onClickTest && (
           <button onClick={onClickTest}
             className="text-[11px] px-2.5 py-1.5 rounded-full border inline-flex items-center gap-1"
             style={{ borderColor: '#FDE68A', color: '#92400E', background: '#FFFBEB' }}
-            title="Re-send the pre-launch (test) wording — no portal references.">
+            title="Re-send the pre-launch (test) wording - no portal references.">
             <Mail className="w-3 h-3"/> Re-send (Test)
           </button>
         )}
@@ -8381,14 +8368,14 @@ function RowButton({ onClick, onClickTest, onMarkSent, sent, logged, emailSentAt
         <button onClick={onClickTest}
           className="text-xs px-3 py-2 rounded-full inline-flex items-center gap-1.5 border"
           style={{ background: '#FFFBEB', color: '#92400E', borderColor: '#FDE68A', fontWeight: 600 }}
-          title="Send the pre-launch (test) wording — no references to esauhr.netlify.app or the HR Portal. For use until the portal is officially launched to staff.">
+          title="Send the pre-launch (test) wording - no references to esauhr.netlify.app or the HR Portal. For use until the portal is officially launched to staff.">
           <Mail className="w-4 h-4"/> Test
         </button>
       )}
       <button onClick={onMarkSent}
         className="text-xs px-2 py-2 rounded-full border"
         style={{ borderColor: '#D4D4D4', color: '#1F1B16' }}
-        title="Mark as sent (no email opened — use this if you sent the notice through another channel).">
+        title="Mark as sent (no email opened - use this if you sent the notice through another channel).">
         ✓
       </button>
       {logged && (
@@ -8440,7 +8427,7 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
       violationDate: entry.dateLabel || csvDate,
     });
     subject = c.subject;
-    summary = `Late arrival on ${dateLong} — punched in ${entry.punchInStr}, ${entry.minutesLate} min after grace.`;
+    summary = `Late arrival on ${dateLong} - punched in ${entry.punchInStr}, ${entry.minutesLate} min after grace.`;
   } else if (kind === 'early') {
     const fn = earlyLeaveEmailContentTemp /* pre-launch: no portal, HR-authored */;
     const c = fn({
@@ -8465,7 +8452,7 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
       violationDate: entry.dateLabel || csvDate,
     });
     subject = c.subject;
-    summary = `Early departure on ${dateLong} — punched out ${entry.punchOutStr}, ${entry.minutesEarly} min before scheduled ${entry.scheduledEnd}.`;
+    summary = `Early departure on ${dateLong} - punched out ${entry.punchOutStr}, ${entry.minutesEarly} min before scheduled ${entry.scheduledEnd}.`;
   } else if (kind === 'missed' || kind === 'missedIn' || kind === 'missedOut' || kind === 'shiftAbsent') {
     const fn = missedPunchEmailContentTemp /* pre-launch: no portal, HR-authored */;
     const c = fn({
@@ -8490,7 +8477,7 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
       violationDate: entry.dateLabel || csvDate,
     });
     subject = c.subject;
-    summary = `Missing punch on ${dateLong} — ${entry.missingType === 'both' ? 'both in and out' : entry.missingType === 'in' ? 'punch-in' : 'punch-out'} not recorded.`;
+    summary = `Missing punch on ${dateLong} - ${entry.missingType === 'both' ? 'both in and out' : entry.missingType === 'in' ? 'punch-in' : 'punch-out'} not recorded.`;
   }
 
   // Test-mode banner copy varies by kind. For missed-punch the test
@@ -8498,8 +8485,8 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
   // the portal anyway), so we surface that fact rather than implying
   // a difference that isn't there.
   const testBannerCopy = (kind === 'missed' || kind === 'missedIn' || kind === 'missedOut' || kind === 'shiftAbsent')
-    ? 'TEST DRAFT — the missed-punch email has no portal references in either Live or Test wording, so this is identical to the Live version. The button is shown for UI consistency.'
-    : 'TEST DRAFT — pre-launch wording with no references to esauhr.netlify.app or the HR Portal. The recipient is asked to reply with their explanation rather than submit a portal request.';
+    ? 'TEST DRAFT - the missed-punch email has no portal references in either Live or Test wording, so this is identical to the Live version. The button is shown for UI consistency.'
+    : 'TEST DRAFT - pre-launch wording with no references to esauhr.netlify.app or the HR Portal. The recipient is asked to reply with their explanation rather than submit a portal request.';
 
   return (
     <div
@@ -8540,7 +8527,7 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
                 )}
               </h2>
               <div className="text-xs mt-1" style={{ color: '#0A0A0A' }}>
-                Review the recipients and content. Your mail client will open the draft — you still need to click Send there.
+                Review the recipients and content. Your mail client will open the draft - you still need to click Send there.
               </div>
             </div>
           </div>
@@ -8554,9 +8541,9 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
         {mode === 'test' && (
           <div className="px-6 py-3 border-b text-[11px]"
                style={{ borderColor: '#E5E5E5', background: '#FFFBEB', color: '#92400E', lineHeight: 1.5 }}>
-            <strong style={{ letterSpacing: '0.1em', fontWeight: 700 }}>{testBannerCopy.split(' — ')[0]}</strong>
-            {' — '}
-            {testBannerCopy.split(' — ').slice(1).join(' — ')}
+            <strong style={{ letterSpacing: '0.1em', fontWeight: 700 }}>{testBannerCopy.split(' - ')[0]}</strong>
+            {' - '}
+            {testBannerCopy.split(' - ').slice(1).join(' - ')}
           </div>
         )}
 
@@ -8586,7 +8573,7 @@ function ConfirmEmailModal({ confirm, csvDate, getManagerEmail, empById, monthly
             <div className="mt-3 px-3 py-2 rounded-md text-[11px]"
                  style={{ background: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A' }}>
               <strong>Note:</strong> An approved permission is on file for this date
-              ({String(entry.permission.time_from || '').slice(0,5)}–{String(entry.permission.time_to || '').slice(0,5)}).
+              ({String(entry.permission.time_from || '').slice(0,5)}-{String(entry.permission.time_to || '').slice(0,5)}).
               The email will explain that the punch was outside the permitted window.
             </div>
           )}
@@ -8669,8 +8656,8 @@ function BulkActionModal({ session, csvDate, getManagerEmail, onClose, onOpenDra
   const headerKickerBg = isTest ? '#FEF3C7' : '#0A0A0A';
   const headerKickerFg = isTest ? '#92400E' : '#FFFFFF';
   const modeNotice     = isTest
-    ? 'Pre-launch wording — no portal references. Switch to Live once the portal is announced.'
-    : 'Production wording — includes the ESAU HR Portal links.';
+    ? 'Pre-launch wording - no portal references. Switch to Live once the portal is announced.'
+    : 'Production wording - includes the ESAU HR Portal links.';
 
   return (
     <div
@@ -8723,7 +8710,7 @@ function BulkActionModal({ session, csvDate, getManagerEmail, onClose, onOpenDra
                     color:      !isTest ? '#FFFFFF' : '#0A0A0A',
                     fontWeight: !isTest ? 700 : 500,
                   }}
-                  title="Production wording — references the ESAU HR Portal.">
+                  title="Production wording - references the ESAU HR Portal.">
                   Live
                 </button>
                 <button type="button"
@@ -8735,13 +8722,13 @@ function BulkActionModal({ session, csvDate, getManagerEmail, onClose, onOpenDra
                     color:      isTest ? '#92400E' : '#0A0A0A',
                     fontWeight: isTest ? 700 : 500,
                   }}
-                  title="Pre-launch wording — no portal references. For use until the portal is officially announced.">
+                  title="Pre-launch wording - no portal references. For use until the portal is officially announced.">
                   Test
                 </button>
               </div>
               {done > 0 && (
                 <span className="text-[10px]" style={{ color: '#0A0A0A', opacity: 0.7 }}>
-                  Locked — {done} draft{done === 1 ? '' : 's'} already opened in this mode.
+                  Locked - {done} draft{done === 1 ? '' : 's'} already opened in this mode.
                 </span>
               )}
             </div>
@@ -8821,8 +8808,8 @@ function BulkActionModal({ session, csvDate, getManagerEmail, onClose, onOpenDra
                     className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full disabled:opacity-50"
                     style={{ background: draftBtnBg, color: draftBtnFg, fontWeight: 600, border: draftBtnBorder }}
                     title={isTest
-                      ? 'Open the pre-launch (test) draft — no portal references.'
-                      : 'Open the production draft — references the ESAU HR Portal.'}>
+                      ? 'Open the pre-launch (test) draft - no portal references.'
+                      : 'Open the production draft - references the ESAU HR Portal.'}>
                     <Mail className="w-3.5 h-3.5"/> Open {isTest ? 'test ' : ''}draft
                   </button>
                 )}

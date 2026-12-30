@@ -320,7 +320,7 @@ export function reconcileWithRoster(rosterEntries, molSubscribers, employees) {
       source: mol ? 'roster_full' : 'roster_only',
       reason: mol
         ? 'Roster (Badria) + GOSI cross-reference'
-        : 'Roster (Badria) — no GOSI record yet',
+        : 'Roster (Badria) - no GOSI record yet',
       proposedName: canonical,
     });
     matchedPortalIds.add(emp.id);

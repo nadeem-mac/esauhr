@@ -33,7 +33,7 @@ const STATUS = {
   no_show:   { bg: '#FEE2E2', fg: '#991B1B', label: 'NO SHOW',   Icon: MinusCircle  },
 };
 
-const fmtTime = (t) => t ? String(t).slice(0, 5) : '—';
+const fmtTime = (t) => t ? String(t).slice(0, 5) : '-';
 const toMins  = (t) => {
   if (!t) return null;
   const [h, m] = String(t).split(':').map(Number);
@@ -254,13 +254,13 @@ function DefaulterRow({ row }) {
         <div className="flex items-center gap-2 mt-0.5 text-xs font-mono"
              style={{ color: '#1F1B16', opacity: 0.75 }}>
           <Clock size={11} />
-          <span>Sched {fmtTime(row.shift.clock_in_time)}–{fmtTime(row.shift.clock_out_time)}</span>
+          <span>Sched {fmtTime(row.shift.clock_in_time)}-{fmtTime(row.shift.clock_out_time)}</span>
           <span style={{ opacity: 0.5 }}>·</span>
           <span>
             Actual{' '}
             {row.no_show
-              ? <span style={{ color: '#991B1B' }}>—</span>
-              : `${fmtTime(row.actual_in)}–${fmtTime(row.actual_out)}`}
+              ? <span style={{ color: '#991B1B' }}>-</span>
+              : `${fmtTime(row.actual_in)}-${fmtTime(row.actual_out)}`}
           </span>
           {row.late_minutes > 0 && (
             <span style={{ color: '#B45309', fontWeight: 700 }}>

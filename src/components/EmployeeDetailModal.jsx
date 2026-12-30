@@ -170,7 +170,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
           detail: `Annual entitlement set to ${v > 0 ? v + ' days' : 'default (cleared)'}${entNote ? ' · ' + entNote : ''}`,
         });
       } catch { /* audit optional */ }
-      setEntMsg(`Saved — annual entitlement ${v > 0 ? `set to ${v} days` : 'reset to KSA default'}.`);
+      setEntMsg(`Saved - annual entitlement ${v > 0 ? `set to ${v} days` : 'reset to KSA default'}.`);
       onSaved?.();
       setTimeout(() => setEntOpen(false), 900);
     } catch (e) {
@@ -204,7 +204,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const yr = new Date().getFullYear();
     const d2 = (s) => {
-      if (!s) return '—';
+      if (!s) return '-';
       const d = new Date(s + (String(s).length === 10 ? 'T00:00:00' : ''));
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     };
@@ -214,7 +214,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
     };
     const typeName = (id) => {
       const t = (leaveTypes || []).find(x => x.id === id);
-      return t?.label || t?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '—');
+      return t?.label || t?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '-');
     };
     const stageLabel = (r) => {
       const s = r.stage || r.status || '';
@@ -222,7 +222,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
       if (s.includes('reject')) return 'Rejected';
       if (s.includes('cancel')) return 'Cancelled';
       if (s.includes('pending')) return 'Pending';
-      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '-';
     };
 
     // This-year requests (by requested_at, fallback to start_date year)
@@ -269,7 +269,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
     const earlyN = permsThisYear.filter(p => (p.type || '').includes('early')).length;
 
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<title>Leave Statement — ${esc(employee.name)}</title>
+<title>Leave Statement - ${esc(employee.name)}</title>
 <style>
   @page { size: A4 portrait; margin: 16mm; }
   * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -298,15 +298,15 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
   <div class="no-print" style="margin-bottom:10px"><button class="pbtn" onclick="window.print()">Print / Save as PDF</button></div>
   <header class="report-header">
     <div class="kicker">Evergreen Shipping Agency Saudi Co. (L.L.C) · ESAU HR</div>
-    <h1>Leave Statement — ${esc(employee.name)}</h1>
+    <h1>Leave Statement - ${esc(employee.name)}</h1>
     <div class="sub">Balance &amp; leave activity for ${yr}</div>
   </header>
 
   <div class="info">
     <div class="row"><span class="k">PSN ID</span><span class="v">${esc(employee.id)}</span></div>
-    <div class="row"><span class="k">Department</span><span class="v">${esc(employee.department || '—')}</span></div>
+    <div class="row"><span class="k">Department</span><span class="v">${esc(employee.department || '-')}</span></div>
     <div class="row"><span class="k">Designation</span><span class="v">${esc(designationOf(employee.designation))}</span></div>
-    <div class="row"><span class="k">Location</span><span class="v">${esc(employee.location || '—')}</span></div>
+    <div class="row"><span class="k">Location</span><span class="v">${esc(employee.location || '-')}</span></div>
     <div class="row"><span class="k">Date joined</span><span class="v">${esc(d2(employee.join_date))}</span></div>
     <div class="row"><span class="k">Tenure</span><span class="v">${yos} yr${yos === 1 ? '' : 's'} ${mos} mo</span></div>
   </div>
@@ -324,7 +324,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
     </div>
     <div class="card" style="border-color:#FBCFE8;background:#FDF4FF">
       <div class="lbl">Last applied</div>
-      <div class="val" style="font-size:16px;margin-top:6px">${lastApplied ? esc(d2(lastApplied.requested_at || lastApplied.created_at)) : '—'}</div>
+      <div class="val" style="font-size:16px;margin-top:6px">${lastApplied ? esc(d2(lastApplied.requested_at || lastApplied.created_at)) : '-'}</div>
       <div class="sv">${lastApplied ? esc(typeName(lastApplied.leave_type_id)) : 'No applications this year'}</div>
     </div>
   </div>
@@ -497,7 +497,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
                   }}
                   title={isAlreadyInactive
                     ? 'Restore this employee to the active roster'
-                    : 'Mark this employee inactive — data is preserved'}
+                    : 'Mark this employee inactive - data is preserved'}
                 >
                   <span style={{ fontSize: 13 }} aria-hidden="true">
                     {isAlreadyInactive ? '↻' : '⊘'}
@@ -654,7 +654,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
                       <div className="text-[11.5px] mt-1" style={{ color: '#1F1B16', lineHeight: 1.5, opacity: 0.85 }}>
                         {isAlreadyInactive
                           ? 'Restores this staff member to the active roster. They will appear in dashboard counts again and can submit requests.'
-                          : (<>This is <strong>reversible</strong>. All data stays intact — profile, history, balances, attendance. The employee just drops out of active counts. You can reactivate any time from the Employees tab with <strong>Show inactive</strong> on.</>)}
+                          : (<>This is <strong>reversible</strong>. All data stays intact - profile, history, balances, attendance. The employee just drops out of active counts. You can reactivate any time from the Employees tab with <strong>Show inactive</strong> on.</>)}
                       </div>
                     </div>
                   </div>
@@ -774,7 +774,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
             {entOpen && canEditEntitlement && (
               <div className="mb-3 rounded-lg p-3" style={{ background: '#F7F7F2', border: '1px solid #0F4C2A33' }}>
                 <div className="text-xs font-semibold mb-2" style={{ color: '#1F1B16' }}>
-                  Annual leave entitlement — {employee?.name}
+                  Annual leave entitlement - {employee?.name}
                 </div>
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="space-y-1">
@@ -1306,7 +1306,7 @@ function ResetPinSection({ employee }) {
           {done && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
               style={{ background:'rgba(45,95,63,0.10)', color:'var(--evergreen-500)' }}>
-              <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" /> {done} — share this with {employee.name.split(' ')[0]}.
+              <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" /> {done} - share this with {employee.name.split(' ')[0]}.
             </div>
           )}
 
@@ -1466,16 +1466,16 @@ function EditProfilePanel({ employee, employees, onSaved }) {
           <ProfileLine label="Name"        value={employee.name} />
           <ProfileLine
             label={(employee.nationality_full || employee.nationality || '').toLowerCase() === 'saudi' ? 'National ID' : 'Iqama ID'}
-            value={employee.iqama_id} missing="—" />
-          <ProfileLine label="Nationality" value={employee.nationality_full || (employee.nationality === 'saudi' ? 'Saudi' : '—')} missing="—" />
-          <ProfileLine label="Gender"      value={employee.gender ? (employee.gender[0].toUpperCase() + employee.gender.slice(1)) : '—'} missing="—" />
-          <ProfileLine label="Joining date" value={employee.join_date} missing="—" />
+            value={employee.iqama_id} missing="-" />
+          <ProfileLine label="Nationality" value={employee.nationality_full || (employee.nationality === 'saudi' ? 'Saudi' : '-')} missing="-" />
+          <ProfileLine label="Gender"      value={employee.gender ? (employee.gender[0].toUpperCase() + employee.gender.slice(1)) : '-'} missing="-" />
+          <ProfileLine label="Joining date" value={employee.join_date} missing="-" />
           <ProfileLine label="Department"  value={DEPT_FULL_NAMES[employee.department] || employee.department} />
           <ProfileLine label="Location"    value={LOCATION_LABELS[employee.location] || employee.location} />
-          <ProfileLine label="Manager"     value={(employees || []).find(e => e.id === employee.manager_id)?.name || employee.manager_id} missing="—" />
-          <ProfileLine label="Phone"       value={employee.phone} missing="—" />
+          <ProfileLine label="Manager"     value={(employees || []).find(e => e.id === employee.manager_id)?.name || employee.manager_id} missing="-" />
+          <ProfileLine label="Phone"       value={employee.phone} missing="-" />
           <ProfileLine label="Company email"  value={employee.email} missing="No email" />
-          <ProfileLine label="Personal email" value={employee.personal_email} missing="—" />
+          <ProfileLine label="Personal email" value={employee.personal_email} missing="-" />
         </div>
         {done && (
           <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px]"
@@ -1517,7 +1517,7 @@ function EditProfilePanel({ employee, employees, onSaved }) {
             onChange={e => setForm(f => ({ ...f, nationality_full: e.target.value }))}
             className="w-full px-3 py-2 rounded-md text-sm"
             style={{ border: '1px solid #86EFAC', background: '#FFFFFF', color: '#0A0A0A' }}>
-            <option value="">—</option>
+            <option value="">-</option>
             {['Saudi','Indian','Pakistani','Philippine','Sudanese','Egyptian','Palestine','Taiwanese','Bangladeshi','Yemeni','Jordanian','Syrian','Lebanese','Other'].map(n => (
               <option key={n} value={n}>{n}</option>
             ))}
@@ -1528,7 +1528,7 @@ function EditProfilePanel({ employee, employees, onSaved }) {
             onChange={e => setForm(f => ({ ...f, gender: e.target.value }))}
             className="w-full px-3 py-2 rounded-md text-sm"
             style={{ border: '1px solid #86EFAC', background: '#FFFFFF', color: '#0A0A0A' }}>
-            <option value="">—</option>
+            <option value="">-</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
@@ -1558,7 +1558,7 @@ function EditProfilePanel({ employee, employees, onSaved }) {
             onChange={e => setForm(f => ({ ...f, department: e.target.value }))}
             className="w-full px-3 py-2 rounded-md text-sm"
             style={{ border: '1px solid #86EFAC', background: '#FFFFFF', color: '#0A0A0A' }}>
-            <option value="">—</option>
+            <option value="">-</option>
             {departments.map(d => <option key={d} value={d}>{DEPT_FULL_NAMES[d] || d}</option>)}
           </select>
         </Field>
@@ -1567,7 +1567,7 @@ function EditProfilePanel({ employee, employees, onSaved }) {
             onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
             className="w-full px-3 py-2 rounded-md text-sm"
             style={{ border: '1px solid #86EFAC', background: '#FFFFFF', color: '#0A0A0A' }}>
-            <option value="">—</option>
+            <option value="">-</option>
             {Object.entries(LOCATION_LABELS).map(([code, label]) => (
               <option key={code} value={code}>{label}</option>
             ))}
@@ -1578,7 +1578,7 @@ function EditProfilePanel({ employee, employees, onSaved }) {
             onChange={e => setForm(f => ({ ...f, manager_id: e.target.value }))}
             className="w-full px-3 py-2 rounded-md text-sm"
             style={{ border: '1px solid #86EFAC', background: '#FFFFFF', color: '#0A0A0A' }}>
-            <option value="">— (no manager)</option>
+            <option value="">(no manager)</option>
             {managers.map(m => (
               <option key={m.id} value={m.id}>
                 {m.name} · {m.id} · {m.department || ''}
@@ -1628,7 +1628,7 @@ function ProfileLine({ label, value, missing }) {
         {label.toUpperCase()}
       </div>
       <div className="truncate" style={{ fontSize: 11.5, fontWeight: empty ? 400 : 600, color: empty ? '#B45309' : '#0A0A0A', lineHeight: 1.2 }}>
-        {empty ? (missing || '—') : value}
+        {empty ? (missing || '-') : value}
       </div>
     </div>
   );
@@ -1742,7 +1742,7 @@ function MonthlyAttendancePanel({ employee, empMap, me }) {
             style={{ color: done.overThreshold ? '#991B1B' : '#047857' }}/>
           <span>
             <strong>Report downloaded.</strong> {done.rowCount} incident{done.rowCount === 1 ? '' : 's'} across {done.distinctDays} day{done.distinctDays === 1 ? '' : 's'}.
-            {done.overThreshold && ' Above the 5-per-month review threshold — flagged in the report notes.'}
+            {done.overThreshold && ' Above the 5-per-month review threshold - flagged in the report notes.'}
           </span>
         </div>
       )}
@@ -1893,7 +1893,7 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
     employee.gosi_eligibility ||
     (employee.nationality && employee.nationality !== 'expat');
 
-  const fmt = (v) => v == null || v === '' ? '—' : v;
+  const fmt = (v) => v == null || v === '' ? '-' : v;
   // Timezone-safe date formatter. The naive "new Date('1982-01-01')"
   // approach parses ISO date strings as UTC midnight, which then
   // converts to the previous day in any timezone west of UTC. For a
@@ -1901,7 +1901,7 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
   // what's stored — so split the YYYY-MM-DD string directly without
   // bouncing through Date arithmetic.
   const fmtDateLocal = (s) => {
-    if (!s) return '—';
+    if (!s) return '-';
     const str = String(s).trim();
     // Match YYYY-MM-DD (or YYYY-MM-DD followed by anything — for
     // timestamptz strings we just take the date portion)
@@ -2065,7 +2065,7 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
           <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
             <div>
               <span style={{ opacity: 0.7 }}>New name:</span>{' '}
-              <strong>{pullMatch.sub.canonical_name || '—'}</strong>
+              <strong>{pullMatch.sub.canonical_name || '-'}</strong>
               {pullMatch.sub.canonical_name && employee.name && pullMatch.sub.canonical_name !== employee.name && (
                 <div style={{ opacity: 0.55, textDecoration: 'line-through', fontSize: 10 }}>
                   was: {employee.name}
@@ -2074,11 +2074,11 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
             </div>
             <div>
               <span style={{ opacity: 0.7 }}>National ID:</span>{' '}
-              <strong className="font-mono">{pullMatch.sub.national_id || '—'}</strong>
+              <strong className="font-mono">{pullMatch.sub.national_id || '-'}</strong>
             </div>
             <div className="col-span-2" style={{ direction: 'rtl', fontFamily: 'system-ui' }}>
               <span style={{ opacity: 0.7 }}>الاسم:</span>{' '}
-              <strong>{pullMatch.sub.arabic_name || '—'}</strong>
+              <strong>{pullMatch.sub.arabic_name || '-'}</strong>
             </div>
             <div>
               <span style={{ opacity: 0.7 }}>DOB:</span>{' '}
@@ -2133,7 +2133,7 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
             ARABIC NAME · الاسم
           </div>
           <div style={{ fontSize: 13, fontWeight: 700, color: '#1F1B16', fontFamily: 'system-ui', lineHeight: 1.2 }}>
-            {employee.arabic_name || '—'}
+            {employee.arabic_name || '-'}
           </div>
         </div>
 
@@ -2148,17 +2148,17 @@ function GovernmentRecordsPanel({ employee, onSaved }) {
             PROFESSION · المهنة
           </div>
           <div style={{ fontSize: 12, color: '#1F1B16', fontFamily: 'system-ui', lineHeight: 1.2, fontWeight: 600 }}>
-            {employee.arabic_profession || '—'}
+            {employee.arabic_profession || '-'}
           </div>
         </div>
 
         {/* Row 2 — starts with Gender, then Nationality, DOB, GOSI registration */}
         <GovField label="GENDER · الجنس">
-          {employee.gender ? employee.gender.toUpperCase() : '—'}
+          {employee.gender ? employee.gender.toUpperCase() : '-'}
         </GovField>
 
         <GovField label="NATIONALITY · الجنسية">
-          {employee.nationality ? employee.nationality.toUpperCase() : '—'}
+          {employee.nationality ? employee.nationality.toUpperCase() : '-'}
         </GovField>
 
         <GovField label="DATE OF BIRTH · تاريخ الميلاد">

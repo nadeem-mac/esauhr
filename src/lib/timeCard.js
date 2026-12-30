@@ -107,7 +107,7 @@ export async function parseTimeCardXlsx(input) {
     throw new TimeCardParseError(
       'NOT_XLSX',
       'This file is not a valid Excel workbook.',
-      'Upload the .xlsx export from the fingerprint device — the previous CSV format is no longer accepted.',
+      'Upload the .xlsx export from the fingerprint device - the previous CSV format is no longer accepted.',
     );
   }
 
@@ -342,7 +342,7 @@ function annotateRow(row, permIdx, employeesById) {
   const span = timeToSec(row.lastPunch) - timeToSec(row.firstPunch);
   if (span < 60) {
     annotated.status = 'DUPLICATE';
-    annotated.detail = `Punches are ${span} seconds apart — likely device duplicate.`;
+    annotated.detail = `Punches are ${span} seconds apart - likely device duplicate.`;
     return annotated;
   }
 
@@ -367,7 +367,7 @@ function annotateRow(row, permIdx, employeesById) {
     const perm = permIdx.get(`${row.psn}|${row.date}|late_arrival`);
     if (!perm) {
       annotated.status = 'LATE_NO_PERMISSION';
-      annotated.detail = `Arrived at ${trimSec(row.firstPunch)} — ${minutesPast(firstSec, startSec)} min after ${ATTENDANCE_POLICY.startTime}, no permission on file.`;
+      annotated.detail = `Arrived at ${trimSec(row.firstPunch)} - ${minutesPast(firstSec, startSec)} min after ${ATTENDANCE_POLICY.startTime}, no permission on file.`;
       annotated.minutesLate = minutesPast(firstSec, startSec);
     } else {
       const permEndSec = timeToSec(normaliseTime(perm.time_to || ''));
@@ -375,12 +375,12 @@ function annotateRow(row, permIdx, employeesById) {
       if (Number.isFinite(permEndSec) && firstSec > permEndSec) {
         const minBeyond = Math.round((firstSec - permEndSec) / 60);
         annotated.status = 'LATE_BEYOND';
-        annotated.detail = `Permitted to ${trimSec(perm.time_to)}, arrived ${trimSec(row.firstPunch)} — ${minBeyond} min beyond permission.`;
+        annotated.detail = `Permitted to ${trimSec(perm.time_to)}, arrived ${trimSec(row.firstPunch)} - ${minBeyond} min beyond permission.`;
         annotated.minutesBeyond = minBeyond;
         annotated.minutesLate = minutesPast(firstSec, startSec);
       } else {
         annotated.status = 'LATE_PERMITTED';
-        annotated.detail = `Arrived ${trimSec(row.firstPunch)} — within approved late-arrival permission (${trimSec(perm.time_from)}–${trimSec(perm.time_to)}).`;
+        annotated.detail = `Arrived ${trimSec(row.firstPunch)} - within approved late-arrival permission (${trimSec(perm.time_from)}-${trimSec(perm.time_to)}).`;
       }
     }
     return annotated;
@@ -390,7 +390,7 @@ function annotateRow(row, permIdx, employeesById) {
     const perm = permIdx.get(`${row.psn}|${row.date}|early_leave`);
     if (!perm) {
       annotated.status = 'EARLY_NO_PERMISSION';
-      annotated.detail = `Left at ${trimSec(row.lastPunch)} — ${minutesPast(endSec, lastSec)} min before ${endTime}, no permission on file.`;
+      annotated.detail = `Left at ${trimSec(row.lastPunch)} - ${minutesPast(endSec, lastSec)} min before ${endTime}, no permission on file.`;
       annotated.minutesEarly = minutesPast(endSec, lastSec);
     } else {
       const permStartSec = timeToSec(normaliseTime(perm.time_from || ''));
@@ -398,12 +398,12 @@ function annotateRow(row, permIdx, employeesById) {
       if (Number.isFinite(permStartSec) && lastSec < permStartSec) {
         const minBeyond = Math.round((permStartSec - lastSec) / 60);
         annotated.status = 'EARLY_BEYOND';
-        annotated.detail = `Permitted from ${trimSec(perm.time_from)}, left ${trimSec(row.lastPunch)} — ${minBeyond} min beyond permission.`;
+        annotated.detail = `Permitted from ${trimSec(perm.time_from)}, left ${trimSec(row.lastPunch)} - ${minBeyond} min beyond permission.`;
         annotated.minutesBeyond = minBeyond;
         annotated.minutesEarly = minutesPast(endSec, lastSec);
       } else {
         annotated.status = 'EARLY_PERMITTED';
-        annotated.detail = `Left ${trimSec(row.lastPunch)} — within approved early-departure permission (${trimSec(perm.time_from)}–${trimSec(perm.time_to)}).`;
+        annotated.detail = `Left ${trimSec(row.lastPunch)} - within approved early-departure permission (${trimSec(perm.time_from)}-${trimSec(perm.time_to)}).`;
       }
     }
     return annotated;
@@ -443,12 +443,12 @@ function pickPermFields(p) {
 
 export const STATUS_PRESENTATION = {
   OK:                  { label: 'On time',                 tone: 'green',  emoji: '✓'  },
-  LATE_PERMITTED:      { label: 'Late — permitted',         tone: 'amber',  emoji: '◐'  },
+  LATE_PERMITTED:      { label: 'Late - permitted',         tone: 'amber',  emoji: '◐'  },
   LATE_BEYOND:         { label: 'Late beyond permission',   tone: 'red',    emoji: '!'  },
-  LATE_NO_PERMISSION:  { label: 'Late — no permission',     tone: 'red',    emoji: '!'  },
-  EARLY_PERMITTED:     { label: 'Early — permitted',        tone: 'amber',  emoji: '◐'  },
+  LATE_NO_PERMISSION:  { label: 'Late - no permission',     tone: 'red',    emoji: '!'  },
+  EARLY_PERMITTED:     { label: 'Early - permitted',        tone: 'amber',  emoji: '◐'  },
   EARLY_BEYOND:        { label: 'Early beyond permission',  tone: 'red',    emoji: '!'  },
-  EARLY_NO_PERMISSION: { label: 'Early — no permission',    tone: 'red',    emoji: '!'  },
+  EARLY_NO_PERMISSION: { label: 'Early - no permission',    tone: 'red',    emoji: '!'  },
   INCOMPLETE:          { label: 'Incomplete punches',       tone: 'grey',   emoji: '?'  },
   DUPLICATE:           { label: 'Duplicate punches',        tone: 'grey',   emoji: '?'  },
 };

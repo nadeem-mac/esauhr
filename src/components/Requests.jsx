@@ -180,7 +180,7 @@ export default function Requests({
       {filtered.length === 0 ? (
         <Card>
           <Empty icon={ClipboardList}
-            message={filter === 'pending' ? 'No pending requests — all clear.' : 'No requests found.'}/>
+            message={filter === 'pending' ? 'No pending requests - all clear.' : 'No requests found.'}/>
         </Card>
       ) : (
         <div className="space-y-2">
@@ -226,7 +226,7 @@ export default function Requests({
                     <span style={{ color: '#1F1B16', fontSize: 12 }}>
                       {fmtDateShort(it.permission_date)}
                       {it.time_from && it.time_to && (
-                        <span className="opacity-60"> · {it.time_from}–{it.time_to}</span>
+                        <span className="opacity-60"> · {it.time_from}-{it.time_to}</span>
                       )}
                       <span className="opacity-60"> · {Number(it.hours)}h</span>
                     </span>

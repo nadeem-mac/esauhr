@@ -135,7 +135,7 @@ export default function SendReminderModal({
 
       onSent?.();
     } catch (e) {
-      setError(e?.message || 'Could not log this reminder. The mail draft was opened — please retry the log.');
+      setError(e?.message || 'Could not log this reminder. The mail draft was opened - please retry the log.');
     } finally {
       setBusy(false);
     }
@@ -166,7 +166,7 @@ export default function SendReminderModal({
           <div className="flex items-center gap-2">
             <Mail className="w-4 h-4" style={{ color: '#0F4C2A' }} />
             <div>
-              <div className="text-[10px] tracking-[0.25em] opacity-60">— SEND REMINDER</div>
+              <div className="text-[10px] tracking-[0.25em] opacity-60">SEND REMINDER</div>
               <div className="text-sm" style={{ fontWeight: 600, color: '#0A0A0A' }}>
                 {employee?.name || declaration.employee_id}
               </div>
@@ -215,7 +215,7 @@ export default function SendReminderModal({
             <div className="text-[10px] mt-1.5" style={{ color: '#0A0A0A', opacity: 0.6 }}>
               {kind === initialKind
                 ? 'Auto-suggested based on this row\'s overdue stage.'
-                : 'Manually selected — overrides the auto-suggested tier.'}
+                : 'Manually selected - overrides the auto-suggested tier.'}
             </div>
           </div>
 
@@ -225,7 +225,7 @@ export default function SendReminderModal({
             <div className="flex flex-wrap gap-x-4 gap-y-1" style={{ color: '#0A0A0A' }}>
               <div>
                 <span style={{ opacity: 0.6 }}>To:</span>{' '}
-                <span style={{ fontWeight: 500 }}>{draft.to || '— no email on file —'}</span>
+                <span style={{ fontWeight: 500 }}>{draft.to || 'no email on file'}</span>
               </div>
               {draft.cc && (
                 <div>

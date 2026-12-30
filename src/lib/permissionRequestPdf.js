@@ -56,7 +56,7 @@ const PERMISSION_TYPES = [
 function drawReasonRow(pdf, y, label, paragraph) {
   const labelW  = 60;
   const valueW  = CONTENT_W - labelW - 4;
-  const wrapped = pdf.splitTextToSize(String(paragraph || '—'), valueW);
+  const wrapped = pdf.splitTextToSize(String(paragraph || '-'), valueW);
   const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
   const rowH = Math.max(16, lineCount * 4.8 + 3);
   drawLine(pdf, MARGIN_X, y, MARGIN_X + CONTENT_W, y,
@@ -95,18 +95,18 @@ export async function generatePermissionRequestPdfBlob({
 
   // Title — type-specific so HR can identify the kind at a glance.
   const typeLabel = PERMISSION_TYPES.find(t => t.key === permission.type)?.label;
-  const titleText = typeLabel ? `Permission Request — ${typeLabel}` : 'Permission Request';
+  const titleText = typeLabel ? `Permission Request - ${typeLabel}` : 'Permission Request';
   y = drawTitle(pdf, y, titleText);
   y += 4;
 
   // EMPLOYEE INFORMATION — single-column rows, one field per line
   y = drawSectionHeader(pdf, y, 'EMPLOYEE INFORMATION');
   const deptLabel = position.department
-    ? `${position.department}${DEPT_NAMES[position.department] ? '  —  ' + DEPT_NAMES[position.department] : ''}`
-    : '—';
+    ? `${position.department}${DEPT_NAMES[position.department] ? ' - ' + DEPT_NAMES[position.department] : ''}`
+    : '-';
   const locLabel = position.location
-    ? `${position.location}${LOC_NAMES[position.location] ? '  —  ' + LOC_NAMES[position.location] : ''}`
-    : '—';
+    ? `${position.location}${LOC_NAMES[position.location] ? ' - ' + LOC_NAMES[position.location] : ''}`
+    : '-';
   const designation = designationOf(position.designation, employee.designation);
   y = drawSingleRow(pdf, y, 'Full name',   employee.name, { emphasis: true });
   y = drawSingleRow(pdf, y, 'PSN ID',      employee.id);
@@ -121,14 +121,14 @@ export async function generatePermissionRequestPdfBlob({
   y = drawSectionHeader(pdf, y, 'PERMISSION DETAILS');
   const timeWindow = (permission.from_time && permission.to_time)
     ? `${permission.from_time}  to  ${permission.to_time}`
-    : (permission.from_time || permission.to_time || '—');
+    : (permission.from_time || permission.to_time || '-');
   const durationStr = permission.duration_min
     ? `${permission.duration_min} minutes`
-    : '—';
+    : '-';
   const noticeStr = permission.urgency === 'urgent'
     ? 'Urgent  (less than 24h notice)'
     : 'Planned  (at least 24h notice)';
-  y = drawSingleRow(pdf, y, 'Date',       permission.date ? fmtDateLong(permission.date) : '—', { emphasis: true });
+  y = drawSingleRow(pdf, y, 'Date',       permission.date ? fmtDateLong(permission.date) : '-', { emphasis: true });
   y = drawSingleRow(pdf, y, 'Time window', timeWindow);
   y = drawSingleRow(pdf, y, 'Duration',   durationStr, { emphasis: true });
   y = drawSingleRow(pdf, y, 'Notice',     noticeStr);

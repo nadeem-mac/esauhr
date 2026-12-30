@@ -20,7 +20,7 @@ import { X, Clock, Calendar, FileText, ArrowRight, Check, AlertCircle } from 'lu
 // =============================================================================
 
 const fmtTime = (t) => {
-  if (!t) return '—';
+  if (!t) return '-';
   const s = String(t);
   // Accept HH:MM:SS or HH:MM, return HH:MM
   return s.slice(0, 5);
@@ -41,7 +41,7 @@ const toMin = (t) => {
 };
 
 const fmtMinDelta = (n) => {
-  if (n == null) return '—';
+  if (n == null) return '-';
   const sign = n >= 0 ? '+' : '';
   return `${sign}${n} min`;
 };
@@ -157,19 +157,19 @@ export default function EvaluationExplainModal({ entry, kind, onClose }) {
   // Outcome label — what the system finally classified this row as.
   const outcomeLabel = (() => {
     if (kind === 'late') {
-      if (entry.permStatus === 'LATE_PERMITTED') return 'Late but covered by permission — no action';
-      if (entry.permStatus === 'LATE_BEYOND')    return 'Late beyond permission — actionable';
-      return 'Late, no permission — actionable';
+      if (entry.permStatus === 'LATE_PERMITTED') return 'Late but covered by permission - no action';
+      if (entry.permStatus === 'LATE_BEYOND')    return 'Late beyond permission - actionable';
+      return 'Late, no permission - actionable';
     }
     if (kind === 'early') {
-      if (entry.permStatus === 'EARLY_PERMITTED') return 'Early but covered by permission — no action';
-      if (entry.permStatus === 'EARLY_BEYOND')    return 'Early beyond permission — actionable';
-      return 'Early, no permission — actionable';
+      if (entry.permStatus === 'EARLY_PERMITTED') return 'Early but covered by permission - no action';
+      if (entry.permStatus === 'EARLY_BEYOND')    return 'Early beyond permission - actionable';
+      return 'Early, no permission - actionable';
     }
-    if (kind === 'missedIn')   return 'Missed punch-in — actionable';
-    if (kind === 'missedOut')  return 'Missed punch-out — actionable';
-    if (kind === 'shiftAbsent') return 'Unexcused shift absence — actionable';
-    return 'Flagged — actionable';
+    if (kind === 'missedIn')   return 'Missed punch-in - actionable';
+    if (kind === 'missedOut')  return 'Missed punch-out - actionable';
+    if (kind === 'shiftAbsent') return 'Unexcused shift absence - actionable';
+    return 'Flagged - actionable';
   })();
 
   return (
@@ -265,7 +265,7 @@ export default function EvaluationExplainModal({ entry, kind, onClose }) {
                   value={permRow.status === 'LATE_PERMITTED' || permRow.status === 'EARLY_PERMITTED'
                     ? 'Fully covers the punch'
                     : permRow.status === 'LATE_BEYOND' || permRow.status === 'EARLY_BEYOND'
-                    ? 'Partial — punch falls outside the permitted window'
+                    ? 'Partial - punch falls outside the permitted window'
                     : 'Not applicable'}
                   tone={permRow.status === 'LATE_PERMITTED' || permRow.status === 'EARLY_PERMITTED' ? 'green' : 'amber'}/>
               </div>

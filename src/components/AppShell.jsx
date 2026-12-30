@@ -976,9 +976,9 @@ export default function AppShell({ session, me, onRefreshMe }) {
                   letterSpacing: '0.05em',
                   fontFamily: 'monospace',
                 }}
-                title="Frontend build timestamp — verifies you have the latest deploy after a push"
+                title="Frontend build timestamp - verifies you have the latest deploy after a push"
               >
-                build {typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : '—'}
+                build {typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : '-'}
               </div>
             )}
             <div className="text-right hidden md:block">
@@ -1080,7 +1080,7 @@ export default function AppShell({ session, me, onRefreshMe }) {
               }}
               disabled={refreshing}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border esau-refresh-btn text-[12px]"
-              title="Set sail again ⚓ — reload the freshest version of the portal"
+              title="Set sail again ⚓ - reload the freshest version of the portal"
               aria-label="Refresh the portal"
               style={{
                 /* Default state: brand-green tinted pill so the button
@@ -1208,7 +1208,7 @@ export default function AppShell({ session, me, onRefreshMe }) {
               {t.id === 'settings' && pendingMigrationCount > 0 && (
                 <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-bold"
                   style={{ background: '#DC2626', color: '#FFFFFF', minWidth: '18px', textAlign: 'center' }}
-                  title={`${pendingMigrationCount} schema migration${pendingMigrationCount === 1 ? '' : 's'} pending — open Settings → Migrations to apply`}>
+                  title={`${pendingMigrationCount} schema migration${pendingMigrationCount === 1 ? '' : 's'} pending - open Settings → Migrations to apply`}>
                   {pendingMigrationCount}
                 </span>
               )}

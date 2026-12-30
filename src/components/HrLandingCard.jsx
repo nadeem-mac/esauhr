@@ -405,7 +405,7 @@ export default function HrLandingCard({
         <div className="flex items-baseline justify-between flex-wrap gap-2 mb-4">
           <div>
             <div className="text-[10px]" style={{ color: '#1F1B16', letterSpacing: '0.3em', fontWeight: 700 }}>
-              — THIS WEEK
+ - THIS WEEK
             </div>
             <h2 className="serif" style={{
               fontSize: '22px', color: '#1F1B16', marginTop: '4px',
@@ -451,7 +451,7 @@ export default function HrLandingCard({
 
         {!hasAnything ? (
           <p className="text-[13px]" style={{ color: '#1F1B16', opacity: 0.7, fontStyle: 'italic' }}>
-            A quiet week. No anniversaries, returns, or holidays in the next seven days — a good window to catch up on the things that always wait.
+            A quiet week. No anniversaries, returns, or holidays in the next seven days - a good window to catch up on the things that always wait.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
@@ -640,7 +640,7 @@ function PunctualityColumn({ data }) {
       {/* Most late */}
       <div className="text-[9px] mb-1.5" style={{ color: RED, letterSpacing: '0.12em', fontWeight: 700 }}>NEEDS A NUDGE</div>
       {mostLate.length === 0 ? (
-        <div className="text-[12px]" style={{ color: '#1F1B16', opacity: 0.45, fontStyle: 'italic' }}>No late arrivals — excellent.</div>
+        <div className="text-[12px]" style={{ color: '#1F1B16', opacity: 0.45, fontStyle: 'italic' }}>No late arrivals - excellent.</div>
       ) : (
         <ul className="space-y-1.5">
           {mostLate.slice(0, 3).map(it => (
@@ -782,7 +782,7 @@ function GlanceChip({ value, label, color, caption, onClick, active, loading, li
           <Loader2 className="w-4 h-4 animate-spin" style={{ color }} />
         ) : (
           <span className="serif" style={{ fontSize: '21px', lineHeight: 1, fontWeight: 600, color: tone }}>
-            {isNull ? '–' : value}
+            {isNull ? '-' : value}
           </span>
         )}
       </div>

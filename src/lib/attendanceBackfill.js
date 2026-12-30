@@ -337,7 +337,7 @@ function applyPermissionCoverage({ status, lateMin, earlyMin, firstPunch, lastPu
       const ptMin = timeToMinutes(perm.time_to);
       if (fpMin != null && ptMin != null) {
         if (fpMin <= ptMin) {
-          coveredNote = `late arrival covered by approved permission (${(perm.time_from||'').slice(0,5)}–${(perm.time_to||'').slice(0,5)})`;
+          coveredNote = `late arrival covered by approved permission (${(perm.time_from||'').slice(0,5)}-${(perm.time_to||'').slice(0,5)})`;
           return { status: 'present', lateMin: 0, earlyMin, coveredNote };
         }
         // Beyond the permission window — keep 'late', minutes from
@@ -355,7 +355,7 @@ function applyPermissionCoverage({ status, lateMin, earlyMin, firstPunch, lastPu
       const pfMin = timeToMinutes(perm.time_from);
       if (lpMin != null && pfMin != null) {
         if (lpMin >= pfMin) {
-          coveredNote = `early leave covered by approved permission (${(perm.time_from||'').slice(0,5)}–${(perm.time_to||'').slice(0,5)})`;
+          coveredNote = `early leave covered by approved permission (${(perm.time_from||'').slice(0,5)}-${(perm.time_to||'').slice(0,5)})`;
           return { status: 'present', lateMin, earlyMin: 0, coveredNote };
         }
         const beyond = Math.max(0, pfMin - lpMin);
@@ -385,14 +385,14 @@ function applyPermissionCoverage({ status, lateMin, earlyMin, firstPunch, lastPu
   if (status === 'missed_in' && lastPunch) {
     const perm = perms?.get?.(`${empId}|${dateIso}|late_arrival`);
     if (perm && perm.time_to) {
-      coveredNote = `missing IN punch covered by approved late-arrival permission (${(perm.time_from||'').slice(0,5)}–${(perm.time_to||'').slice(0,5)}); end-of-day OUT punch on file confirms presence`;
+      coveredNote = `missing IN punch covered by approved late-arrival permission (${(perm.time_from||'').slice(0,5)}-${(perm.time_to||'').slice(0,5)}); end-of-day OUT punch on file confirms presence`;
       return { status: 'present', lateMin: 0, earlyMin, coveredNote };
     }
   }
   if (status === 'missed_out' && firstPunch) {
     const perm = perms?.get?.(`${empId}|${dateIso}|early_leave`);
     if (perm && perm.time_from) {
-      coveredNote = `missing OUT punch covered by approved early-leave permission (${(perm.time_from||'').slice(0,5)}–${(perm.time_to||'').slice(0,5)}); start-of-day IN punch on file confirms presence`;
+      coveredNote = `missing OUT punch covered by approved early-leave permission (${(perm.time_from||'').slice(0,5)}-${(perm.time_to||'').slice(0,5)}); start-of-day IN punch on file confirms presence`;
       return { status: 'present', lateMin, earlyMin: 0, coveredNote };
     }
   }

@@ -151,11 +151,11 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
       return;
     }
     if (isOther && !reasonOther.trim()) {
-      setError('You picked "Other" — please specify the reason in a few words.');
+      setError('You picked "Other" - please specify the reason in a few words.');
       return;
     }
     const finalReason = isOther
-      ? `Other — ${reasonOther.trim()}`
+      ? `Other - ${reasonOther.trim()}`
       : reasonCategory;
     setBusy(true);
     setError('');
@@ -194,7 +194,7 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
       logAction(me, 'permission_create', {
         targetType: 'permission_request',
         targetId: data?.id,
-        targetLabel: `${cfg.label} · ${date} · ${timeFrom}–${timeTo} (${durationMin}m)${exceeds.willExceed ? ' (FLAGGED)' : ''}`,
+        targetLabel: `${cfg.label} · ${date} · ${timeFrom}-${timeTo} (${durationMin}m)${exceeds.willExceed ? ' (FLAGGED)' : ''}`,
         details: { type, hours, time_from: timeFrom, time_to: timeTo, exceeds_quota: exceeds.willExceed, reason: finalReason, stage: newStage },
       });
       onSubmitted?.();
@@ -245,7 +245,7 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
             </div>
             <div className="opacity-60 mt-2">
               Combined cap covers BOTH late arrival and early leaving.
-              {summary.overQuota && ' Already over quota — flagged for evaluation.'}
+              {summary.overQuota && ' Already over quota - flagged for evaluation.'}
             </div>
           </div>
 
@@ -302,7 +302,7 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
                       className="text-[10px] font-mono px-2 py-1 rounded-full border hover:bg-black/5 transition-colors"
                       style={{ borderColor: 'var(--border)', color: '#1F1B16' }}
                       title={`Last used ${new Date(p.lastUsed).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}>
-                      {p.from}–{p.to}
+                      {p.from}-{p.to}
                     </button>
                   ))}
                 </div>
@@ -346,7 +346,7 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
               className="w-full px-4 py-3 rounded-xl border bg-white text-sm"
               style={{ borderColor: 'var(--border)', color: '#1F1B16' }}
             >
-              <option value="">— Select a reason —</option>
+              <option value="">Select a reason</option>
               {reasonOptions.map(r => (
                 <option key={r} value={r}>{r}</option>
               ))}
@@ -380,7 +380,7 @@ export default function PermissionRequestModal({ me, type = 'late_arrival', mont
                   Monthly permission quota completed
                 </div>
                 <div className="opacity-80 text-xs leading-relaxed">
-                  You have used {summary.hoursUsed}h / {summary.occurrences} permission(s) — the limit is
+                  You have used {summary.hoursUsed}h / {summary.occurrences} permission(s) - the limit is
                   {' '}{PERMISSION_QUOTA.monthlyHours}h · {PERMISSION_QUOTA.monthlyOccurrences} permissions.
                   No further requests can be submitted this month. For a genuine emergency, please contact your manager or HR directly.
                 </div>

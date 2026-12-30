@@ -71,7 +71,7 @@ const HR_SIGNATURE = {
   company: 'Evergreen Shipping Agency Saudi Co.,(L.L.C)',
   unit:    'ESAU - SADMN SUP/ HR DEPT',
   whatsapp:'966-54 320 9694',
-  tel:     '966-013 813 8563 – Ext 8543',
+  tel:     '966-013 813 8563 - Ext 8543',
   email:   'bashaier.alsubaie@evergreen-shipping.com.sa',
 };
 
@@ -135,22 +135,22 @@ const SUB_W_DATE  = PAGE_W - SUB_W_IDX - SUB_W_NAME - SUB_W_SIGN; // 2126
 
 // ─── formatters ──────────────────────────────────────────────────────────────
 const fmtDateMed = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const fmtDateLong = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
 const fmtDateShort = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 };
 const fmtDateTime = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}  ·  ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 };
@@ -177,7 +177,7 @@ function shortRef(id) {
 }
 
 const yearsOfService = (joinDate) => {
-  if (!joinDate) return '—';
+  if (!joinDate) return '-';
   const join = new Date(joinDate);
   const now = new Date();
   let y = now.getFullYear() - join.getFullYear();
@@ -405,7 +405,7 @@ function substituteSigRow(idx, name, psn, decision) {
     })],
   });
 
-  const nameRuns = [run(name || '—', { bold: true, size: 19 })];
+  const nameRuns = [run(name || '-', { bold: true, size: 19 })];
   if (psn) nameRuns.push(run(`   ${psn}`, { size: 14, color: C_MUTED }));
   const nameCell = new TableCell({
     width: { size: SUB_W_NAME, type: WidthType.DXA },
@@ -591,8 +591,8 @@ export async function generateVacationFormBlob({ employee, request, manager, hrA
   const ltKey  = LEAVE_TYPE[request.leave_type_id] ? request.leave_type_id : 'annual';
   const ltBoth = LEAVE_TYPE[ltKey];
 
-  const dept = DEPT_NAMES[employee?.department] || employee?.department || '—';
-  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '—';
+  const dept = DEPT_NAMES[employee?.department] || employee?.department || '-';
+  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '-';
   const designation = designationOf(employee?.designation);
   const today = new Date().toISOString();
   const isApproved = request.stage === 'approved';
@@ -729,7 +729,7 @@ export async function generateVacationFormBlob({ employee, request, manager, hrA
   // ── TITLE ─────────────────────────────────────────────────────────────────
   const titleStrip = new Paragraph({
     children: [
-      run('Leave Application — ', { bold: true, size: 24, color: C_TEXT }),
+      run('Leave Application - ', { bold: true, size: 24, color: C_TEXT }),
       run(`${ltBoth.en} Leave`, { bold: true, italics: true, size: 24, color: C_COPPER }),
     ],
     spacing: { before: 80, after: 30 },
@@ -747,8 +747,8 @@ export async function generateVacationFormBlob({ employee, request, manager, hrA
     width: { size: PAGE_W, type: WidthType.DXA },
     columnWidths: [LABEL_W, VALUE_W],
     rows: [
-      formRow('Employee name',  'اسم الموظف',     employee?.name || '—', { bold: true }),
-      formRow('PSN ID',          'الرقم الوظيفي',  employee?.id || '—'),
+      formRow('Employee name',  'اسم الموظف',     employee?.name || '-', { bold: true }),
+      formRow('PSN ID',          'الرقم الوظيفي',  employee?.id || '-'),
       formRow('Department',      'القسم',          `${dept}  ·  ${loc}`),
       formRow('Designation',     'المسمى الوظيفي', designation),
       formRow('Joined / Tenure', 'الالتحاق / المدة', `${fmtDateMed(employee?.join_date)}   ·   ${yearsOfService(employee?.join_date)}`),
@@ -777,7 +777,7 @@ export async function generateVacationFormBlob({ employee, request, manager, hrA
       formRow('Period',          'الفترة',            periodValue, { bold: true, color: C_BRAND }),
       formRow('Duration',        'المدة',             halfDayChecks),
       formRow('Notice',          'الإشعار',           noticeChecks),
-      formRow('Reason / details','السبب / التفاصيل',  request.reason || '—'),
+      formRow('Reason / details','السبب / التفاصيل',  request.reason || '-'),
       formRow('Submitted',       'تاريخ التقديم',     fmtDateTime(request.requested_at || today)),
     ],
   });
@@ -1009,21 +1009,21 @@ export function buildEmailDraft({ employee, request, manager, hrApprover, substi
   const subjectRange = request.start_date === request.end_date
     ? fmtDateMed(request.start_date)
     : `${fmtDateMed(request.start_date)} → ${fmtDateMed(request.end_date)}`;
-  const subject = `LEAVE APPROVED: ${employee?.id || ''} — ${employee?.name || ''} — ${subjectRange}`;
+  const subject = `LEAVE APPROVED: ${employee?.id || ''} - ${employee?.name || ''} - ${subjectRange}`;
 
   const body = [
     `Dear ${properFirst(employee?.name)},`,
     '',
-    `Your ${leaveTypeLabel.toLowerCase()} request from ${dateRange} (${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' — half day' : ''}) has been approved.`,
+    `Your ${leaveTypeLabel.toLowerCase()} request from ${dateRange} (${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' - half day' : ''}) has been approved.`,
     '',
-    `Reason on file: ${request.reason || '—'}`,
+    `Reason on file: ${request.reason || '-'}`,
     '',
     `Coverage during your absence:`,
     ...(substitutes && substitutes.length > 0
       ? substitutes.map(s => `  • ${s.name} (${s.id})`)
-      : ['  • —']),
+      : ['  •']),
     '',
-    `The signed vacation form is attached for your records — kindly print, get it signed by your manager and substitute(s), and submit a hard copy to the HR office.`,
+    `The signed vacation form is attached for your records - kindly print, get it signed by your manager and substitute(s), and submit a hard copy to the HR office.`,
     '',
     `If you have any questions, please contact HR.`,
     '',
@@ -1072,14 +1072,14 @@ export function buildSickLeaveApprovalEmailDraft({
   badria, fahad,
 }) {
   const dateRange = `${fmtDateMed(request.start_date)} - ${fmtDateMed(request.end_date)}`;
-  const dayCount  = `${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' — half day' : ''}`;
+  const dayCount  = `${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' - half day' : ''}`;
 
   const verifiedAt = request.sehhaty_verified_at
     ? new Date(request.sehhaty_verified_at)
     : null;
   const verifiedAtStr = verifiedAt
     ? `${fmtDateMed(verifiedAt.toISOString())} at ${verifiedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
-    : '—';
+    : '-';
 
   // Cross-check block — these are the values HR typed in from the
   // Sehhaty inquiry result page (sehhaty_seen_*). When present they
@@ -1089,7 +1089,7 @@ export function buildSickLeaveApprovalEmailDraft({
   const seenLines = [];
   if (request.sehhaty_seen_name)        seenLines.push(`Patient name (Sehhaty):  ${request.sehhaty_seen_name}`);
   if (request.sehhaty_seen_id_number)   seenLines.push(`National ID / Iqama:     ${request.sehhaty_seen_id_number}`);
-  if (request.sehhaty_seen_start)       seenLines.push(`Period (Sehhaty):        ${request.sehhaty_seen_start} → ${request.sehhaty_seen_end || '—'}`);
+  if (request.sehhaty_seen_start)       seenLines.push(`Period (Sehhaty):        ${request.sehhaty_seen_start} → ${request.sehhaty_seen_end || '-'}`);
   if (request.sehhaty_seen_days != null) seenLines.push(`Days certified:          ${request.sehhaty_seen_days}`);
   if (request.sehhaty_seen_issue_date)  seenLines.push(`Cert issued:             ${request.sehhaty_seen_issue_date}`);
   if (request.sehhaty_seen_doctor)      seenLines.push(`Doctor:                  ${request.sehhaty_seen_doctor}`);
@@ -1113,7 +1113,7 @@ export function buildSickLeaveApprovalEmailDraft({
   const subjectRange = request.start_date === request.end_date
     ? fmtDateMed(request.start_date)
     : `${fmtDateMed(request.start_date)} → ${fmtDateMed(request.end_date)}`;
-  const subject = `SICK LEAVE APPROVED (Sehhaty validated): ${employee?.id || ''} — ${employee?.name || ''} — ${subjectRange}`;
+  const subject = `SICK LEAVE APPROVED (Sehhaty validated): ${employee?.id || ''} - ${employee?.name || ''} - ${subjectRange}`;
 
   const managerName = manager?.name || 'your line manager';
 
@@ -1124,7 +1124,7 @@ export function buildSickLeaveApprovalEmailDraft({
     '',
     `SEHHATY VERIFICATION`,
     `--------------------`,
-    `Leave ID:        ${request.sehhaty_code || '—'}`,
+    `Leave ID:        ${request.sehhaty_code || '-'}`,
     `Verified on:     ${verifiedAtStr}`,
     `Verified by:     ${hrApprover?.name || HR_SIGNATURE.name}`,
     request.sehhaty_verification_note
@@ -1196,7 +1196,7 @@ export function buildLeaveRejectionEmailDraft({
     : null;
   const decidedAtStr = decidedAt
     ? `${fmtDateMed(decidedAt.toISOString())} at ${decidedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
-    : '—';
+    : '-';
 
   const to = [employee?.email].filter(Boolean).join(',');
   const ccList = [manager?.email].filter(Boolean);
@@ -1205,16 +1205,16 @@ export function buildLeaveRejectionEmailDraft({
   const subjectRange = request.start_date === request.end_date
     ? fmtDateMed(request.start_date)
     : `${fmtDateMed(request.start_date)} → ${fmtDateMed(request.end_date)}`;
-  const subject = `LEAVE NOT APPROVED: ${employee?.id || ''} — ${employee?.name || ''} — ${subjectRange}`;
+  const subject = `LEAVE NOT APPROVED: ${employee?.id || ''} - ${employee?.name || ''} - ${subjectRange}`;
 
   const body = [
     `Dear ${properFirst(employee?.name)},`,
     '',
-    `Your ${leaveTypeLabel.toLowerCase()} request from ${dateRange} (${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' — half day' : ''}) has not been approved.`,
+    `Your ${leaveTypeLabel.toLowerCase()} request from ${dateRange} (${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' - half day' : ''}) has not been approved.`,
     '',
     `REASON`,
     `------`,
-    reasonLabel || '—',
+    reasonLabel || '-',
     reasonNote ? '' : null,
     reasonNote ? `Note from HR: ${reasonNote}` : null,
     '',

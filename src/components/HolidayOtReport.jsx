@@ -36,7 +36,7 @@ const fmtDayDate = (d) => new Date(d).toLocaleDateString('en-GB', {
   weekday: 'short', day: '2-digit', month: 'short',
 });
 
-const fmtTime = (t) => t ? (t || '').slice(0, 5) : '—';
+const fmtTime = (t) => t ? (t || '').slice(0, 5) : '-';
 
 // time → minutes since midnight, null-safe
 const toMins = (t) => {
@@ -525,7 +525,7 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       const fmtDate = (d) => {
-        if (!d) return '—';
+        if (!d) return '-';
         const dt = new Date(d);
         return dt.toLocaleDateString('en-GB', {
           weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
@@ -588,18 +588,18 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
             <td>${esc(r.employee?.name || r.shift.employee_id)}</td>
             <td>${esc(r.employee?.department || '')}</td>
             <td>${esc(r.employee?.location || '')}</td>
-            <td style="text-align:center">${esc(fmtTime(r.shift.clock_in_time))}–${esc(fmtTime(r.shift.clock_out_time))}</td>
+            <td style="text-align:center">${esc(fmtTime(r.shift.clock_in_time))}-${esc(fmtTime(r.shift.clock_out_time))}</td>
             <td style="text-align:center">${r.actual_in
-              ? `${esc(fmtTime(r.actual_in))}–${r.actual_out ? esc(fmtTime(r.actual_out)) : '<span style="color:#991B1B">missing</span>'}`
-              : '<span style="color:#991B1B">—</span>'}</td>
-            <td style="text-align:right;font-variant-numeric:tabular-nums">${r.late_minutes > 0 ? '<strong style="color:#DC2626">' + r.late_minutes + 'm</strong>' : '—'}</td>
-            <td style="text-align:right;font-variant-numeric:tabular-nums">${r.early_minutes > 0 ? '<strong style="color:#B45309">' + r.early_minutes + 'm</strong>' : '—'}</td>
+              ? `${esc(fmtTime(r.actual_in))}-${r.actual_out ? esc(fmtTime(r.actual_out)) : '<span style="color:#991B1B">missing</span>'}`
+              : '<span style="color:#991B1B">-</span>'}</td>
+            <td style="text-align:right;font-variant-numeric:tabular-nums">${r.late_minutes > 0 ? '<strong style="color:#DC2626">' + r.late_minutes + 'm</strong>' : '-'}</td>
+            <td style="text-align:right;font-variant-numeric:tabular-nums">${r.early_minutes > 0 ? '<strong style="color:#B45309">' + r.early_minutes + 'm</strong>' : '-'}</td>
             <td style="text-align:right;font-variant-numeric:tabular-nums">${Number(r.expected_hours).toFixed(1)}h</td>
             <td style="text-align:right;font-variant-numeric:tabular-nums"><strong style="color:${workedColor}">${Number(r.worked_hours).toFixed(1)}h</strong></td>
             <td style="text-align:right;font-variant-numeric:tabular-nums${incomplete ? ';background:#FEE2E2' : ''}">${r.no_show
-              ? '<strong style="color:#B91C1C">—</strong>'
+              ? '<strong style="color:#B91C1C">-</strong>'
               : (incomplete ? '<strong style="color:#B91C1C">' + Number(r.actual_hours).toFixed(1) + 'h</strong>' : Number(r.actual_hours).toFixed(1) + 'h')}</td>
-            <td style="font-size:9px;font-weight:700;color:#991B1B;letter-spacing:.03em">${esc(remarkFor(r)) || '<span style="color:#aaa;font-weight:400">—</span>'}</td>
+            <td style="font-size:9px;font-weight:700;color:#991B1B;letter-spacing:.03em">${esc(remarkFor(r)) || '<span style="color:#aaa;font-weight:400">-</span>'}</td>
             <td style="text-align:center">${statusPill(r.status)}</td>
             <td style="font-size:10px;color:#555">${esc(r.shift.notes || '')}</td>
           </tr>
@@ -662,7 +662,7 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>OT Report — ${esc(period.name)}</title>
+<title>OT Report - ${esc(period.name)}</title>
 <style>
   @page { size: A4 landscape; margin: 14mm; }
   * { box-sizing: border-box; }
@@ -704,7 +704,7 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
   </div>
   <header class="report-header">
     <div class="kicker">Evergreen Shipping Agency Saudi Co. (L.L.C) · ESAU HR</div>
-    <h1>OT Report — ${esc(period.name)}</h1>
+    <h1>OT Report - ${esc(period.name)}</h1>
     <div class="sub">Strict comparison · no grace period · ${esc(fmtDate(period.start_date))} → ${esc(fmtDate(period.end_date))}</div>
     <div class="meta">
       <span><strong>Generated:</strong> ${esc(new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</span>
@@ -786,7 +786,7 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
               onClick={exportHtml} disabled={rows.length === 0}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border disabled:opacity-50"
               style={{ borderColor: '#0F4C2A', color: '#0F4C2A', background: '#FFFFFF' }}
-              title="Open in a new tab — print or save as PDF">
+              title="Open in a new tab - print or save as PDF">
               <FileText size={12} /> Export HTML
             </button>
             <button
@@ -867,21 +867,21 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
                           <div style={{ color: '#1F1B16', opacity: 0.55 }}>{r.shift.employee_id} · {r.employee?.department || ''}{r.employee?.location ? ' · ' + r.employee.location : ''}</div>
                         </Td>
                         <Td className="font-mono">
-                          {fmtTime(r.shift.clock_in_time)}–{fmtTime(r.shift.clock_out_time)}
+                          {fmtTime(r.shift.clock_in_time)}-{fmtTime(r.shift.clock_out_time)}
                           <div style={{ opacity: 0.6 }}>{r.expected_hours.toFixed(1)}h</div>
                         </Td>
                         <Td className="font-mono">
-                          {r.no_show ? <span style={{ color: '#991B1B' }}>—</span> : `${fmtTime(r.actual_in)}–${fmtTime(r.actual_out)}`}
+                          {r.no_show ? <span style={{ color: '#991B1B' }}>-</span> : `${fmtTime(r.actual_in)}-${fmtTime(r.actual_out)}`}
                         </Td>
                         <Td>
                           {r.late_minutes > 0
                             ? <span style={{ color: '#DC2626', fontWeight: 700 }}>{r.late_minutes}m</span>
-                            : <span style={{ color: '#1F1B16', opacity: 0.4 }}>—</span>}
+                            : <span style={{ color: '#1F1B16', opacity: 0.4 }}>-</span>}
                         </Td>
                         <Td>
                           {r.early_minutes > 0
                             ? <span style={{ color: '#B45309', fontWeight: 700 }}>{r.early_minutes}m</span>
-                            : <span style={{ color: '#1F1B16', opacity: 0.4 }}>—</span>}
+                            : <span style={{ color: '#1F1B16', opacity: 0.4 }}>-</span>}
                         </Td>
                         <Td className="font-mono">
                           <strong style={{ color: r.status === 'deviation' ? '#DC2626' : '#1F1B16' }}>
@@ -891,13 +891,13 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
                         </Td>
                         <Td className="font-mono">
                           {r.no_show
-                            ? <span style={{ color: '#991B1B' }}>—</span>
+                            ? <span style={{ color: '#991B1B' }}>-</span>
                             : <span>{r.actual_hours.toFixed(2)}h</span>}
                         </Td>
                         <Td>
                           {(() => {
                             const rk = remarkFor(r);
-                            if (!rk) return <span style={{ color: '#1F1B16', opacity: 0.4 }}>—</span>;
+                            if (!rk) return <span style={{ color: '#1F1B16', opacity: 0.4 }}>-</span>;
                             return <span style={{ color: '#991B1B', fontWeight: 700, fontSize: '10px', letterSpacing: '0.03em' }}>{rk}</span>;
                           })()}
                         </Td>
@@ -910,7 +910,7 @@ export default function HolidayOtReport({ period, employees = [], me, onClose })
                 </table>
               </div>
               <p className="text-[10px]" style={{ color: '#1F1B16', opacity: 0.55 }}>
-                Assigned Hrs = hours worked within the assigned shift: max(0, min(actual_out, sched_out) − max(actual_in, sched_in)) — capped to schedule.
+                Assigned Hrs = hours worked within the assigned shift: max(0, min(actual_out, sched_out) − max(actual_in, sched_in)) - capped to schedule.
                 Actual Hrs = full span first → last punch (biometric); can exceed Assigned Hrs when staff stay beyond the window.
               </p>
             </>

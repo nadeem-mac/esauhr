@@ -173,7 +173,7 @@ function drawTypeSpecificSection(pdf, y, request, employee = {}) {
       if (d.seen_start && d.seen_end) {
         periodCovered = d.seen_start === d.seen_end
           ? fmtDateShort(d.seen_start)
-          : `${fmtDateShort(d.seen_start)} — ${fmtDateShort(d.seen_end)}`;
+          : `${fmtDateShort(d.seen_start)} - ${fmtDateShort(d.seen_end)}`;
         if (d.seen_days) periodCovered += ` · ${d.seen_days}d`;
       } else if (d.seen_days) {
         periodCovered = `${d.seen_days} day${Number(d.seen_days) === 1 ? '' : 's'}`;
@@ -268,13 +268,13 @@ function drawTypeSpecificSection(pdf, y, request, employee = {}) {
       //   • Service ≥ 1 yr, < 3 yrs    → 50% paid
       //   • Service < 1 year           → unpaid (entitled to leave; not to pay)
       const empJoin = employee?.join_date || null;
-      let payRateLabel = '—';
+      let payRateLabel = '-';
       if (empJoin) {
         const monthsSince = Math.max(0,
           Math.round((new Date() - new Date(empJoin)) / (1000 * 60 * 60 * 24 * 30.44)));
         const yrs = Math.floor(monthsSince / 12);
         payRateLabel = yrs >= 3 ? '100% paid · ≥3 yrs service'
-                     : yrs >= 1 ? '50% paid · 1–3 yrs service'
+                     : yrs >= 1 ? '50% paid · 1-3 yrs service'
                      :            'unpaid · <1 yr service';
       }
       return drawTwoColTable(pdf, y, [
@@ -282,16 +282,16 @@ function drawTypeSpecificSection(pdf, y, request, employee = {}) {
          ['Hospital / clinic',     d.hospital]],
         [['Medical certificate ref', d.cert_ref],
          ['Pregnancy number',      d.pregnancy_number]],
-        [['Prenatal portion',      d.prenatal_days  != null ? `${d.prenatal_days} days`  : '—'],
-         ['Postnatal portion',     d.postnatal_days != null ? `${d.postnatal_days} days` : '—']],
+        [['Prenatal portion',      d.prenatal_days  != null ? `${d.prenatal_days} days`  : '-'],
+         ['Postnatal portion',     d.postnatal_days != null ? `${d.postnatal_days} days` : '-']],
         [['Actual delivery date',  d.already_delivered && d.actual_delivery
                                      ? fmtDateShort(d.actual_delivery)
-                                     : (d.already_delivered ? 'Yes — date TBC' : 'Not yet delivered')],
+                                     : (d.already_delivered ? 'Yes - date TBC' : 'Not yet delivered')],
          ['Pay rate basis',        payRateLabel]],
         [['Nursing-hour request',  d.nursing_hours
-                                     ? 'Yes — 1 paid hour/day for 24 months (Art. 153)'
+                                     ? 'Yes - 1 paid hour/day for 24 months (Art. 153)'
                                      : 'Not requested'],
-         ['Total entitlement',     '10 weeks (70 days) — Art. 151']],
+         ['Total entitlement',     '10 weeks (70 days) - Art. 151']],
       ]);
     }
 
@@ -350,7 +350,7 @@ function drawTypeSpecificSection(pdf, y, request, employee = {}) {
         [['Study format',          d.format || 'Full-time'],
          ['Total duration',        d.total_duration]],
         [['Field of study',        d.field],
-         ['Relevance to role',     d.relevance || '—']],
+         ['Relevance to role',     d.relevance || '-']],
       ]);
 
     case 'unpaid':
@@ -582,7 +582,7 @@ export async function generateLeaveApplicationPdfBlob({
   let y = MARGIN_T;
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix: 'LV' });
   y += 2;
-  y = drawTitle(pdf, y, `Leave Application — ${typeLabel}`);
+  y = drawTitle(pdf, y, `Leave Application - ${typeLabel}`);
   y += 2;
 
   // (Pre-flight checkbox row removed — the pill selector inside the
@@ -615,12 +615,12 @@ export async function generateLeaveApplicationPdfBlob({
   const locExpanded = position.location
     ? (LOC_NAMES[position.location] || position.location)
     : '';
-  const deptLocLabel = [deptExpanded, locExpanded].filter(Boolean).join('  ·  ') || '—';
+  const deptLocLabel = [deptExpanded, locExpanded].filter(Boolean).join('  ·  ') || '-';
 
   // Service tenure — always computed at PDF-gen time. Long form for the
   // standard full layout ('4 years, 9 months'); compact for sick
   // where it's a half-width cell ('4y 9m').
-  let joinedTenureLabel = '—';
+  let joinedTenureLabel = '-';
   if (employee.join_date) {
     const ms = Date.now() - new Date(employee.join_date).getTime();
     const yrs = Math.floor(ms / (1000 * 60 * 60 * 24 * 365.25));
@@ -634,22 +634,22 @@ export async function generateLeaveApplicationPdfBlob({
   if (isCompact) {
     // 2-col paired layout — only used for sick leave.
     y = drawTwoColTable(pdf, y, [
-      [['Full name',   employee.name || '—'],
-       ['PSN ID',      employee.id   || '—']],
+      [['Full name',   employee.name || '-'],
+       ['PSN ID',      employee.id   || '-']],
       [['Designation', designationOf(position.designation, employee.designation)],
        ['Department',  deptLocLabel]],
       [['Joined',      joinedTenureLabel],
-       ['Reports to',  manager?.name || '—']],
+       ['Reports to',  manager?.name || '-']],
     ]);
   } else {
     // Full single-row layout — annual, paternity, maternity, hajj,
     // marriage, bereavement, study, unpaid, iddah, other, emergency.
-    y = drawSingleRow(pdf, y, 'Full name',       employee.name || '—', { emphasis: true });
-    y = drawSingleRow(pdf, y, 'PSN ID',          employee.id   || '—');
+    y = drawSingleRow(pdf, y, 'Full name',       employee.name || '-', { emphasis: true });
+    y = drawSingleRow(pdf, y, 'PSN ID',          employee.id   || '-');
     y = drawSingleRow(pdf, y, 'Designation',     designationOf(position.designation, employee.designation));
     y = drawSingleRow(pdf, y, 'Department',      deptLocLabel);
     y = drawSingleRow(pdf, y, 'Joined / Tenure', joinedTenureLabel);
-    y = drawSingleRow(pdf, y, 'Reports to',      manager?.name || '—');
+    y = drawSingleRow(pdf, y, 'Reports to',      manager?.name || '-');
   }
   y += isCompact ? 1 : 1.5;
 
@@ -661,14 +661,14 @@ export async function generateLeaveApplicationPdfBlob({
   const periodLabel = request.start_date && request.end_date
     ? (request.start_date === request.end_date
         ? fmtDateLong(request.start_date)
-        : `${fmtDateShort(request.start_date)}${isCompact ? ' — ' : '  —  '}${fmtDateShort(request.end_date)}`)
-    : '—';
+        : `${fmtDateShort(request.start_date)}${isCompact ? ' - ' : ' - '}${fmtDateShort(request.end_date)}`)
+    : '-';
 
   const durLabel = request.days
     ? `${request.days} day${Number(request.days) === 1 ? '' : 's'}${
         request.is_half_day ? ` · half day${request.half_day_period ? ` (${request.half_day_period})` : ''}` : ''
       }`
-    : '—';
+    : '-';
 
   // Notice math — calendar-date difference, not datetime (avoids
   // '-1 days notice' for same-day requests).
@@ -686,7 +686,7 @@ export async function generateLeaveApplicationPdfBlob({
   // Notice label — short form for compact layout (fits in a half-width
   // cell), long form for the standard layout.
   const noticeLabel = noticeDays == null
-    ? '—'
+    ? '-'
     : isCompact
       ? (isPlanned
           ? `Planned (${noticeDays}d advance)`
@@ -695,7 +695,7 @@ export async function generateLeaveApplicationPdfBlob({
           ? `Planned  (${noticeDays} day${noticeDays === 1 ? '' : 's'} advance notice)`
           : (noticeDays === 0
               ? 'Urgent  (same-day notice)'
-              : `Urgent  (${noticeDays} day${noticeDays === 1 ? '' : 's'} notice — less than 14)`));
+              : `Urgent  (${noticeDays} day${noticeDays === 1 ? '' : 's'} notice - less than 14)`));
 
   // Submitted — DD MMM YYYY · HH:MM:SS for a precise audit stamp.
   const submittedLabel = request.requested_at
@@ -703,7 +703,7 @@ export async function generateLeaveApplicationPdfBlob({
         new Date(request.requested_at).toLocaleTimeString('en-GB', {
           hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
         })}`
-    : '—';
+    : '-';
 
   if (isCompact) {
     y = drawTwoColTable(pdf, y, [
@@ -841,7 +841,7 @@ export async function generateLogbookPdfBlob({
   let y = MARGIN_T;
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix: 'LV' });
   y += 2;
-  y = drawTitle(pdf, y, `Leave Application — ${typeLabel}`);
+  y = drawTitle(pdf, y, `Leave Application - ${typeLabel}`);
   y += 2;
 
   // EMPLOYEE INFORMATION + LEAVE DETAILS — use the exact same builders
@@ -851,20 +851,20 @@ export async function generateLogbookPdfBlob({
   y = drawSectionHeader(pdf, y, 'EMPLOYEE INFORMATION');
   if (isCompact) {
     y = drawTwoColTable(pdf, y, [
-      [['Employee',     employee.name || '—'],
-       ['PSN ID',       employee.id || '—']],
+      [['Employee',     employee.name || '-'],
+       ['PSN ID',       employee.id || '-']],
       [['Designation',  designationOf(position.designation, employee.designation)],
-       ['Department',   position.department || employee.department || '—']],
-      [['Branch',       position.location || employee.location || '—'],
-       ['Reports to',   manager?.name || '—']],
+       ['Department',   position.department || employee.department || '-']],
+      [['Branch',       position.location || employee.location || '-'],
+       ['Reports to',   manager?.name || '-']],
     ]);
   } else {
-    y = drawSingleRow(pdf, y, 'Employee',     employee.name || '—', { emphasis: true });
-    y = drawSingleRow(pdf, y, 'PSN ID',       employee.id || '—');
+    y = drawSingleRow(pdf, y, 'Employee',     employee.name || '-', { emphasis: true });
+    y = drawSingleRow(pdf, y, 'PSN ID',       employee.id || '-');
     y = drawSingleRow(pdf, y, 'Designation',  designationOf(position.designation, employee.designation));
-    y = drawSingleRow(pdf, y, 'Department',   position.department || employee.department || '—');
-    y = drawSingleRow(pdf, y, 'Branch',       position.location || employee.location || '—');
-    y = drawSingleRow(pdf, y, 'Reports to',   manager?.name || '—');
+    y = drawSingleRow(pdf, y, 'Department',   position.department || employee.department || '-');
+    y = drawSingleRow(pdf, y, 'Branch',       position.location || employee.location || '-');
+    y = drawSingleRow(pdf, y, 'Reports to',   manager?.name || '-');
   }
   y += isCompact ? 1 : 1.5;
 
@@ -872,11 +872,11 @@ export async function generateLogbookPdfBlob({
   const periodLabel = request.start_date && request.end_date
     ? (request.start_date === request.end_date
         ? fmtDateLong(request.start_date)
-        : `${fmtDateShort(request.start_date)}${isCompact ? ' — ' : '  —  '}${fmtDateShort(request.end_date)}`)
-    : '—';
+        : `${fmtDateShort(request.start_date)}${isCompact ? ' - ' : ' - '}${fmtDateShort(request.end_date)}`)
+    : '-';
   const durLabel = `${request.days} day${request.days === 1 ? '' : 's'}${request.is_half_day ? ' (half day)' : ''}`;
   const noticeLabel = (() => {
-    if (!request.requested_at || !request.start_date) return '—';
+    if (!request.requested_at || !request.start_date) return '-';
     const days = Math.round(
       (new Date(request.start_date) - new Date(request.requested_at)) / (1000 * 60 * 60 * 24)
     );
@@ -885,7 +885,7 @@ export async function generateLogbookPdfBlob({
   })();
   const submittedLabel = request.requested_at
     ? `${fmtDateShort(request.requested_at)}  ·  ${new Date(request.requested_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
-    : '—';
+    : '-';
   if (isCompact) {
     y = drawTwoColTable(pdf, y, [
       [['Leave type', typeLabel],

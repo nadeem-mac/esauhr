@@ -138,7 +138,7 @@ export default function MyRejoiningCard({ me, employees = [] }) {
         <div className="flex items-center gap-2">
           <ArrowLeftCircle className="w-4 h-4" style={{ color: '#0F4C2A' }} />
           <div className="font-semibold text-sm" style={{ color: '#0A0A0A' }}>
-            {rows.length === 1 ? 'Welcome back — submit your rejoining' : `${rows.length} rejoinings to submit`}
+            {rows.length === 1 ? 'Welcome back - submit your rejoining' : `${rows.length} rejoinings to submit`}
           </div>
         </div>
         <div className="text-xs mt-1" style={{ color: '#1F1B16' }}>

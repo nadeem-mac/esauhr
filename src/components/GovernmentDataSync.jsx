@@ -468,7 +468,7 @@ export default function GovernmentDataSync({ me }) {
                 Sync via Badria's roster + GOSI
               </div>
               <div className="text-[11px] mt-0.5" style={{ color: PALETTE.green, opacity: 0.85 }}>
-                Apply {confidentCount} match{confidentCount === 1 ? '' : 'es'} in one click — Badria's PSN↔National ID mapping bridges to GOSI for the official Arabic name, DOB, profession, and eligibility status. All English names normalized to UPPERCASE.
+                Apply {confidentCount} match{confidentCount === 1 ? '' : 'es'} in one click - Badria's PSN↔National ID mapping bridges to GOSI for the official Arabic name, DOB, profession, and eligibility status. All English names normalized to UPPERCASE.
                 {uncertainCount > 0 && ` ${uncertainCount} uncertain match${uncertainCount === 1 ? '' : 'es'} left for manual review below.`}
               </div>
             </div>
@@ -613,7 +613,7 @@ export default function GovernmentDataSync({ me }) {
               <ul style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 {reconciliation.unmatched.map((u, idx) => (
                   <li key={idx} style={{ fontFamily: 'system-ui', direction: 'rtl' }}>
-                    {u.mol.arabic_name} · <span style={{ direction: 'ltr', display: 'inline-block', fontFamily: 'inherit' }}>{u.mol.national_id}</span> · {u.mol.arabic_profession || '—'}
+                    {u.mol.arabic_name} · <span style={{ direction: 'ltr', display: 'inline-block', fontFamily: 'inherit' }}>{u.mol.national_id}</span> · {u.mol.arabic_profession || '-'}
                   </li>
                 ))}
               </ul>
@@ -834,7 +834,7 @@ function MatchRow({ mol, emp, confidence, reason, source, roster, proposedName, 
             // Roster-only — no Arabic name available. Show Badria's
             // Latin name in the same slot so the row isn't blank.
             <div style={{ fontSize: 13, color: PALETTE.ink, fontWeight: 700, lineHeight: 1.3 }}>
-              {roster?.name || '—'}
+              {roster?.name || '-'}
             </div>
           )}
           <div className="text-[11px] mt-0.5 flex items-center gap-2 flex-wrap" style={{ color: PALETTE.mute, opacity: 0.7 }}>
@@ -871,7 +871,7 @@ function MatchRow({ mol, emp, confidence, reason, source, roster, proposedName, 
             </>
           ) : (
             <div className="text-[12px]" style={{ color: PALETTE.red, fontWeight: 600 }}>
-              No portal match — pick one below
+              No portal match - pick one below
             </div>
           )}
         </div>
@@ -937,7 +937,7 @@ function MatchRow({ mol, emp, confidence, reason, source, roster, proposedName, 
               cursor: 'pointer',
             }}
           >
-            <option value="">— pick a portal employee —</option>
+            <option value="">pick a portal employee</option>
             {allEmployees
               .map(e => ({
                 e,

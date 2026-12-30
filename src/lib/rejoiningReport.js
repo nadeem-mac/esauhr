@@ -63,7 +63,7 @@ const HR_SIGNATURE = {
   company: 'Evergreen Shipping Agency Saudi Co.,(L.L.C)',
   unit:    'ESAU - SADMN SUP/ HR DEPT',
   whatsapp:'966-54 320 9694',
-  tel:     '966-013 813 8563 – Ext 8543',
+  tel:     '966-013 813 8563 - Ext 8543',
   email:   'bashaier.alsubaie@evergreen-shipping.com.sa',
 };
 const CEO_EMAIL          = 'johnho@evergreen-shipping.com.sa';
@@ -107,17 +107,17 @@ const HEADER_TXT  = PAGE_W - HEADER_LOGO - HEADER_QR - HEADER_REF;
 
 // ─── formatters ──────────────────────────────────────────────────────────────
 const fmtDateMed = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const fmtDateLong = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
 const fmtDateTime = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}  ·  ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 };
@@ -130,7 +130,7 @@ const fmtStampCompact = (iso) => {
 // Full English date — '24 April 2026' style. Used in the formal
 // Statement of Rejoining body to match the legal-letter register.
 const fmtDateFull = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
 };
@@ -142,7 +142,7 @@ const AR_MONTHS = [
   'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'
 ];
 const fmtDateArFull = (iso) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return `${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}م`;
 };
@@ -183,7 +183,7 @@ function arabicDaysPhrase(n) {
 // Diff between actual return and originally-planned return. Negative
 // means returned early, 0 means returned on time, positive means late.
 function returnDiffLabel(actualISO, plannedEndISO) {
-  if (!actualISO || !plannedEndISO) return '—';
+  if (!actualISO || !plannedEndISO) return '-';
   const a = new Date(actualISO);
   const e = new Date(plannedEndISO);
   // Expected return = end_date + 1 (the day after leave ends).
@@ -422,7 +422,7 @@ async function generateQrPng(text, sizePx = 220) {
 }
 
 const yearsOfService = (joinDate) => {
-  if (!joinDate) return '—';
+  if (!joinDate) return '-';
   const join = new Date(joinDate);
   const now = new Date();
   let y = now.getFullYear() - join.getFullYear();
@@ -438,8 +438,8 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
   const ltKey  = LEAVE_TYPE[request.leave_type_id] ? request.leave_type_id : 'annual';
   const ltBoth = LEAVE_TYPE[ltKey];
 
-  const dept = DEPT_NAMES[employee?.department] || employee?.department || '—';
-  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '—';
+  const dept = DEPT_NAMES[employee?.department] || employee?.department || '-';
+  const loc  = LOCATION_NAMES[employee?.location] || employee?.location || '-';
   const designation = designationOf(employee?.designation);
   const today = new Date().toISOString();
 
@@ -616,7 +616,7 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
       arRun('إلى: رئيس القسم', { size: 16, color: C_MUTED }),
       run('         ', { size: 16 }),
       run('FROM:  ', { bold: true, size: 18, color: C_MUTED }),
-      run(employee?.name || '—', { bold: true, size: 18, color: C_TEXT }),
+      run(employee?.name || '-', { bold: true, size: 18, color: C_TEXT }),
     ],
     alignment: AlignmentType.LEFT,
     spacing: { before: 0, after: 60 },
@@ -628,8 +628,8 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
     width: { size: PAGE_W, type: WidthType.DXA },
     columnWidths: [LABEL_W, VALUE_W],
     rows: [
-      formRow('Employee name',   'اسم الموظف',     employee?.name || '—', { bold: true }),
-      formRow('PSN ID',          'الرقم الوظيفي',  employee?.id || '—'),
+      formRow('Employee name',   'اسم الموظف',     employee?.name || '-', { bold: true }),
+      formRow('PSN ID',          'الرقم الوظيفي',  employee?.id || '-'),
       formRow('Department',      'القسم',          `${dept}  ·  ${loc}`),
       formRow('Designation',     'المسمى الوظيفي', designation),
       formRow('Joined / Tenure', 'الالتحاق / المدة', `${fmtDateMed(employee?.join_date)}   ·   ${yearsOfService(employee?.join_date)}`),
@@ -644,8 +644,8 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
       formRow('Leave type',         'نوع الإجازة',     `${ltBoth.en} Leave`, { bold: true, color: C_BRAND }),
       formRow('Original period',    'الفترة الأصلية',  periodValue),
       formRow('Duration (approved)','المدة المعتمدة',   daysLabel, { bold: true }),
-      formRow('Manager approved',   'اعتماد المدير',   request.manager_decided_at ? fmtDateTime(request.manager_decided_at) : '—'),
-      formRow('HR approved',        'اعتماد الموارد', request.hr_decided_at ? fmtDateTime(request.hr_decided_at) : '—'),
+      formRow('Manager approved',   'اعتماد المدير',   request.manager_decided_at ? fmtDateTime(request.manager_decided_at) : '-'),
+      formRow('HR approved',        'اعتماد الموارد', request.hr_decided_at ? fmtDateTime(request.hr_decided_at) : '-'),
     ],
   });
 
@@ -727,7 +727,7 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
                     : C_MUTED;
 
   const daysAbsent = (() => {
-    if (!actualReturn) return '—';
+    if (!actualReturn) return '-';
     const start = new Date(request.start_date);
     const ret   = new Date(actualReturn);
     const diff  = Math.floor((ret - start) / 86_400_000);
@@ -738,7 +738,7 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
     width: { size: PAGE_W, type: WidthType.DXA },
     columnWidths: [LABEL_W, VALUE_W],
     rows: [
-      formRow('Actual return date', 'تاريخ العودة الفعلي', actualReturn ? fmtDateLong(actualReturn) : '—', { bold: true, color: C_BRAND }),
+      formRow('Actual return date', 'تاريخ العودة الفعلي', actualReturn ? fmtDateLong(actualReturn) : '-', { bold: true, color: C_BRAND }),
       formRow('Punctuality',         'الالتزام بالموعد',    diffLabel),
       formRow('Return status',       'حالة العودة',         returnStatus.replace('_', ' '), { bold: true, color: statusColor }),
       // Balance reconciliation — only render when there's a credit to
@@ -749,7 +749,7 @@ export async function generateRejoiningReportBlob({ employee, request, manager, 
         ? [formRow(
             'Balance credited',
             'الرصيد المُعاد',
-            `+${request.balance_after} day${request.balance_after === 1 ? '' : 's'}  (early return — credited back to leave balance)`,
+            `+${request.balance_after} day${request.balance_after === 1 ? '' : 's'}  (early return - credited back to leave balance)`,
             { bold: true, color: C_BRAND },
           )]
         : []

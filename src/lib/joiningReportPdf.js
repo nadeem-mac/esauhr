@@ -73,7 +73,7 @@ const CONTENT_W = PAGE_W - (MARGIN_X * 2);
 // ─── formatters ────────────────────────────────────────────────────────────
 
 function fmtDateLong(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -81,7 +81,7 @@ function fmtDateLong(iso) {
 }
 
 function fmtDateShort(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   return d.toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric',
@@ -105,7 +105,7 @@ function shortRef(id, type) {
 }
 
 function fmtSAR(amount) {
-  if (amount == null || amount === '') return '—';
+  if (amount == null || amount === '') return '-';
   const n = Number(amount);
   if (isNaN(n)) return String(amount);
   return `SAR ${n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
@@ -260,8 +260,8 @@ function drawTwoColTable(pdf, startY, rows) {
   let y = startY;
   for (const row of rows) {
     const [left, right] = row;
-    const leftLines  = left  ? pdf.splitTextToSize(String(left[1]  || '—'), valueW) : [''];
-    const rightLines = right ? pdf.splitTextToSize(String(right[1] || '—'), valueW) : [''];
+    const leftLines  = left  ? pdf.splitTextToSize(String(left[1]  || '-'), valueW) : [''];
+    const rightLines = right ? pdf.splitTextToSize(String(right[1] || '-'), valueW) : [''];
     const lineCount  = Math.max(leftLines.length, rightLines.length, 1);
     const rowH       = Math.max(7, lineCount * 4.3 + 2.5);
 
@@ -305,7 +305,7 @@ function drawLabelValueTable(pdf, startY, rows) {
   const valueW = CONTENT_W - labelW;
   let y = startY;
   for (const [label, value] of rows) {
-    const wrapped   = pdf.splitTextToSize(String(value || '—'), valueW - 6);
+    const wrapped   = pdf.splitTextToSize(String(value || '-'), valueW - 6);
     const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
     const rowH      = Math.max(7, lineCount * 4.3 + 2.5);
 
@@ -562,11 +562,11 @@ export async function generateJoiningReportPdfBlob({
   // ── Section 2: Position & Department ──
   y = drawSectionHeader(pdf, y, 'POSITION & DEPARTMENT');
   const deptLabel = position.department
-    ? `${position.department}${DEPT_NAMES[position.department] ? ` — ${DEPT_NAMES[position.department]}` : ''}`
-    : '—';
+    ? `${position.department}${DEPT_NAMES[position.department] ? ` - ${DEPT_NAMES[position.department]}` : ''}`
+    : '-';
   const locLabel = position.location
-    ? `${position.location}${LOC_NAMES[position.location] ? ` — ${LOC_NAMES[position.location]}` : ''}`
-    : '—';
+    ? `${position.location}${LOC_NAMES[position.location] ? ` - ${LOC_NAMES[position.location]}` : ''}`
+    : '-';
   y = drawTwoColTable(pdf, y, [
     [['Designation', designationOf(position.designation, employee.designation)],   ['Department',    deptLabel]],
     [['Location',      locLabel],               ['Reports to',    manager?.name]],
@@ -578,8 +578,8 @@ export async function generateJoiningReportPdfBlob({
   y = drawSectionHeader(pdf, y, type === 'rejoining' ? 'REJOINING DETAILS' : 'JOINING DETAILS');
   const joiningRows = [
     [[dateLabel,          fmtDateLong(joining.joining_date)], ['Effective on payroll', fmtDateShort(joining.effective_from)]],
-    [['Employment type',  joining.employment_type || 'Full-time'], ['Probation', joining.probation_months ? `${joining.probation_months} months` : '—']],
-    [['Working hours',    joining.working_hours || '08:00 — 17:00'], ['Workweek', joining.workweek || 'Sunday — Thursday']],
+    [['Employment type',  joining.employment_type || 'Full-time'], ['Probation', joining.probation_months ? `${joining.probation_months} months` : '-']],
+    [['Working hours',    joining.working_hours || '08:00 - 17:00'], ['Workweek', joining.workweek || 'Sunday - Thursday']],
   ];
   if (type === 'rejoining') {
     joiningRows.push(

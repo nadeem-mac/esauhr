@@ -122,7 +122,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
     const [y, m, d] = String(iso).split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   };
-  const fmtRange = (r) => `${r.start === r.end ? fmtDay(r.start) : `${fmtDay(r.start)} – ${fmtDay(r.end)}`} · ${r.code} · ${Math.round(r.days * 10) / 10}d`;
+  const fmtRange = (r) => `${r.start === r.end ? fmtDay(r.start) : `${fmtDay(r.start)} - ${fmtDay(r.end)}`} · ${r.code} · ${Math.round(r.days * 10) / 10}d`;
   const toggleEmp = (psn) => setOpenEmp(prev => { const n = new Set(prev); n.has(psn) ? n.delete(psn) : n.add(psn); return n; });
 
   const empById = React.useMemo(() => {
@@ -323,7 +323,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
     setMsg({
       kind: failed ? 'err' : 'ok',
       text: failed
-        ? `Imported ${done} record(s); ${failed} failed. You can re-run — already-imported dates are skipped.`
+        ? `Imported ${done} record(s); ${failed} failed. You can re-run - already-imported dates are skipped.`
         : `Imported ${done} leave record(s). Balances and reports now reflect these dates.`,
     });
     if (done) { setPlan(null); onSaved?.(); }
@@ -339,7 +339,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
           <div>
             <strong>One-time leave-history import.</strong> Upload the ESAU Staff Leave Tracker (.xlsx / .xlsm).
             The system reads the <strong>Mark Leave</strong> sheet, creates an approved leave record for each
-            date, and recomputes every balance from them. Re-running is safe — dates already imported are skipped.
+            date, and recomputes every balance from them. Re-running is safe - dates already imported are skipped.
           </div>
         </div>
       </div>
@@ -391,7 +391,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
           {(s.skippedAlready || s.unknownPsn || s.unknownCode || s.badDate || s.dupInFile) ? (
             <div className="rounded px-3 py-2 text-xs" style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#854F0B' }}>
               <strong>From {s.fileRows} parsed rows ({s.sheet}):</strong>{' '}
-              {s.skippedAlready ? `${s.skippedAlready} already on record — logbook entry or prior import (skipped); ` : ''}
+              {s.skippedAlready ? `${s.skippedAlready} already on record - logbook entry or prior import (skipped); ` : ''}
               {s.unknownPsn ? `${s.unknownPsn} unknown PSN; ` : ''}
               {s.unknownCode ? `${s.unknownCode} unknown leave code; ` : ''}
               {s.badDate ? `${s.badDate} unreadable date; ` : ''}
@@ -403,7 +403,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
           {/* Balance double-count warning */}
           {adjWarn.length > 0 && (
             <div className="rounded px-3 py-2 text-xs" style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B' }}>
-              <strong>Heads-up — possible double counting:</strong> {adjWarn.length} staff have a manual
+              <strong>Heads-up - possible double counting:</strong> {adjWarn.length} staff have a manual
               balance adjustment noted as a prior Excel/migration entry. Once these real leave dates are
               imported, those manual adjustments should be cleared or they'll be counted twice
               ({adjWarn.slice(0, 4).map(a => `${a.name} (${a.type} ${a.year}: ${a.adjustment})`).join(', ')}{adjWarn.length > 4 ? '…' : ''}).
@@ -442,7 +442,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
                             {e.name} <span className="opacity-50">{e.psn}</span>
                           </span>
                         </td>
-                        <td className="py-1.5 px-2">{e.dept || '—'}</td>
+                        <td className="py-1.5 px-2">{e.dept || '-'}</td>
                         <td className="py-1.5 px-2 text-right">{e.rows}</td>
                         <td className="py-1.5 px-2 text-right">{Math.round(e.days * 10) / 10}</td>
                         <td className="py-1.5 px-2">{Object.entries(e.types).map(([c, d]) => `${c}:${Math.round(d * 10) / 10}`).join('  ')}</td>
@@ -456,7 +456,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
                                 {e.items.map((r, i) => (
                                   <li key={i} className="flex items-start gap-1.5">
                                     <span style={{ color: ACCENT }}>•</span>
-                                    <span>{fmtRange(r)}{r.reason ? <span className="opacity-50"> — {r.reason}</span> : null}</span>
+                                    <span>{fmtRange(r)}{r.reason ? <span className="opacity-50"> - {r.reason}</span> : null}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -495,7 +495,7 @@ export default function LeaveHistoryImportCard({ me, employees = [], onSaved }) 
           {recon && (
             <div className="rounded-lg border border-black/10 overflow-hidden">
               <div className="px-3 py-2 text-xs font-semibold" style={{ background: '#F7F7F5', color: '#1F1B16' }}>
-                Reconciliation ({plan.yearsInFile.join(', ')}) — tracker vs system.
+                Reconciliation ({plan.yearsInFile.join(', ')}) - tracker vs system.
                 {' '}{recon.filter(r => Math.abs(r.diff) > 0.01).length} of {recon.length} differ.
                 <span className="font-normal opacity-70"> A negative diff = still to import; positive = extra system leave not in the tracker.</span>
               </div>

@@ -959,7 +959,7 @@ export default function ManagerMonthlyPlanner({ me, employees }) {
       const empName = myReports.find(r => r.id === employeeId)?.name || 'employee';
       const editsLeft = MAX_EDITS - newEditCount;
       const editsLine = isFirstSave
-        ? `Click "Edit schedule" if you need to make changes — up to ${MAX_EDITS} edits allowed per month.`
+        ? `Click "Edit schedule" if you need to make changes - up to ${MAX_EDITS} edits allowed per month.`
         : (editsLeft > 0
             ? `${editsLeft} ${editsLeft === 1 ? 'edit' : 'edits'} remaining for this month.`
             : `You've used all ${MAX_EDITS} allowed edits for this month. Further changes need HR.`);
@@ -1096,13 +1096,13 @@ export default function ManagerMonthlyPlanner({ me, employees }) {
             <div className="text-sm mt-0.5" style={{ color: '#0A0A0A' }}>
               {selectedEmployee ? (
                 <>
-                  <strong>{selectedEmployee.name}</strong> · {monthSel ? monthLabel(monthSel.year, monthSel.monthIdx) : '—'}
+                  <strong>{selectedEmployee.name}</strong> · {monthSel ? monthLabel(monthSel.year, monthSel.monthIdx) : '-'}
                   {' · '}
                   <span style={{ color: selectedCount > 0 ? '#0F4C2A' : '#1F1B16', fontWeight: 600 }}>
                     {selectedCount} {selectedCount === 1 ? 'shift' : 'shifts'} selected
                   </span>
                 </>
-              ) : '—'}
+              ) : '-'}
             </div>
             {lastCommittedAt && (
               <div className="text-[11px] mt-1" style={{ color: '#0A0A0A', opacity: 0.65 }}>
@@ -1115,8 +1115,8 @@ export default function ManagerMonthlyPlanner({ me, employees }) {
 
       {/* Quick-pattern row */}
       <div className="flex flex-wrap gap-2 mb-3">
-        <PatternBtn label="Every Sun–Thu"   onClick={() => applyPattern('sun-thu')}  primary />
-        <PatternBtn label="Mon–Fri"          onClick={() => applyPattern('mon-fri')} />
+        <PatternBtn label="Every Sun-Thu"   onClick={() => applyPattern('sun-thu')}  primary />
+        <PatternBtn label="Mon-Fri"          onClick={() => applyPattern('mon-fri')} />
         <PatternBtn label="Saturdays only"   onClick={() => applyPattern('sat-only')} />
         <PatternBtn label="Sundays only"     onClick={() => applyPattern('sun-only')} />
         <PatternBtn label="Mondays only"     onClick={() => applyPattern('mon-only')} />
@@ -1160,7 +1160,7 @@ export default function ManagerMonthlyPlanner({ me, employees }) {
       {isOvernight && (
         <div className="rounded-lg p-2.5 mb-3 inline-flex items-center gap-2" style={{ background: '#EEF0FA', color: '#3B4279', fontSize: 12 }}>
           <Moon className="w-3.5 h-3.5" />
-          Overnight shift — ends at {end} the next morning
+          Overnight shift - ends at {end} the next morning
         </div>
       )}
 
@@ -1417,12 +1417,12 @@ function CalendarGrid({ monthDays, plan, offWeekdaysSet, onToggle }) {
               title={
                 cell.selected
                   ? (cell.customized
-                      ? 'Custom time set for this day — tap to edit'
+                      ? 'Custom time set for this day - tap to edit'
                       : 'Tap to edit time, reset, or remove')
                   : isOffPattern
-                    ? 'Marked as off per the weekly pattern — tap to assign a shift anyway'
+                    ? 'Marked as off per the weekly pattern - tap to assign a shift anyway'
                     : isPast
-                      ? 'Past date — tap to record retroactively (saves as accepted)'
+                      ? 'Past date - tap to record retroactively (saves as accepted)'
                       : 'Tap to add'
               }
             >
@@ -1438,7 +1438,7 @@ function CalendarGrid({ monthDays, plan, offWeekdaysSet, onToggle }) {
                   {/* Bullet prefix on customized days. Visible on both
                       light + green (selected) backgrounds. */}
                   {cell.customized ? '• ' : ''}
-                  {cell.start}–{cell.end}
+                  {cell.start}-{cell.end}
                 </div>
               )}
               {/* Off-pattern label — small subtle "OFF" text under
@@ -1616,7 +1616,7 @@ function DayEditPopover({
           {dayLabel}
         </div>
         <div style={{ fontSize: 12, color: '#0A0A0A', opacity: 0.7, marginBottom: 14 }}>
-          Bulk time is currently {bulkStart}–{bulkEnd}.
+          Bulk time is currently {bulkStart}-{bulkEnd}.
           {isCustomized && ' This day has a custom time set.'}
         </div>
 
@@ -1653,7 +1653,7 @@ function DayEditPopover({
         {draftIsOvernight && (
           <div className="rounded-lg p-2 mb-3 inline-flex items-center gap-2" style={{ background: '#EEF0FA', color: '#3B4279', fontSize: 11 }}>
             <Moon className="w-3 h-3" />
-            Overnight — ends at {draftEnd} the next morning
+            Overnight - ends at {draftEnd} the next morning
           </div>
         )}
 
@@ -1749,9 +1749,9 @@ function AcknowledgmentImpactDialog({ impacted, onCancel, onConfirm }) {
       weekday: 'short', day: 'numeric', month: 'short',
     });
     if (item.kind === 'removed') {
-      return `${day} — was ${item.oldStart}–${item.oldEnd}, now removed`;
+      return `${day} - was ${item.oldStart}-${item.oldEnd}, now removed`;
     }
-    return `${day} — was ${item.oldStart}–${item.oldEnd}, now ${item.newStart}–${item.newEnd}`;
+    return `${day} - was ${item.oldStart}-${item.oldEnd}, now ${item.newStart}-${item.newEnd}`;
   }
 
   const count = impacted.length;

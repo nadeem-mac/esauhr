@@ -116,9 +116,9 @@ export default function MigrationsPanel({ me, onChanged }) {
     <Card
       title={<span className="inline-flex items-center gap-2"><Database className="w-4 h-4 opacity-70"/> Schema migrations</span>}
       subtitle={summary.never_run > 0
-        ? `${summary.never_run} pending — apply to keep the database in sync with the codebase`
+        ? `${summary.never_run} pending - apply to keep the database in sync with the codebase`
         : summary.failed > 0
-          ? `${summary.failed} failed — retry after fixing`
+          ? `${summary.failed} failed - retry after fixing`
           : summary.changed > 0
             ? `${summary.changed} changed since last run`
             : 'All bundled migrations are applied and up to date'}
@@ -245,7 +245,7 @@ function SetupPrompt({ items, me, onAfterRun }) {
         <button onClick={onAfterRun}
           className="text-[11px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border"
           style={{ borderColor: 'var(--border-soft)', color: '#0A0A0A', background: '#FFFFFF' }}>
-          <RotateCw className="w-3 h-3"/> I've run it — refresh
+          <RotateCw className="w-3 h-3"/> I've run it - refresh
         </button>
       </div>
     </div>

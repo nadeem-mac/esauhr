@@ -169,24 +169,24 @@ function renderEmail(kind, { declaration, employee }) {
   // Three escalation tiers prepend their own qualifier so HR can
   // sort by urgency at a glance, but the trailing identifiers stay
   // identical across kinds so threading by employee+date works.
-  const idTail = `${employee?.id || ''} — ${employee?.name || ''} — ${dr}`;
+  const idTail = `${employee?.id || ''} - ${employee?.name || ''} - ${dr}`;
 
   let subject, intro, bodyExtras = '';
   switch (kind) {
     case 'gentle_24h':
       subject = `SEHHATY CERTIFICATE REMINDER: ${idTail}`;
       intro = `This is a friendly reminder to upload your Sehhaty certificate for the sick leave you declared on <strong>${dr}</strong>.`;
-      bodyExtras = `<p style="color:#1F1B16;">Sign in to the HR portal and look for your sick declaration in <strong>My Applications</strong>. Click the green <strong>UPLOAD CERTIFICATE</strong> button to attach the PDF — it will be linked to this declaration automatically.</p>`;
+      bodyExtras = `<p style="color:#1F1B16;">Sign in to the HR portal and look for your sick declaration in <strong>My Applications</strong>. Click the green <strong>UPLOAD CERTIFICATE</strong> button to attach the PDF - it will be linked to this declaration automatically.</p>`;
       break;
     case 'firmer_72h':
-      subject = `SEHHATY CERTIFICATE OVERDUE — ACTION NEEDED: ${idTail}`;
+      subject = `SEHHATY CERTIFICATE OVERDUE - ACTION NEEDED: ${idTail}`;
       intro = `Your Sehhaty certificate for the sick leave on <strong>${dr}</strong> is now more than 72 hours overdue.`;
       bodyExtras =
         `<p style="color:#1F1B16;">${POLICY_LINE}</p>` +
         `<p style="color:#1F1B16;">Please sign in to the HR portal, find this declaration in <strong>My Applications</strong>, and use the <strong>UPLOAD CERTIFICATE</strong> button to submit it. New leave or permission requests are blocked until it is provided.</p>`;
       break;
     case 'final_5d':
-      subject = `SEHHATY CERTIFICATE — FINAL NOTICE: ${idTail}`;
+      subject = `SEHHATY CERTIFICATE - FINAL NOTICE: ${idTail}`;
       intro = `This is a final reminder regarding the Sehhaty certificate for your sick leave on <strong>${dr}</strong>, which has been outstanding for five working days.`;
       bodyExtras =
         `<p style="color:#7F1D1D;"><strong>Without the certificate, the affected days will be recorded as unauthorized absence and may be deducted from your salary.</strong> ${POLICY_LINE}</p>` +
@@ -195,7 +195,7 @@ function renderEmail(kind, { declaration, employee }) {
     default:
       subject = `SEHHATY CERTIFICATE FOLLOW-UP: ${idTail}`;
       intro = `Following up on the Sehhaty certificate for your sick leave on <strong>${dr}</strong>.`;
-      bodyExtras = `<p style="color:#1F1B16;">Sign in to the HR portal and use the <strong>UPLOAD CERTIFICATE</strong> button on your declaration in <strong>My Applications</strong> at your earliest convenience.</p>`;
+      bodyExtras = `<p style="color:#1F1B16;">Sign in to the HR portal and use the <strong>UPLOAD CERTIFICATE</strong> button on your declaration in <strong>My Applications</strong> as soon as you can.</p>`;
   }
 
   const html = `
@@ -214,7 +214,7 @@ function renderEmail(kind, { declaration, employee }) {
 
 async function sendViaResend({ to, cc, subject, html }) {
   if (!RESEND_API_KEY) {
-    console.warn('[cert-chase] RESEND_API_KEY not set — skipping send. Would have sent to:', to, 'subject:', subject);
+    console.warn('[cert-chase] RESEND_API_KEY not set - skipping send. Would have sent to:', to, 'subject:', subject);
     return { ok: false, skipped: true };
   }
   try {
@@ -354,7 +354,7 @@ export default async (req, context) => {
               sent_by:       null, // null = system-auto, per schema comment
               channel:       'email',
               reminder_kind: kind,
-              note:          `Auto-sent by daily-cert-chase. Resend id: ${result.id || '—'}`,
+              note:          `Auto-sent by daily-cert-chase. Resend id: ${result.id || '-'}`,
             }),
           });
         } catch (e) {

@@ -482,7 +482,7 @@ function DecideView({ offer, signatory, submitting, showingDeclineForm, setShowi
         salaryTotal:      offer.salary_amount || 0,
         offerToken:       offer.offer_token,
       },
-      signatory || { name: '—', title: '—' }
+      signatory || { name: '-', title: '-' }
     );
   }, [offer, signatory]);
 
@@ -713,7 +713,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
         salaryTotal:      offer.salary_amount || 0,
         offerToken:       offer.offer_token,
       },
-      signatory || { name: '—', title: '—' },
+      signatory || { name: '-', title: '-' },
       {
         acceptedAt: respondedAt.toISOString(),
         candidateName: offer.candidate_name,
@@ -787,7 +787,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
   // body explicitly tells them to do that.
   function emailBack() {
     const to = 'bashaier.alsubaie@evergreen-shipping.com.sa';
-    const subject = `Accepted offer — ${(offer.candidate_name || 'Candidate')} — ${(offer.position_title || 'Evergreen Shipping')}`;
+    const subject = `Accepted offer - ${(offer.candidate_name || 'Candidate')} - ${(offer.position_title || 'Evergreen Shipping')}`;
     const body = [
       `Dear HR,`,
       ``,
@@ -842,7 +842,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
           Your acceptance has been recorded
         </h1>
         <p style={{ fontSize: 13, color: '#525252', lineHeight: 1.6, margin: '0 auto', maxWidth: 580 }}>
-          Reference {ref} — recorded on {respondedAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh' })} (Asia/Riyadh).
+          Reference {ref} - recorded on {respondedAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh' })} (Asia/Riyadh).
           A copy of the contract below shows your digital acceptance stamp.
         </p>
       </div>
@@ -866,7 +866,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
           color: '#854F0B',
           marginBottom: 6,
         }}>
-          NEXT STEPS — PLEASE COMPLETE
+          NEXT STEPS - PLEASE COMPLETE
         </div>
         <h2 style={{
           fontSize: 16,
@@ -883,7 +883,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
           margin: '0 0 16px 18px',
           padding: 0,
         }}>
-          <li><strong>Download</strong> the contract below — your acceptance is stamped on it.</li>
+          <li><strong>Download</strong> the contract below - your acceptance is stamped on it.</li>
           <li><strong>Email</strong> the saved PDF to HR using the button below to confirm receipt and complete your file.</li>
         </ol>
 
@@ -931,7 +931,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
           marginTop: 10,
           fontStyle: 'italic',
         }}>
-          The email opens with HR's address, subject, and message pre-filled — please attach the PDF you saved before sending.
+          The email opens with HR's address, subject, and message pre-filled - please attach the PDF you saved before sending.
         </div>
       </div>
 
@@ -951,7 +951,7 @@ function AcceptanceRecordedView({ offer, signatory }) {
         <style>{`
           /* The .offer-letter container has height:1123px + overflow:
              hidden baked in for the print path. Override here so the
-             stamped contract grows naturally on screen — same trick
+             stamped contract grows naturally on screen - same trick
              the LetterPreviewModal uses. */
           .acceptance-recorded .offer-letter {
             height: auto !important;

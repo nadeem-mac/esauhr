@@ -31,17 +31,17 @@ const LOCATIONS = [
   { v: 'RYD', l: 'RIYADH' },
 ];
 const DEPARTMENTS = [
-  { v: 'BIZ', l: 'BIZ — BUSINESS', ar: 'المبيعات' },
-  { v: 'CSD', l: 'CSD — CUSTOMER SERVICE', ar: 'خدمه عملاء' },
-  { v: 'FIN', l: 'FIN — FINANCE', ar: 'المالية' },
-  { v: 'LOG', l: 'LOG — LOGISTICS', ar: 'العمليات اللوجستية' },
-  { v: 'SUP', l: 'SUP — SUPERVISORY / HR', ar: 'الموارد البشرية' },
+  { v: 'BIZ', l: 'BIZ - BUSINESS', ar: 'المبيعات' },
+  { v: 'CSD', l: 'CSD - CUSTOMER SERVICE', ar: 'خدمه عملاء' },
+  { v: 'FIN', l: 'FIN - FINANCE', ar: 'المالية' },
+  { v: 'LOG', l: 'LOG - LOGISTICS', ar: 'العمليات اللوجستية' },
+  { v: 'SUP', l: 'SUP - SUPERVISORY / HR', ar: 'الموارد البشرية' },
   { v: 'RYD OFFICE', l: 'RYD OFFICE', ar: 'مكتب الرياض' },
 ];
 const DESIGNATIONS = ['STAFF', 'SENIOR STAFF', 'ASSISTANT MANAGER', 'DEPUTY MANAGER', 'MANAGER'];
 const WORK_HOURS = [
-  { v: 'standard', l: 'STANDARD — 08:00 TO 17:00' },
-  { v: 'sup_team', l: 'SUP TEAM — 08:00 TO 16:00' },
+  { v: 'standard', l: 'STANDARD - 08:00 TO 17:00' },
+  { v: 'sup_team', l: 'SUP TEAM - 08:00 TO 16:00' },
 ];
 
 const EMPTY = {
@@ -106,7 +106,7 @@ export default function AddStaffModal({ employees = [], onClose, onSaved }) {
     if (!f.date_of_birth) e.date_of_birth = 'Date of birth is required.';
     else {
       const age = (Date.now() - new Date(f.date_of_birth)) / (365.25 * 864e5);
-      if (age < 18 || age > 70) e.date_of_birth = 'Check the date — staff must be 18 to 70 years old.';
+      if (age < 18 || age > 70) e.date_of_birth = 'Check the date - staff must be 18 to 70 years old.';
     }
     if (!f.join_date) e.join_date = 'Joining date is required.';
 
@@ -205,7 +205,7 @@ export default function AddStaffModal({ employees = [], onClose, onSaved }) {
       <Label>{label}</Label>
       <select value={f[k]} onChange={e => { set(k, e.target.value); touch(k); }}
         onBlur={() => touch(k)} className={inputCls} style={box(k)}>
-        <option value="">— SELECT —</option>
+        <option value="">SELECT</option>
         {options.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
       </select>
       <Err k={k} />

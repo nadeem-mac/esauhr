@@ -163,7 +163,7 @@ export default function MyAttendanceCard({ me }) {
             Your attendance record
           </h3>
           <div className="text-xs mt-1" style={{ color: '#0A0A0A' }}>
-            Recorded by HR. Read-only — talk to HR if anything looks wrong.
+            Recorded by HR. Read-only - talk to HR if anything looks wrong.
           </div>
         </div>
 
@@ -283,11 +283,11 @@ export default function MyAttendanceCard({ me }) {
                   <div className="text-xs mt-0.5" style={{ color: '#0A0A0A', opacity: 0.85 }}>
                     {r.violation_type === 'late' && r.punch_in_time && (
                       <>Punched in at <span className="font-mono">{String(r.punch_in_time).slice(0,5)}</span>
-                      {r.minutes_off ? ` — ${r.minutes_off} min after grace` : ''}</>
+                      {r.minutes_off ? ` - ${r.minutes_off} min after grace` : ''}</>
                     )}
                     {r.violation_type === 'early_leave' && r.punch_out_time && (
                       <>Punched out at <span className="font-mono">{String(r.punch_out_time).slice(0,5)}</span>
-                      {r.minutes_off ? ` — ${r.minutes_off} min before scheduled end` : ''}</>
+                      {r.minutes_off ? ` - ${r.minutes_off} min before scheduled end` : ''}</>
                     )}
                     {r.violation_type === 'missed_in'  && <>No punch-in recorded</>}
                     {r.violation_type === 'missed_out' && <>No punch-out recorded</>}
@@ -339,12 +339,12 @@ export default function MyAttendanceCard({ me }) {
                 <div className="ml-11 rounded-lg p-3 space-y-2"
                      style={{ background: '#FBFAF6', border: '1px solid var(--border-soft, #E8E5D8)' }}>
                   <div className="text-[10px] opacity-65" style={{ letterSpacing: '0.1em', fontWeight: 700, color: '#0A0A0A' }}>
-                    EXPLAIN WHAT HAPPENED — HR WILL REVIEW
+                    EXPLAIN WHAT HAPPENED - HR WILL REVIEW
                   </div>
                   <textarea
                     value={disputeText}
                     onChange={(e) => setDisputeText(e.target.value.slice(0, 280))}
-                    placeholder="Brief explanation — e.g. 'Traffic accident on Pepsi road, called my line manager at 7:45' or 'Network was down, badge didn't read'"
+                    placeholder="Brief explanation - e.g. 'Traffic accident on Pepsi road, called my line manager at 7:45' or 'Network was down, badge didn't read'"
                     rows={3}
                     className="w-full px-3 py-2 text-[12px] rounded border resize-none"
                     style={{
@@ -354,7 +354,7 @@ export default function MyAttendanceCard({ me }) {
                   />
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="text-[10px]" style={{ color: '#0A0A0A', opacity: 0.6 }}>
-                      {disputeText.length} / 280 — keep it brief, factual
+                      {disputeText.length} / 280 - keep it brief, factual
                     </div>
                     {submitError && (
                       <div className="text-[10px] flex-1" style={{ color: '#7F1D1D' }}>

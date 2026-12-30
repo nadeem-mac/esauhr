@@ -102,7 +102,7 @@ export function useSessionGuard(me, signOut) {
         if (local && remote && local !== remote) {
           // A newer login on another device wrote a different UUID.
           // We're the stale one. Kick.
-          kick('session UUID mismatch — newer login elsewhere');
+          kick('session UUID mismatch - newer login elsewhere');
         }
       } catch (e) {
         // Network blip — don't kick. We'll try again on next poll.

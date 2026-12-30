@@ -81,7 +81,7 @@ function trailingMonths(n) {
 const HR_EMAIL = 'bashaier.alsubaie@evergreen-shipping.com.sa';
 
 function buildCoachingEmail({ staff, manager, summary, zone, monthLabel }) {
-  const subject = `Friendly check-in — ${monthLabel} attendance`;
+  const subject = `Friendly check-in - ${monthLabel} attendance`;
 
   // Staff salutation goes through the shared helper.
   const greeting = `Dear ${salutationFor(staff)},`;
@@ -91,8 +91,8 @@ function buildCoachingEmail({ staff, manager, summary, zone, monthLabel }) {
   // 'watch' = "let's tidy up before month-end" · 'review' = "we should
   // talk now because the formal threshold is hit / about to be hit".
   const opener = zone === 'review'
-    ? `I wanted to reach out about your attendance this month. The system shows you have ${summary.deduction} severity-weighted points against you for ${monthLabel}, which crosses our internal review threshold. I'd like to understand what's been happening before this is formalised with HR.`
-    : `I wanted to flag something I noticed in your attendance for ${monthLabel}. You currently have ${summary.deduction} points against you, which puts you in our 'watch' zone — you're ${REVIEW_THRESHOLD - summary.deduction} more away from a formal HR review.`;
+    ? `I wanted to reach out about your attendance this month. The system shows you have ${summary.deduction} attendance points against you for ${monthLabel}, which is over our review level. I'd like to understand what's been happening before this goes formally to HR.`
+    : `I wanted to flag something I noticed in your attendance for ${monthLabel}. You currently have ${summary.deduction} points against you, which puts you in our 'watch' zone - you're ${REVIEW_THRESHOLD - summary.deduction} more away from a formal HR review.`;
 
   // Per-type breakdown so they know exactly what landed on the card.
   // Only list categories that actually fired.
@@ -107,8 +107,8 @@ function buildCoachingEmail({ staff, manager, summary, zone, monthLabel }) {
   if (sev.earlyLight)        lines.push(`• ${sev.earlyLight} early departure${sev.earlyLight === 1 ? '' : 's'} 15-30 min`);
 
   const closingAsk = zone === 'review'
-    ? `Could we have a brief one-on-one this week? If there are circumstances I should know about — health, family, transport — I want to support you on those rather than just see the numbers stack up.`
-    : `Could you let me know what's been happening on these days? If there's a fix we can put in place together — schedule change, transport, whatever — I'd rather we sort it out now than have this become a formal record.`;
+    ? `Could we have a brief one-on-one this week? If there are circumstances I should know about - health, family, transport - I want to support you on those rather than just see the numbers stack up.`
+    : `Could you let me know what's been happening on these days? If there's a fix we can put in place together - schedule change, transport, whatever - I'd rather we sort it out now than have this become a formal record.`;
 
   const bodyPlain = [
     greeting,
@@ -185,7 +185,7 @@ function CoachingPreviewModal({ payload, staffName, onClose }) {
         <div className="px-5 sm:px-6 py-4 sticky top-0 z-10 rounded-t-2xl flex items-start justify-between gap-3"
              style={{ background: 'linear-gradient(135deg, #2D5F3F 0%, #1F4530 100%)', color: '#fff' }}>
           <div>
-            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">— COACHING EMAIL</div>
+            <div className="text-[10px] tracking-[0.25em] opacity-80 mb-1">COACHING EMAIL</div>
             <h2 className="text-xl font-serif">Friendly check-in · {staffName}</h2>
           </div>
           <button onClick={onClose}
@@ -197,8 +197,8 @@ function CoachingPreviewModal({ payload, staffName, onClose }) {
 
         <div className="px-5 sm:px-6 py-3 border-b text-xs space-y-1"
              style={{ borderColor: 'var(--border-soft, #E8E5D8)', background: '#FBFAF6' }}>
-          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '—'}</div>
-          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '—'}</div>
+          <div><strong className="opacity-60 inline-block w-14">To:</strong> {payload.to || '-'}</div>
+          <div><strong className="opacity-60 inline-block w-14">Cc:</strong> {payload.cc || '-'}</div>
           <div><strong className="opacity-60 inline-block w-14">Subject:</strong> {payload.subject}</div>
         </div>
 
@@ -517,7 +517,7 @@ export default function TeamAttendanceCard({ me, directReports = [] }) {
                             {fmtMonth(m.ym).slice(0, 3).toUpperCase()} {m.ym.slice(2,4)}
                           </div>
                           <div style={{ color: c.fg, fontSize: 13, fontWeight: 700 }}>
-                            {m.deduction === 0 ? '—' : `-${m.deduction}`}
+                            {m.deduction === 0 ? '-' : `-${m.deduction}`}
                           </div>
                           <div style={{ color: '#0A0A0A', opacity: 0.55, fontSize: 9 }}>
                             {m.count} incident{m.count === 1 ? '' : 's'}

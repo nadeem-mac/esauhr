@@ -258,7 +258,7 @@ function buildStages(row, stage, ctx = {}) {
   let safeStage = stage;
   if (!KNOWN_STAGES.has(stage)) {
     if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[PermissionTimeline] Unknown stage value:', stage, '— rendering as pending_manager');
+      console.warn('[PermissionTimeline] Unknown stage value:', stage, 'rendering as pending_manager');
     }
     safeStage = 'pending_manager';
   }
@@ -277,7 +277,7 @@ function buildStages(row, stage, ctx = {}) {
           {
             id: 'manager',
             label: 'Pending manager approval',
-            detail: 'Awaiting your direct manager — this is the final step.',
+            detail: 'Awaiting your direct manager - this is the final step.',
             state: 'current',
           },
           {
@@ -300,7 +300,7 @@ function buildStages(row, stage, ctx = {}) {
           {
             id: 'final',
             label: 'Application closed',
-            detail: 'Rejected — see the decision note above.',
+            detail: 'Rejected - see the decision note above.',
             state: 'rejected',
           },
         ];
@@ -336,7 +336,7 @@ function buildStages(row, stage, ctx = {}) {
           {
             id: 'hr',
             label: 'Pending HR approval',
-            detail: 'Awaiting Bashaier (HR) — this is the final step.',
+            detail: 'Awaiting Bashaier (HR) - this is the final step.',
             state: 'current',
           },
           {
@@ -358,7 +358,7 @@ function buildStages(row, stage, ctx = {}) {
           {
             id: 'final',
             label: 'Application closed',
-            detail: 'Rejected — see the decision note above.',
+            detail: 'Rejected - see the decision note above.',
             state: 'rejected',
           },
         ];
@@ -424,7 +424,7 @@ function buildStages(row, stage, ctx = {}) {
         {
           id: 'final',
           label: 'Application closed',
-          detail: 'Rejected — see note above. Speak to your manager / HR if you need to discuss.',
+          detail: 'Rejected - see note above. Speak to your manager / HR if you need to discuss.',
           state: 'rejected',
         },
       ];
@@ -473,7 +473,7 @@ function buildStages(row, stage, ctx = {}) {
         {
           id: 'final',
           label: 'Application closed',
-          detail: 'Rejected — see note above. Speak to your manager / HR if you need to discuss.',
+          detail: 'Rejected - see note above. Speak to your manager / HR if you need to discuss.',
           state: 'rejected',
         },
       ];
