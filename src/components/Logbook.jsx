@@ -53,7 +53,6 @@ import { calculateRequestDays, calculateBalance, fmtDate } from '../lib/leaveLog
 import { generateLogbookPdfBlob } from '../lib/leaveApplicationPdf.js';
 import { generateVacationFormBlob, buildEmailDraft, downloadBlob } from '../lib/vacationForm.js';
 import LeaveApprovedModal from './LeaveApprovedModal.jsx';
-import PasteEntryCard from './PasteEntryCard.jsx';
 import LogbookPermissionEntry from './LogbookPermissionEntry.jsx';
 import LogbookRejoiningEntry from './LogbookRejoiningEntry.jsx';
 import LeaveHistoryImportCard from './LeaveHistoryImportCard.jsx';
@@ -559,12 +558,6 @@ export default function Logbook({ me, employees = [], leaveTypes = [], onSaved }
           </button>
         ))}
       </div>
-
-      {/* Paste staff email — follows the Leave / Permission / Rejoining
-          switch above; staff reply to HR's template, HR pastes it here. */}
-      {['leave', 'permission', 'rejoining'].includes(mode) && (
-        <PasteEntryCard me={me} employees={employees} leaveTypes={leaveTypes} mode={mode} onSaved={onSaved} />
-      )}
 
       {mode === 'permission' && (
         <LogbookPermissionEntry me={me} employees={employees} onSaved={onSaved} />
