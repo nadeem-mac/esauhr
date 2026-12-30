@@ -442,17 +442,27 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
         if (mode === 'new') {
           const subIds = p.cover && empById[p.cover] ? [p.cover] : [];
           const reason = `Manual entry · email received ${today} · ${p.reason}${p.contact ? ' · Contact during leave: ' + p.contact : ''}`;
+          // Sick leave waits for the Sehhaty certificate, exactly like a
+          // sick request the manager has approved: stage
+          // 'pending_certificate', status 'pending', no HR decision yet.
+          // It then shows in the certificate queue and reminders, and
+          // Bashaier closes it when she verifies the certificate.
+          const sick = p.lt.id === 'sick';
           const row = {
             employee_id: emp.id, leave_type_id: p.lt.id, start_date: p.from, end_date: p.to, days: p.days,
-            is_half_day: p.half || null, reason, stage: 'approved', status: 'approved',
-            requested_at: now, manager_decided_at: now, hr_decided_at: now,
-            manager_decided_by: emp.manager_id || null, hr_decided_by: me?.id || null,
+            is_half_day: p.half || null, reason,
+            stage: sick ? 'pending_certificate' : 'approved', status: sick ? 'pending' : 'approved',
+            requested_at: now, manager_decided_at: now, hr_decided_at: sick ? null : now,
+            manager_decided_by: emp.manager_id || null, hr_decided_by: sick ? null : (me?.id || null),
+            ...(sick ? { sick_declared_at: now, sick_declared_via: 'hr_on_behalf' } : {}),
             substitute_ids: subIds, substitute_decisions: Object.fromEntries(subIds.map(s => [s, { decision: 'accepted', at: now }])),
             requested_by: me?.id || null,
           };
           const created = await directPost(table, row, { timeoutMs: 12000 });
           id = (Array.isArray(created) ? created[0] : created)?.id;
-          expect = { start_date: p.from, end_date: p.to, days: p.days, status: 'approved', leave_type_id: p.lt.id };
+          expect = sick
+            ? { start_date: p.from, end_date: p.to, days: p.days, stage: 'pending_certificate', leave_type_id: p.lt.id }
+            : { start_date: p.from, end_date: p.to, days: p.days, status: 'approved', leave_type_id: p.lt.id };
         } else if (mode === 'change') {
           const was = `${fmt(target.start_date)} to ${fmt(target.end_date)}, ${target.days} day(s)`;
           const patch = {
@@ -529,7 +539,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
       setResult({
         ok: allOk, kind: tab, record: rec, checks,
         text: allOk
-          ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
+          ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${rec?.stage === 'pending_certificate' ? ' Sick leave is waiting for the Sehhaty certificate and now shows in the certificate queue.' : ''}${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
           : 'Saved, but some values read back differently. Check this record in the Logbook before sending the form.',
       });
       if (allOk) { setText(''); try { onSaved?.(); } catch {} }
@@ -641,6 +651,11 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           )}
 
           {parsed.warnings.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
+          {tab === 'leave' && parsed.lt?.id === 'sick' && mode === 'new' && (
+            <div className="mt-2 text-xs rounded p-2" style={{ background: '#EFF6FF', color: '#1E3A8A' }}>
+              Sick leave is saved as waiting for the Sehhaty certificate. It joins the certificate queue and reminders, and is closed when the certificate is verified.
+            </div>
+          )}
           {notices.map((w, i) => <div key={'n' + i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
           {blockers.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FEF2F2', color: '#7F1D1D' }}>{w}</div>)}
 
