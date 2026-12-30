@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Download, Search } from 'lucide-react';
 import { calculateBalance, displayBalance, isActiveEmployee, LOCATION_LABELS } from '../lib/leaveLogic.js';
-import { DEPT_NAMES } from '../lib/formCore.js';
 
 // Management (MGT) is not part of this report (Nadeem 30 Dec 2026).
 const EXCLUDED = new Set(['062789', 'H298143']); // John Ho, James Q.J. Liu
@@ -127,11 +126,11 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
         views: [{ state: 'frozen', ySplit: 6 }],
         pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
           margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 }, printTitlesRow: '6:6' },
-        headerFooter: { oddFooter: `&L&8Evergreen Shipping Agency Saudi Co. (L.L.C) · HR&R&8Page &P of &N` },
+        headerFooter: { oddFooter: `&L&8Evergreen Shipping Agency Saudi Co. (L.L.C), HR Department&R&8Page &P of &N` },
       });
       const GREEN = 'FF1F4530', LIGHT = 'FFE6F0EA', BAND = 'FFF3EEE3', INK = 'FF1F1B16', RED = 'FFB42318';
       const cols = [
-        { h: 'PSN', k: 'id', w: 10 }, { h: 'Name', k: 'name', w: 38 }, { h: 'Department', k: 'deptName', w: 18 },
+        { h: 'PSN', k: 'id', w: 10 }, { h: 'Name', k: 'name', w: 38 }, { h: 'Dept', k: 'deptName', w: 12 },
         { h: `Entitlement ${year}`, k: 'entitlement', w: 12, n: true }, { h: `Carried from ${year - 1}`, k: 'carried', w: 12, n: true },
         { h: 'Annual taken', k: 'annualTaken', w: 11, n: true },
         ...otherTypes.map(t => ({ h: `${t.name.replace(/ leave$/i, '')} taken`, k: 'type:' + t.id, w: 11, n: true })),
@@ -150,12 +149,12 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
           ws.addImage(img, { tl: { col: 0.15, row: 0.15 }, ext: { width: 54, height: 54 } });
         }
       } catch { /* logo is optional */ }
-      const filt = [dept === 'ALL' ? 'All departments' : (DEPT_NAMES[dept] || dept), loc === 'ALL' ? 'All locations' : (LOCATION_LABELS[loc] || loc)].join(' · ');
-      const now = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      const today = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric' });
+      const filters = [dept !== 'ALL' ? `Department: ${dept}` : '', loc !== 'ALL' ? `Location: ${LOCATION_LABELS[loc] || loc}` : ''].filter(Boolean).join(', ');
       const title = [
         ['Evergreen Shipping Agency Saudi Co. (L.L.C)', 15, true],
         [`Annual Leave Report ${year}`, 13, true],
-        [`${filt} · ${rows.length} staff · Prepared ${now}`, 9, false],
+        [`As of ${today}${filters ? `, ${filters}` : ''}`, 10, false],
       ];
       title.forEach(([text, size, bold], i) => {
         const r = ws.getRow(i + 1);
@@ -180,7 +179,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       hr.height = 30;
 
       const thin = { style: 'thin', color: { argb: 'FFE3DCCD' } };
-      const valOf = (r, k) => k === 'deptName' ? (DEPT_NAMES[r.dept] || r.dept || '')
+      const valOf = (r, k) => k === 'deptName' ? (r.dept || '')
         : k === 'remark' ? remarkOf(r)
         : k.startsWith('type:') ? (r.byType[k.slice(5)] || 0) : r[k];
       const sumRow = (list) => {
@@ -203,7 +202,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       const byLoc = new Map();
       rows.forEach(r => { const k = r.loc || '-'; if (!byLoc.has(k)) byLoc.set(k, []); byLoc.get(k).push(r); });
       for (const [lk, list] of byLoc) {
-        const band = ws.addRow([`${(LOCATION_LABELS[lk] || lk).toUpperCase()}  ·  ${list.length} staff`]);
+        const band = ws.addRow([`${LOCATION_LABELS[lk] || lk} (${list.length})`]);
         ws.mergeCells(band.number, 1, band.number, last);
         band.getCell(1).font = { bold: true, color: { argb: GREEN }, size: 10 };
         band.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BAND } };
@@ -225,10 +224,10 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
 
       ws.addRow([]);
       [
-        'Notes',
-        `Balance ${year} = entitlement + carried from ${year - 1} - annual leave taken. Leave taken before the portal is included in Annual taken.`,
-        `Carry to ${year + 1}: "Approved" = recorded by HR. "Subject to approval" = the remaining balance, not yet approved. Blank = nothing to carry.`,
-        'Negative balances (in red) are leave taken beyond the entitlement.',
+        'Notes:',
+        `1. Balance ${year} = entitlement + carry forward from ${year - 1} - annual leave taken.`,
+        `2. Carry to ${year + 1}: Approved = confirmed by HR. Subject to approval = not yet confirmed.`,
+        '3. Figures in red are negative balances.',
       ].forEach((t, i) => {
         const row = ws.addRow([t]);
         ws.mergeCells(row.number, 1, row.number, last);
@@ -278,10 +277,9 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
         </div>
 
         <p className="text-xs mb-3" style={ink}>
-          {rows.length} staff · Annual balance uses the same rule as every other screen.
-          {negatives > 0 && <> · <b style={{ color: '#B42318' }}>{negatives} below zero</b></>}
-          {noRecord > 0 && <> · {noRecord} without an HR record for {year}</>}
-          {' '}· Sorted by location, department, balance, then carry forward.
+          {rows.length} staff
+          {negatives > 0 && <>, <b style={{ color: '#B42318' }}>{negatives} with a negative balance</b></>}
+          {noRecord > 0 && <>, {noRecord} not yet confirmed by HR for {year}</>}
         </p>
 
         <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--border-soft)' }}>

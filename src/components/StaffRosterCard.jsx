@@ -99,34 +99,59 @@ export default function StaffRosterCard({ employees = [], me }) {
 
       // Shared sheet builder — used for both ACTIVE and INACTIVE.
       const addRosterSheet = (sheetName, grp, { titleLabel, totalWord, accent, tab }) => {
-        const ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 4 }] });
+        const ws = wb.addWorksheet(sheetName, {
+          views: [{ state: 'frozen', ySplit: 5 }],
+          pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '5:5',
+            margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 } },
+          headerFooter: { oddFooter: '&L&8Evergreen Shipping Agency Saudi Co. (L.L.C), HR Department&R&8Page &P of &N' },
+        });
         ws.properties.tabColor = { argb: tab };
         // Baby-pink header (black text) = Bashaier's signature on what she exports.
         const hPink = me?.id === 'H94830';
         const accentC = hPink ? 'FFF7C5D0' : accent;
         const accentFg = hPink ? 'FF0A0A0A' : 'FFFFFFFF';
 
-        // Title
+        // Plain company header (Nadeem 30 Dec 2026: must read like a normal
+        // company document). Row 1 company, row 2 report name and date,
+        // row 3 headcount with Saudi / Non-Saudi share, row 4 spacer.
+        const pct = (n) => (grp.total ? `${((n / grp.total) * 100).toFixed(1)}%` : '0%');
         ws.mergeCells(1, 1, 1, NCOL);
         const t = ws.getCell(1, 1);
-        t.value = titleLabel;
-        t.font = { bold: true, size: 14, color: { argb: accentFg } };
-        t.alignment = { horizontal: 'center', vertical: 'middle' };
-        t.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accentC } };
-        ws.getRow(1).height = 26;
+        t.value = 'Evergreen Shipping Agency Saudi Co. (L.L.C)';
+        t.font = { bold: true, size: 14, color: { argb: 'FF0F4C2A' } };
+        t.alignment = { horizontal: 'left', vertical: 'middle' };
+        ws.getRow(1).height = 22;
 
-        // Summary
         ws.mergeCells(2, 1, 2, NCOL);
-        const sm = ws.getCell(2, 1);
-        sm.value = `Total ${totalWord}: ${grp.total}    |    Saudi: ${grp.saudiCount} (F ${grp.saudiF} / M ${grp.saudiM})    |    Non-Saudi: ${grp.nonSaudiCount} (F ${grp.nonF} / M ${grp.nonM})`;
-        sm.font = { bold: true, size: 11, color: { argb: 'FF1F1B16' } };
-        sm.alignment = { horizontal: 'center' };
-        sm.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
-        ws.getRow(2).height = 20;
-        ws.getRow(3).height = 6; // spacer
+        const st = ws.getCell(2, 1);
+        st.value = titleLabel;
+        st.font = { bold: true, size: 11, color: { argb: 'FF1F1B16' } };
+        ws.getRow(2).height = 18;
 
-        // Column header (row 4 — frozen)
-        const hr = ws.getRow(4);
+        const summary = [
+          ['Total staff', String(grp.total)],
+          ['Saudi', `${grp.saudiCount} (${pct(grp.saudiCount)})`],
+          ['Non-Saudi', `${grp.nonSaudiCount} (${pct(grp.nonSaudiCount)})`],
+        ];
+        // Three merged boxes across the sheet: A-C, D-F, G-J
+        const spans = [[1, 3], [4, 6], [7, NCOL]];
+        summary.forEach(([label, val], i) => {
+          const [c1, c2] = spans[i];
+          ws.mergeCells(3, c1, 3, c2);
+          const c = ws.getCell(3, c1);
+          c.value = { richText: [
+            { text: `${label}: `, font: { size: 11, color: { argb: 'FF1F1B16' } } },
+            { text: val, font: { size: 11, bold: true, color: { argb: 'FF1F1B16' } } },
+          ] };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
+          c.border = border;
+        });
+        ws.getRow(3).height = 18;
+        ws.getRow(4).height = 6; // spacer
+
+        // Column header (row 5, frozen)
+        const hr = ws.getRow(5);
         HEADERS.forEach((h, i) => {
           const c = hr.getCell(i + 1);
           c.value = h;
@@ -137,7 +162,7 @@ export default function StaffRosterCard({ employees = [], me }) {
         });
         hr.height = 20;
 
-        let r = 5; let seq = 0;
+        let r = 6; let seq = 0;
         const sectionBand = (label, fill) => {
           ws.mergeCells(r, 1, r, NCOL);
           const c = ws.getCell(r, 1);
@@ -182,10 +207,10 @@ export default function StaffRosterCard({ employees = [], me }) {
           c.alignment = { horizontal: 'left' };
           r += 1;
         } else {
-          sectionBand(`SAUDI NATIONALS  (${grp.saudiCount})`, GREEN);
+          sectionBand(`Saudi (${grp.saudiCount})`, GREEN);
           for (const b of grp.saudi) { genderBand(`${b.gender} (${b.list.length})`, GREEN_LT); writeRows(b.list); }
           r += 1;
-          sectionBand(`NON-SAUDI  (${grp.nonSaudiCount})`, AMBER);
+          sectionBand(`Non-Saudi (${grp.nonSaudiCount})`, AMBER);
           for (const b of grp.nonSaudi) { genderBand(`${b.gender} (${b.list.length})`, AMBER_LT); writeRows(b.list); }
         }
 
@@ -195,11 +220,11 @@ export default function StaffRosterCard({ employees = [], me }) {
 
       const today = fmtDate(new Date());
       addRosterSheet('ACTIVE', groups, {
-        titleLabel: `ESAU Staff Roster - ACTIVE · Nationality & Gender   ·   ${today}`,
+        titleLabel: `Staff List as of ${today}`,
         totalWord: 'active', accent: GREEN, tab: GREEN,
       });
       addRosterSheet('INACTIVE', inactiveGroups, {
-        titleLabel: `ESAU Staff Roster - INACTIVE (deactivated / departed)   ·   ${today}`,
+        titleLabel: `Former Staff as of ${today}`,
         totalWord: 'inactive', accent: GREY, tab: GREY,
       });
 
