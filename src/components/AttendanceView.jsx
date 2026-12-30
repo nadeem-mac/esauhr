@@ -613,7 +613,7 @@ function buildAssignedShiftsBlock(shifts, violationDate, divider) {
       monthLabel = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     }
   } catch { /* ignore */ }
-  return 'Your shifts for ' + monthLabel + ', as set by your line manager:\n\n'
+  return 'Your shifts for ' + monthLabel + ':\n\n'
     + lines.join('\n') + '\n\n';
 }
 
@@ -676,7 +676,7 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
     ? 'Your line manager set this shift (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
+      + ', and you acknowledged it.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -697,8 +697,8 @@ function lateEmailContent({ employee, dateLong, punchInStr, minutesLate, schedul
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
-        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
+        ? 'No shift was set for you on this day, so it was checked against office hours. If you had a shift, please ask your line manager to fix the schedule.\n\n'
+        : 'Your shift times for this month are not in the system yet, so this day was checked against office hours. Please ask your line manager to enter them and we will recheck.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
@@ -768,7 +768,7 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
     ? 'Your line manager set this shift (end ' + endStr12h + (isNightShiftEnd ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
+      + ', and you acknowledged it.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -789,8 +789,8 @@ function earlyLeaveEmailContent({ employee, dateLong, punchOutStr, scheduledEnd,
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
-        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
+        ? 'No shift was set for you on this day, so it was checked against office hours. If you had a shift, please ask your line manager to fix the schedule.\n\n'
+        : 'Your shift times for this month are not in the system yet, so this day was checked against office hours. Please ask your line manager to enter them and we will recheck.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
@@ -882,7 +882,7 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
           ? ' (' + startStr12h + ' to ' + endStr12h + ((isNightShiftStart || isNightShiftEnd) ? ', overnight' : '') + ')'
           : '')
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
+      + ', and you acknowledged it.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -903,8 +903,8 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
-        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
+        ? 'No shift was set for you on this day, so it was checked against office hours. If you had a shift, please ask your line manager to fix the schedule.\n\n'
+        : 'Your shift times for this month are not in the system yet, so this day was checked against office hours. Please ask your line manager to enter them and we will recheck.\n\n')
     : '';
 
   // Shift context line — reinforces in the opening paragraph that
@@ -934,20 +934,18 @@ function missedPunchEmailContent({ employee, dateLong, missingType, isCustomShif
   // path, but the framing makes clear this is a more serious flag
   // than a routine missed-punch correction.
   const opener = isShiftAbsence
-    ? 'Our attendance record for ' + dateLong + ' shows no shift-IN or shift-OUT punch for the ' + (scheduleLabel || 'shift') + ' your manager assigned you. There is no leave or permission on file for that day, so it has been recorded as an unexcused absence.'
-    : 'Our attendance record for ' + dateLong + ' shows ' + missingPhrase + ' is missing from the time card. Until it is corrected, that day is incomplete and cannot go through payroll.';
+    ? 'There is no punch in or out for your ' + (scheduleLabel || 'shift') + ' on ' + dateLong + ', and no leave or permission on file, so this is recorded as an absence.'
+    : 'Your time card for ' + dateLong + ' is missing ' + missingPhrase + ', so that day cannot go through payroll yet.';
   const closer = isShiftAbsence
-    ? 'If you did work this shift and the machine did not record your punches, please speak to your manager (copied here) within two working days so we can correct it. If your manager does not confirm it in time, it stays on your record as an unexcused absence and may affect your evaluation and pay.'
-    : 'Please share ' + actualTimesPhrase + ' for ' + dateLong + ' with your manager (copied here). Your manager then needs to reply confirming the times within two working days, and we will update your record. Without that confirmation, the day stays incomplete on your record.';
+    ? 'If you worked this shift and the machine missed your punches, please ask your manager (copied) to confirm within two working days. Otherwise it stays as an absence.'
+    : 'Please send ' + actualTimesPhrase + ' to your manager (copied), who needs to confirm them within two working days so we can update your record.';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    opener + shiftContext + '\n\n' +
+    opener + '\n\n' +
     assignmentPara +
     noAssignmentNote +
-    buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'A quick reminder of the ESAU attendance policy:\n\n' +
-    policyBullets.join('\n') + '\n\n' +
     closer + '\n\n' +
+    buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
     HR_SIGNATURE;
   return { subject, body };
 }
@@ -1025,7 +1023,7 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
     ? 'Your line manager set this shift (start ' + startStr12h + (isNightShiftStart ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
+      + ', and you acknowledged it.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -1046,18 +1044,18 @@ function lateEmailContentTemp({ employee, dateLong, punchInStr, minutesLate, sch
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
-        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
+        ? 'No shift was set for you on this day, so it was checked against office hours. If you had a shift, please ask your line manager to fix the schedule.\n\n'
+        : 'Your shift times for this month are not in the system yet, so this day was checked against office hours. Please ask your line manager to enter them and we will recheck.\n\n')
     : '';
+  const startShown = isCustomShift ? startStr12h : '8:00 AM';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchInStr + '. That is ' + minutesLate + ' minutes after your ' + (isCustomShift ? startStr12h : '8:00 AM') + ' start time, and there is no approved permission on file, so it has been recorded as a late arrival.' + shiftContext + '\n\n' +
+    'You punched in' + (isCustomShift ? ' for your shift' : '') + ' at ' + punchInStr + ' on ' + dateLong + ', ' + minutesLate + ' minutes after the ' + startShown + ' start. There is no permission on file, so this is recorded as late.\n\n' +
     assignmentPara +
     noAssignmentNote +
+    'Any arrival after ' + startShown + ' counts as late. You have 3 permissions a month, up to 1 hour each, for late or early.\n\n' +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'A quick reminder of the ESAU attendance policy:\n\n' +
-    policyBullets.join('\n') + '\n\n' +
-    'If there was a valid reason, such as a medical or official matter, please reply to this email within two working days with the details so we can note it on your record. Your line manager is copied and may be asked about it.\n\n' +
+    'If there was a valid reason, please reply within two working days with the details. Your line manager is copied.\n\n' +
     HR_SIGNATURE;
   return { subject, body };
 }
@@ -1100,7 +1098,7 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
   const assignmentPara = (isCustomShift && (managerName || assignedBy))
     ? 'Your line manager set this shift (end ' + endStr12h + (isNightShiftEnd ? ', overnight' : '') + ')'
       + (assignedAt ? ' on ' + new Date(assignedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
-      + ' in the ESAU HR Portal, and your acknowledgment of it is on file.\n\n'
+      + ', and you acknowledged it.\n\n'
     : '';
 
   // No-assignment clarifier — only fires when the staff is on the
@@ -1121,18 +1119,17 @@ function earlyLeaveEmailContentTemp({ employee, dateLong, punchOutStr, scheduled
   const hasAnyMonthShifts = Array.isArray(assignedShifts) && assignedShifts.length > 0;
   const noAssignmentNote = (staffHasShifts && !isCustomShift)
     ? (hasAnyMonthShifts
-        ? 'You are on the shift roster this month (your shifts are listed below), but no shift was set for ' + dateLong + ', so this day was checked against normal office hours. If you were meant to have a shift that day, please ask your line manager to correct the schedule.\n\n'
-        : 'You are listed as shift staff this month, but your line manager has not entered your shift dates and times yet, so we cannot check your punches against your real shift hours. Please ask your line manager to enter your schedule, and we will recheck your attendance after that.\n\n')
+        ? 'No shift was set for you on this day, so it was checked against office hours. If you had a shift, please ask your line manager to fix the schedule.\n\n'
+        : 'Your shift times for this month are not in the system yet, so this day was checked against office hours. Please ask your line manager to enter them and we will recheck.\n\n')
     : '';
   const body =
     'Dear ' + greetName + ',\n\n' +
-    'Our attendance record for ' + dateLong + ' shows your ' + punchPhrase + ' at ' + punchOutStr + '. That is ' + minutesEarly + ' minutes before your ' + endStr12h + (isCustomShift ? ' shift end' : ' finishing time') + ', and there is no approved permission on file, so it has been recorded as an early departure.' + shiftContext + '\n\n' +
+    'You punched out' + (isCustomShift ? ' from your shift' : '') + ' at ' + punchOutStr + ' on ' + dateLong + ', ' + minutesEarly + ' minutes before the ' + endStr12h + ' finish. There is no permission on file, so this is recorded as an early departure.\n\n' +
     assignmentPara +
     noAssignmentNote +
+    'Leaving before ' + endStr12h + ' counts as early. You have 3 permissions a month, up to 1 hour each, for late or early.\n\n' +
     buildAssignedShiftsBlock(assignedShifts, violationDate, divider) +
-    'A quick reminder of the ESAU attendance policy:\n\n' +
-    policyBullets.join('\n') + '\n\n' +
-    'If there was a valid reason for leaving early, such as a medical or official matter, please reply to this email within two working days with the details so we can note it on your record. Your line manager is copied and may be asked about it.\n\n' +
+    'If there was a valid reason, please reply within two working days with the details. Your line manager is copied.\n\n' +
     HR_SIGNATURE;
   return { subject, body };
 }
