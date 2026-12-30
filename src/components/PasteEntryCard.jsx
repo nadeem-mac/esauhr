@@ -165,8 +165,11 @@ async function downloadFormPdf(kind, rec, empMap, leaveTypes = []) {
   downloadBlob(blob, `${name}.pdf`);
 }
 
-export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) {
-  const [tab, setTab] = useState('leave');
+export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved }) {
+  // In the Logbook the parent's Leave / Permission / Rejoining switch
+  // drives the tab (forcedMode) and the card's own tab buttons are hidden.
+  const [ownTab, setTab] = useState('leave');
+  const tab = forcedMode || ownTab;
   const [text, setText] = useState('');
   const [holidays, setHolidays] = useState([]);
   const [existing, setExisting] = useState([]);     // matching records for change/cancel
@@ -175,6 +178,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);       // { ok, text, checks:[], record, kind }
   const [copied, setCopied] = useState(false);
+  useEffect(() => { setText(''); setResult(null); }, [forcedMode]);
 
   const empById = useMemo(() => Object.fromEntries(employees.map(e => [String(e.id).toUpperCase(), e])), [employees]);
   const empMap = useMemo(() => Object.fromEntries(employees.map(e => [e.id, e])), [employees]);
@@ -416,7 +420,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
           ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
           : 'Saved, but some values read back differently. Check this record in the Logbook before sending the form.',
       });
-      if (allOk) setText('');
+      if (allOk) { setText(''); try { onSaved?.(); } catch {} }
     } catch (e) {
       setResult({ ok: false, text: 'Not saved: ' + (e?.message || e), checks: [] });
     } finally { setBusy(false); }
@@ -466,7 +470,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
       </div>
 
       <div className="flex gap-2 mt-3 flex-wrap">
-        {Object.entries(TEMPLATES).map(([id, t]) => (
+        {!forcedMode && Object.entries(TEMPLATES).map(([id, t]) => (
           <button key={id} type="button" onClick={() => { setTab(id); setText(''); setResult(null); }}
             className="px-4 py-1.5 rounded-full text-sm border"
             style={tab === id ? { background: '#0F4C2A', color: '#fff', borderColor: '#0F4C2A', fontWeight: 600 } : { borderColor: 'var(--border-soft)' }}>
