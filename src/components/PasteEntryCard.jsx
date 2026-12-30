@@ -117,9 +117,11 @@ function readLines(text) {
   const out = [];
   for (const raw of String(text || '').split(/\r?\n/)) {
     const line = raw.replace(/^[\s>*•\-]+/, '').trim();
-    const m = line.match(/^([^:]{2,70}):\s*(.*)$/);
+    // Label, optional "(hint)" that may itself contain a colon such as
+    // (HH:MM), then the colon and the value.
+    const m = line.match(/^([^:(]{2,70}?)\s*(?:\([^)]*\))?\s*:\s*(.*)$/);
     if (!m) continue;
-    const key = m[1].replace(/\(.*?\)/g, '').trim().toLowerCase();
+    const key = m[1].trim().toLowerCase();
     out.push([key, m[2].trim()]);
   }
   return out;
