@@ -7,7 +7,8 @@
 // On ok the script deletes the response from Google, so no Iqama stays there.
 //
 // Env vars (Netlify → Site configuration → Environment variables):
-//   SUPABASE_SERVICE_ROLE_KEY  service role key (Supabase → Settings → API).
+//   SUPABASE_SERVICE_ROLE_KEY  Supabase secret key (sb_secret_...) or the legacy
+//                              service_role key (Supabase → Settings → API Keys).
 //                              Needed because the table has no insert policy
 //                              and employees' Iqama must be read server side.
 //   FORM_INTAKE_SECRET         any long random text; the same value goes in
@@ -19,11 +20,12 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const SECRET       = process.env.FORM_INTAKE_SECRET || '';
 
-const H = () => ({
-  apikey: SERVICE_KEY,
-  Authorization: 'Bearer ' + SERVICE_KEY,
-  'Content-Type': 'application/json',
-});
+// New Supabase secret keys (sb_secret_...) go in the apikey header only;
+// they are not JWTs, so they must not be sent as a Bearer token. The
+// legacy service_role key (a JWT) uses both headers.
+const H = () => (SERVICE_KEY.startsWith('sb_secret_')
+  ? { apikey: SERVICE_KEY, 'Content-Type': 'application/json' }
+  : { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'Content-Type': 'application/json' });
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json' },
