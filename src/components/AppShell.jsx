@@ -1005,7 +1005,7 @@ export default function AppShell({ session, me, onRefreshMe }) {
                          style={{ fontSize: 11, color: '#993556', maxWidth: 340, lineHeight: 1.3,
                                   direction: bashaierMsg.lang === 'ar' ? 'rtl' : 'ltr',
                                   fontFamily: bashaierMsg.lang === 'ar' ? '"Segoe UI", "Tahoma", Georgia, serif' : 'inherit' }}>
-                      "{bashaierMsg.text}" 🧚
+                      "{bashaierMsg.text}" 🦋
                     </div>
                   )}
                 </>

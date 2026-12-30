@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import CuteButterfly from './CuteButterfly.jsx';
 
 // =============================================================================
 // BashaierWatermark
 //
-// Whimsical flying fairy shown ONLY for Bashaier (H94830). The 🧚 emoji
-// swirls across the page every so often — wings fluttering — leaving a dense
+// Whimsical flying butterfly shown ONLY for Bashaier (H94830). It replaced
+// the 🧚 fairy in Dec 2026 (Nadeem's pick). It swirls across the page every so often — wings fluttering — leaving a dense
 // weaving trail of twinkling stars. Decorative only: fixed, pointer-events
 // off, disabled under reduced-motion.
 // =============================================================================
@@ -106,9 +107,8 @@ export default function BashaierWatermark() {
         }
         .bw-flap {
           display: inline-block;
-          font-size: 132px; line-height: 1;
+          line-height: 0;
           filter: drop-shadow(0 5px 12px rgba(153,53,86,0.35));
-          animation: bwFlap 0.28s ease-in-out infinite;
         }
         .bw-star {
           position: fixed;
@@ -125,7 +125,7 @@ export default function BashaierWatermark() {
         </span>
       ))}
 
-      <span className="bw-pixie"><span className="bw-flap">🧚‍♀️</span></span>
+      <span className="bw-pixie"><span className="bw-flap"><CuteButterfly size={110} flapMs={260} face={false} /></span></span>
     </div>
   );
 }

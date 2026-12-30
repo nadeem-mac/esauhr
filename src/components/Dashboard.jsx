@@ -63,6 +63,7 @@ const DCell = ({ children, left, strong, danger, top }) => (
 const DEPT_DOT = { CSD: '#1D4ED8', LOG: '#047857', BIZ: '#D97706', FIN: '#6D28D9', SUP: '#C2410C', MGT: '#0F4C2A' };
 
 import HrLandingCard from './HrLandingCard.jsx';
+import BashaierHero from './BashaierHero.jsx';
 import QuickActionsCard from './QuickActionsCard.jsx';
 import PendingSubstitutionsCard from './PendingSubstitutionsCard.jsx';
 import MyApplicationsCard from './MyApplicationsCard.jsx';
@@ -670,6 +671,15 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
           captions) — admin Nadeem sees the existing minimal strip
           below. Nadeem 2026-05-17. */}
       {bashaierMode && (
+        <BashaierHero
+          pendingCount={pending.length}
+          outTodayCount={onLeaveToday.length}
+          onGoToReviews={onGoToReviews || onGoToRequests}
+        />
+      )}
+
+      {bashaierMode && (
+        <div id="hr-landing-card">
         <HrLandingCard
           me={me}
           employees={employees}
@@ -679,6 +689,7 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
           onGoToReviews={onGoToReviews || onGoToRequests}
           onGoToAttendance={() => { /* parent doesn't wire this yet; safe no-op until they do */ }}
         />
+        </div>
       )}
 
       {/* AT A GLANCE — secondary counts + org chart + headcount, full width.
