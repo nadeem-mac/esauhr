@@ -89,7 +89,11 @@ const MARGIN_X  = 14;     // 14mm side margins (readability/safe zone)
 const MARGIN_T  = 5;
 // Paper mode (print-and-sign copies): rows and gaps grow by ROW_K so the
 // form fills the A4 page. 1 = the normal approved layout.
-let ROW_K = 1;      // 5mm top margin — minimum for printer-safe
+let ROW_K = 1;
+// True while a paper copy renders: signature cells drop the pre-printed
+// footers (Submitted / Approved / Pending) so staff sign and date by hand.
+let PAPER = false;
+                          // (MARGIN_T) 5mm top margin — minimum for printer-safe
                           // unprintable-area, but otherwise full bleed.
                           // Nadeem 2026-05-10: 'when the print is given
                           // make sure the full page is used' — was 14mm,
@@ -323,6 +327,7 @@ export async function generateVacationFormPdfBlob({
   return y;
   };
 
+  PAPER = paper;
   let k = 1;
   if (paper) {
     // Largest stretch that still ends above the bottom margin.
@@ -335,6 +340,7 @@ export async function generateVacationFormPdfBlob({
   }
   renderBody(pdf, k);
   ROW_K = 1;
+  PAPER = false;
 
   // 8) GENERATED stamp — rotated 90° along the right edge of the page
   // per Nadeem 2026-05-10. Reads bottom-to-top, sits in the margin
@@ -599,11 +605,11 @@ function drawSignatureGrid(pdf, startY, { employee, request, manager, hrApprover
 
   const cols = [
     { title: 'Employee', name: employee?.name || '-',
-      footer: request.requested_at ? `Submitted ${fmtStampCompact(request.requested_at)}` : '' },
+      footer: PAPER ? '' : request.requested_at ? `Submitted ${fmtStampCompact(request.requested_at)}` : '' },
     { title: 'Department Manager', name: manager?.name || '-',
-      footer: request.manager_decided_at ? `Approved ${fmtStampCompact(request.manager_decided_at)}` : 'Pending' },
+      footer: PAPER ? '' : request.manager_decided_at ? `Approved ${fmtStampCompact(request.manager_decided_at)}` : 'Pending' },
     { title: 'ESAU HR (SUP)', name: hrApprover?.name || HR_DEFAULT,
-      footer: request.hr_decided_at ? `Approved ${fmtStampCompact(request.hr_decided_at)}` : 'Pending' },
+      footer: PAPER ? '' : request.hr_decided_at ? `Approved ${fmtStampCompact(request.hr_decided_at)}` : 'Pending' },
     { title: 'ESAU Management', name: CEO_NAME,
       footer: CEO_TITLE_EN },
   ];

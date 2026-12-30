@@ -326,17 +326,17 @@ export async function generateRejoiningReportPdfBlob({
     {
       label:    'EMPLOYEE',
       name:     employee.name || '',
-      subtitle: submittedIso ? `Submitted ${submittedStamp}` : 'Signature & Date',
+      subtitle: paper ? '' : submittedIso ? `Submitted ${submittedStamp}` : 'Signature & Date',
     },
     {
       label:    'DEPT MGR',
       name:     managerName,
-      subtitle: approvals.manager_approved_at ? `Approved ${managerApprovedAt}` : 'Approve & Date',
+      subtitle: paper ? '' : approvals.manager_approved_at ? `Approved ${managerApprovedAt}` : 'Approve & Date',
     },
     {
       label:    'ESAU SUP',
       name:     hrName || HR_DEFAULT,
-      subtitle: approvals.hr_approved_at ? `Approved ${hrApprovedAt}` : 'Process & Stamp',
+      subtitle: paper ? '' : approvals.hr_approved_at ? `Approved ${hrApprovedAt}` : 'Process & Stamp',
     },
     {
       label:    'ESAU MGT',

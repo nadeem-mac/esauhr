@@ -24,7 +24,7 @@ import {
 const PERMISSION_POLICY = [
   'Each employee is entitled to a maximum of 3 permissions per calendar month (late arrival or early departure combined).',
   'Each individual permission must not exceed 60 minutes under any circumstance.',
-  'Permission must be requested at least 24 hours in advance whenever possible (planned). Urgent (<24h) permissions require the manager\'s prior verbal approval and immediate written follow-up.',
+  'Request permission at least 24 hours ahead. If urgent, get your manager\'s verbal approval first and follow up in writing.',
   'Repeated or excess permissions may result in disciplinary action under company policy.',
   'It is the employee\'s responsibility to arrange replacement coverage where their absence affects operations.',
 ];
@@ -163,9 +163,9 @@ export async function generatePermissionRequestPdfBlob({
   const sigH = 35.4;
   const sigY = PAGE_H - MARGIN_T - sigH;
   drawSignatures(pdf, sigY, [
-    { label: 'EMPLOYEE',          name: employee.name || '',     subtitle: 'Signature & Date' },
-    { label: 'DEPARTMENT HEAD',   name: manager?.name || '',     subtitle: 'Approve & Date' },
-    { label: 'ESAU HR',           name: hrName,                  subtitle: 'Process & Stamp' },
+    { label: 'EMPLOYEE',          name: employee.name || '',     subtitle: paper ? '' : 'Signature & Date' },
+    { label: 'DEPARTMENT HEAD',   name: manager?.name || '',     subtitle: paper ? '' : 'Approve & Date' },
+    { label: 'ESAU HR',           name: hrName,                  subtitle: paper ? '' : 'Process & Stamp' },
     { label: 'MANAGEMENT',        name: CEO_NAME,                subtitle: CEO_TITLE_EN },
   ]);
 
