@@ -222,19 +222,22 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       }
       writeTotals('Grand total', sumRow(rows), LIGHT);
 
-      ws.addRow([]);
-      [
-        'Notes:',
-        `1. Balance ${year} = entitlement + carry forward from ${year - 1} - annual leave taken.`,
-        `2. Carry to ${year + 1}: Approved = confirmed by HR. Subject to approval = not yet confirmed.`,
-        '3. Figures in red are negative balances.',
-      ].forEach((t, i) => {
-        const row = ws.addRow([t]);
-        ws.mergeCells(row.number, 1, row.number, last);
-        row.getCell(1).font = { size: 9, bold: i === 0, color: { argb: INK } };
-        row.getCell(1).alignment = { wrapText: true, vertical: 'top' };
-      });
       ws.autoFilter = { from: { row: 6, column: 1 }, to: { row: 6, column: last } };
+
+      // Fit each column to its text: widest value in the column (data rows
+      // and totals), or the longest word of the header, plus padding.
+      cols.forEach((c, i) => {
+        let w = Math.max(...c.h.split(' ').map(x => x.length));
+        ws.getColumn(i + 1).eachCell({ includeEmpty: false }, (cell, rn) => {
+          if (rn <= 6) return; // title rows and header
+          if (cell.isMerged && cell.master !== cell) return;
+          if (cell.isMerged) return; // band / subtotal labels span several columns
+          const v = cell.value;
+          const txt = typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(1)) : String(v ?? '');
+          w = Math.max(w, txt.length);
+        });
+        ws.getColumn(i + 1).width = Math.min(48, w + (c.n ? 3 : 2));
+      });
 
       const out = await wb.xlsx.writeBuffer();
       const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
