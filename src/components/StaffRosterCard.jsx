@@ -14,7 +14,7 @@
 import React, { useMemo, useState } from 'react';
 import { FileSpreadsheet, Loader2, Users } from 'lucide-react';
 import ExcelJS from 'exceljs';
-import { isActiveEmployee } from '../lib/leaveLogic.js';
+import { isActiveEmployee, LOCATION_LABELS } from '../lib/leaveLogic.js';
 
 const fmtDate = (d) => {
   if (!d) return '';
@@ -94,7 +94,7 @@ export default function StaffRosterCard({ employees = [], me }) {
       const HEADERS = ['#', 'Employee name', 'PSN', 'Nationality', 'Gender', 'Department', 'Location', 'Joined', 'Email', 'Status'];
       const NCOL = HEADERS.length;
 
-      const GREEN = 'FF0F4C2A', GREEN_LT = 'FFDCFCE7', AMBER = 'FFD97706', AMBER_LT = 'FFFEF3C7', GREY = 'FF6B7280';
+      const GREEN = 'FF0F4C2A', GREY = 'FF6B7280';
       const border = { top: { style: 'thin', color: { argb: 'FFE5E7EB' } }, bottom: { style: 'thin', color: { argb: 'FFE5E7EB' } }, left: { style: 'thin', color: { argb: 'FFE5E7EB' } }, right: { style: 'thin', color: { argb: 'FFE5E7EB' } } };
 
       // Shared sheet builder — used for both ACTIVE and INACTIVE.
@@ -119,13 +119,14 @@ export default function StaffRosterCard({ employees = [], me }) {
         const t = ws.getCell(1, 1);
         t.value = 'Evergreen Shipping Agency Saudi Co. (L.L.C)';
         t.font = { bold: true, size: 14, color: { argb: 'FF0F4C2A' } };
-        t.alignment = { horizontal: 'left', vertical: 'middle' };
+        t.alignment = { horizontal: 'center', vertical: 'middle' };
         ws.getRow(1).height = 22;
 
         ws.mergeCells(2, 1, 2, NCOL);
         const st = ws.getCell(2, 1);
         st.value = titleLabel;
         st.font = { bold: true, size: 11, color: { argb: 'FF1F1B16' } };
+        st.alignment = { horizontal: 'center', vertical: 'middle' };
         ws.getRow(2).height = 18;
 
         const summary = [
@@ -173,15 +174,6 @@ export default function StaffRosterCard({ employees = [], me }) {
           ws.getRow(r).height = 18;
           r += 1;
         };
-        const genderBand = (label, fill) => {
-          ws.mergeCells(r, 1, r, NCOL);
-          const c = ws.getCell(r, 1);
-          c.value = label;
-          c.font = { bold: true, size: 10, color: { argb: 'FF1F1B16' } };
-          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
-          c.alignment = { horizontal: 'left' };
-          r += 1;
-        };
         const writeRows = (list) => {
           for (const e of list) {
             seq += 1;
@@ -207,11 +199,19 @@ export default function StaffRosterCard({ employees = [], me }) {
           c.alignment = { horizontal: 'left' };
           r += 1;
         } else {
-          sectionBand(`Saudi (${grp.saudiCount})`, GREEN);
-          for (const b of grp.saudi) { genderBand(`${b.gender} (${b.list.length})`, GREEN_LT); writeRows(b.list); }
-          r += 1;
-          sectionBand(`Non-Saudi (${grp.nonSaudiCount})`, AMBER);
-          for (const b of grp.nonSaudi) { genderBand(`${b.gender} (${b.list.length})`, AMBER_LT); writeRows(b.list); }
+          // Sorted by location, then department, then name (A to Z), with a
+          // band per location (Nadeem 30 Dec 2026). Nationality stays as a
+          // column and the Saudi / Non-Saudi share is in the header.
+          const everyone = [...grp.saudi, ...grp.nonSaudi].flatMap(b => b.list)
+            .sort((a, b) => String(a.location || '').localeCompare(String(b.location || ''))
+              || String(a.department || '').localeCompare(String(b.department || ''))
+              || String(a.name || '').localeCompare(String(b.name || '')));
+          const byLoc = new Map();
+          everyone.forEach(e => { const k = e.location || '-'; if (!byLoc.has(k)) byLoc.set(k, []); byLoc.get(k).push(e); });
+          for (const [loc, list] of byLoc) {
+            sectionBand(`${LOCATION_LABELS[loc] || loc} (${list.length})`, accent);
+            writeRows(list);
+          }
         }
 
         const widths = [5, 34, 9, 14, 11, 14, 12, 13, 38, 11];
