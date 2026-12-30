@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Inbox, ShieldCheck, ShieldAlert, X, Mail } from 'lucide-react';
 import { directGet, directPatch, supabase } from '../supabaseClient.js';
-import PasteEntryCard from './PasteEntryCard.jsx';
+import PasteEntryCard, { backDatedReason } from './PasteEntryCard.jsx';
 import { logAction } from '../lib/audit.js';
 
 // =============================================================================
@@ -50,6 +50,13 @@ const ago = (iso) => {
 function answersToText(a = {}) {
   return Object.entries(a).filter(([, v]) => v != null && String(v).trim() !== '')
     .map(([k, v]) => `${k}: ${String(v).replace(/\s*\n\s*/g, ' ')}`).join('\n');
+}
+
+// Back dated check on the raw answers (same rule the save uses).
+function backDatedOf(sub) {
+  const a = sub.answers || {};
+  if (sub.kind === 'rejoining' || /cancel/i.test(a['Request'] || '')) return '';
+  return backDatedReason(sub.kind, { from: a['From date'], date: a['Date'], tFrom: (a['From time'] || '').slice(0, 5) }, sub.created_at);
 }
 
 function summary(sub) {
@@ -236,6 +243,7 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
       <div className="space-y-2">
         {rows.map(sub => {
           const emp = sub.employee_id ? empMap[sub.employee_id] : null;
+          const back = backDatedOf(sub);
           return (
             <div key={sub.id} className="rounded-lg border p-3 sfr-live" style={{ borderColor: '#F1CFDB', background: '#fff' }}>
               <div className="flex flex-wrap items-center gap-2">
@@ -245,16 +253,20 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
                 <span className="ml-auto text-xs" style={{ color: '#1F1B16' }}>{ago(sub.created_at)}</span>
               </div>
               <div className="text-sm mt-1" style={{ color: '#1F1B16' }}>{summary(sub)}</div>
+              {back && <div className="text-xs mt-1" style={{ color: '#B42318' }}>{back}</div>}
               <div className="flex flex-wrap items-center gap-2 mt-2">
+                {back && (
+                  <span className="text-xs font-semibold rounded px-2 py-0.5" style={{ background: '#FEE4E2', color: '#B42318' }}>Back dated</span>
+                )}
                 {sub.verified
                   ? <span className="text-xs inline-flex items-center gap-1" style={{ color: '#065F46' }}><ShieldCheck size={13} /> PSN and Iqama checked</span>
                   : <span className="text-xs inline-flex items-center gap-1" style={{ color: '#9F1239' }}><ShieldAlert size={13} /> PSN or Iqama did not match. Confirm with the staff before saving.</span>}
                 <div className="ml-auto flex gap-2">
-                  <button type="button" onClick={() => { setRejecting(sub.id); setNote(''); }}
+                  <button type="button" onClick={() => { setRejecting(sub.id); setNote(back ? 'Back dated requests cannot be accepted. Please send your request before the date.' : ''); }}
                     className="text-xs rounded-md px-3 py-1.5 border" style={{ borderColor: 'var(--border-soft)', color: '#1F1B16' }}>Reject</button>
-                  <button type="button" onClick={() => { setOpen(sub); setMsg(''); }} disabled={!emp}
-                    title={emp ? '' : 'This PSN is not in the staff records'}
-                    className="text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50 sfr-btn" style={{ background: '#D4537E' }}>Review and approve</button>
+                  <button type="button" onClick={() => { setOpen(sub); setMsg(''); }} disabled={!emp || !!back}
+                    title={back ? 'Back dated requests cannot be approved. Reject it instead.' : emp ? '' : 'This PSN is not in the staff records'}
+                    className={'text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50' + (back ? '' : ' sfr-btn')} style={{ background: back ? '#9CA3AF' : '#D4537E' }}>Review and approve</button>
                 </div>
               </div>
               {rejecting === sub.id && (

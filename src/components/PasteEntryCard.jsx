@@ -191,6 +191,22 @@ async function downloadFormPdf(kind, rec, empMap) {
   downloadBlob(blob, `${name}.pdf`);
 }
 
+// Riyadh calendar date and HH:MM for an ISO time.
+const riyadhDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const riyadhTime = (iso) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hour12: false });
+
+// Returns a message if the request starts before it was received, else ''.
+// Leave may start the same day it is requested; a permission must start
+// after the moment it is requested.
+export function backDatedReason(kind, p, receivedIso) {
+  const rDate = riyadhDate(receivedIso), rTime = riyadhTime(receivedIso);
+  if (kind === 'leave' && p.from && p.from < rDate)
+    return `Back dated: the leave starts ${fmt(p.from)}, before the request was received on ${fmt(rDate)}. Back dated leave cannot be applied.`;
+  if (kind === 'permission' && p.date && (p.date < rDate || (p.date === rDate && p.tFrom && p.tFrom < rTime)))
+    return `Back dated: the permission starts ${fmt(p.date)} ${p.tFrom || ''}, before the request was received on ${fmt(rDate)} ${rTime}. Back dated permissions cannot be applied.`;
+  return '';
+}
+
 // Reason text saved on the record and printed on the PDF.
 //   Online form (receivedOnline = submission time): "REASON · Received online 30 Dec 2026, 22:21"
 //   Email pasted by HR:                            "Manual entry · email received 30 Dec 2026 · REASON"
@@ -450,6 +466,14 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
     if (tab === 'rejoining' && !target) blockers.push('No approved leave covering that start date was found for this staff.');
     if (mode !== 'cancel') blockers.push(...conflicts);
   }
+  // Back dated requests (Nadeem 30 Dec 2026: staff cannot apply back dated
+  // leave or permissions). Measured against when the request reached HR:
+  //   online form → the submission time (hard stop)
+  //   email pasted by HR → today (warning only; HR may be logging an
+  //   older email it already agreed)
+  const backDated = parsed && !parsed.errors.length && mode !== 'cancel' && tab !== 'rejoining'
+    ? backDatedReason(tab, parsed, receivedOnline || new Date().toISOString()) : '';
+  if (backDated && receivedOnline) blockers.push(backDated);
 
   // ── Save, then verify by re-reading from the database ────────────
   async function save() {
@@ -672,6 +696,11 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           )}
 
           {parsed.warnings.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
+          {backDated && !receivedOnline && (
+            <div className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>
+              {backDated.replace(/cannot be applied\.$/, 'is not allowed for staff. Save only if HR has agreed it.')}
+            </div>
+          )}
           {tab === 'leave' && parsed.lt?.id === 'sick' && mode === 'new' && (
             <div className="mt-2 text-xs rounded p-2" style={{ background: '#EFF6FF', color: '#1E3A8A' }}>
               Sick leave is saved as waiting for the Sehhaty certificate. It joins the certificate queue and reminders, and is closed when the certificate is verified.
