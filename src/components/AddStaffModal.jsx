@@ -63,12 +63,15 @@ export default function AddStaffModal({ employees = [], onClose, onSaved }) {
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));
   const touch = (k) => setTouched(t => ({ ...t, [k]: true }));
 
-  // Managers = active staff who already manage someone, plus anyone with a
-  // manager-level designation. Falls back to all active staff if empty.
+  // Line managers = active staff who already have at least one ACTIVE
+  // direct report. A manager-level job title alone is not enough (e.g. an
+  // Assistant Manager with no team must not appear). Falls back to all
+  // active staff only if no one qualifies.
   const managers = useMemo(() => {
-    const active = employees.filter(e => (e.employment_status || 'active') === 'active');
-    const mgrIds = new Set(employees.map(e => e.manager_id).filter(Boolean));
-    let list = active.filter(e => mgrIds.has(e.id) || /manager/i.test(e.designation || ''));
+    const isActive = (e) => (e.employment_status || 'active') === 'active';
+    const active = employees.filter(isActive);
+    const mgrIds = new Set(active.map(e => e.manager_id).filter(Boolean));
+    let list = active.filter(e => mgrIds.has(e.id));
     if (list.length === 0) list = active;
     return list.sort((a, b) => a.name.localeCompare(b.name));
   }, [employees]);
