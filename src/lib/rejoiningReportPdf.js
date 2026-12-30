@@ -143,15 +143,16 @@ function drawRejoiningTitle(pdf, y, leaveTypeLabel) {
   drawText(pdf, titleText, PAGE_W / 2, y + 7, {
     size: 22, color: C.brand, style: 'bold', align: 'center',
   });
-  drawText(pdf, subTitle, PAGE_W / 2, y + 13.5, {
+  // Subtitle sits clear of the underline (it used to touch it).
+  drawText(pdf, subTitle, PAGE_W / 2, y + 15.5, {
     size: 12, color: C.copper, style: 'italic', align: 'center',
   });
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(22);
   const tw = pdf.getTextWidth(titleText);
-  drawLine(pdf, (PAGE_W - tw) / 2, y + 10.5, (PAGE_W + tw) / 2, y + 10.5,
+  drawLine(pdf, (PAGE_W - tw) / 2, y + 9.5, (PAGE_W + tw) / 2, y + 9.5,
     { color: C.brand, width: 0.5 });
-  return y + 16;
+  return y + 18;
 }
 
 function drawToFromLine(pdf, y, employeeName) {
