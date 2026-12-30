@@ -3,9 +3,7 @@ import { ClipboardPaste, Copy, Loader2, CheckCircle2, AlertCircle, FileDown, Rot
 import { directGet, directPost, directPatch } from '../supabaseClient.js';
 import { calculateRequestDays, calculateBalance } from '../lib/leaveLogic.js';
 import { checkExceeds, PERMISSION_TYPES } from '../lib/permissionLogic.js';
-import { downloadVacationFormForRequest } from '../lib/vacationForm.js';
-import { downloadPermissionLetter } from '../lib/permissionLetter.js';
-import { downloadRejoiningReportForRequest } from '../lib/rejoiningReport.js';
+import { downloadBlob } from '../lib/vacationForm.js';
 import { logAction } from '../lib/audit.js';
 
 // =============================================================================
@@ -131,6 +129,49 @@ function pick(lines, ...tests) {
   // the reply never wins over the filled-in lines at the top.
   for (const [k, v] of lines) if (v && tests.some(t => (t instanceof RegExp ? t.test(k) : k === t))) return v;
   return '';
+}
+
+// Builds the signed-copy form as a PDF (so the staff member cannot edit
+// it) and saves it as "<PSN> <NAME>.pdf". Uses the same PDF generators as
+// the approval pop-ups (vacation form, permission letter, rejoining report).
+async function downloadFormPdf(kind, rec, empMap) {
+  const emp = empMap[rec.employee_id];
+  if (!emp) throw new Error('Staff record not found');
+  const manager = empMap[rec.manager_decided_by] || (emp.manager_id ? empMap[emp.manager_id] : null);
+  const hrApprover = empMap[rec.hr_decided_by] || null;
+  const position = { designation: emp.designation, department: emp.department, location: emp.location };
+  let blob;
+  if (kind === 'leave') {
+    const { generateVacationFormPdfBlob } = await import('../lib/vacationFormPdf.js');
+    const substitutes = (rec.substitute_ids || []).map(id => empMap[id]).filter(Boolean);
+    blob = await generateVacationFormPdfBlob({ request: rec, employee: emp, manager, hrApprover, substitutes });
+  } else if (kind === 'permission') {
+    const { generatePermissionRequestPdfBlob } = await import('../lib/permissionRequestPdf.js');
+    blob = await generatePermissionRequestPdfBlob({
+      request: rec, employee: emp, position,
+      permission: {
+        type: rec.type, date: rec.permission_date, from_time: rec.time_from, to_time: rec.time_to,
+        duration_min: rec.hours != null ? Math.round(Number(rec.hours) * 60) : null,
+        urgency: 'planned', reason_details: rec.reason,
+      },
+      manager, hrName: hrApprover?.name,
+    });
+  } else {
+    const { generateRejoiningReportPdfBlob } = await import('../lib/rejoiningReportPdf.js');
+    const rMgr = empMap[rec.return_manager_decided_by] || manager;
+    const rHr = empMap[rec.return_hr_decided_by] || hrApprover;
+    blob = await generateRejoiningReportPdfBlob({
+      request: rec, employee: emp, position,
+      approvals: {
+        manager_approved_at: rec.return_manager_decided_at || rec.manager_decided_at,
+        hr_approved_at: rec.return_hr_decided_at || rec.hr_decided_at,
+        manager_name: rMgr?.name, hr_name: rHr?.name,
+      },
+      manager: rMgr, hrName: rHr?.name,
+    });
+  }
+  const name = `${emp.id} ${String(emp.name || '').trim()}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  downloadBlob(blob, `${name}.pdf`);
 }
 
 export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) {
@@ -375,9 +416,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
       } catch {}
       if (allOk && mode !== 'cancel') {
         try {
-          if (tab === 'leave') await downloadVacationFormForRequest(rec, empMap);
-          else if (tab === 'permission') await downloadPermissionLetter({ employee: emp, manager: emp.manager_id ? empMap[emp.manager_id] : null, hrApprover: me, request: rec, manual: true });
-          else await downloadRejoiningReportForRequest(rec, empMap, true);
+          await downloadFormPdf(tab, rec, empMap);
         } catch (e) { checks.push({ k: 'form download', ok: false, want: 'downloaded', got: e?.message || 'failed' }); }
       }
       setResult({
@@ -394,11 +433,9 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
 
   async function redownload() {
     if (!result?.record) return;
-    const rec = result.record, emp = empMap[rec.employee_id];
+    const rec = result.record;
     try {
-      if (result.kind === 'leave') await downloadVacationFormForRequest(rec, empMap);
-      else if (result.kind === 'permission') await downloadPermissionLetter({ employee: emp, manager: emp?.manager_id ? empMap[emp.manager_id] : null, hrApprover: me, request: rec, manual: true });
-      else await downloadRejoiningReportForRequest(rec, empMap, true);
+      await downloadFormPdf(result.kind, rec, empMap);
     } catch (e) { setResult(r => ({ ...r, text: 'Download failed: ' + (e?.message || e) })); }
   }
 
