@@ -1,7 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Download, Search } from 'lucide-react';
-import { calculateBalance, displayBalance, isActiveEmployee } from '../lib/leaveLogic.js';
+import { calculateBalance, displayBalance, isActiveEmployee, LOCATION_LABELS } from '../lib/leaveLogic.js';
+import { DEPT_NAMES } from '../lib/formCore.js';
+
+// Management (MGT) is not part of this report (Nadeem 30 Dec 2026).
+const EXCLUDED = new Set(['062789', 'H298143']); // John Ho, James Q.J. Liu
+const isMgt = (e) => EXCLUDED.has(e.id) || String(e.department || '').toUpperCase() === 'MGT';
+
+// Remarks for the carry forward into next year:
+//   HR has recorded it      -> "Approved"
+//   not recorded, above 0   -> "Subject to approval"
+//   zero                    -> blank
+const remarkOf = (r) => (r.carryNext === 0 ? '' : r.carryNextRecorded ? 'Approved' : 'Subject to approval');
 
 // =============================================================================
 // LeaveBalanceReport: one row per staff member for a chosen year
@@ -18,9 +29,10 @@ import { calculateBalance, displayBalance, isActiveEmployee } from '../lib/leave
 //   as a negative adjustment). Other types count approved requests whose
 //   start date falls in the year (same rule as calculateBalance).
 // - "Carry to next year" shows the figure HR has RECORDED for next year
-//   (leave_balances next-year carried_over). When nothing is recorded yet
-//   it shows an estimate (the remaining balance, never below zero) in
-//   italics with "est.", so a recorded number is never confused with a guess.
+//   (leave_balances next-year carried_over), remark "Approved". When nothing
+//   is recorded yet it shows the remaining balance (never below zero) with
+//   the remark "Subject to approval"; zero gets no remark.
+// - Management (John Ho, James Liu, department MGT) is excluded.
 // - "HR record" ticks rows whose balance was set from HR's confirmed sheet.
 // =============================================================================
 
@@ -49,7 +61,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
     return leaveTypes.filter(t => t.id !== 'annual' && used.has(t.id));
   }, [requests, leaveTypes, year]);
 
-  const staff = useMemo(() => employees.filter(isActiveEmployee), [employees]);
+  const staff = useMemo(() => employees.filter(e => isActiveEmployee(e) && !isMgt(e)), [employees]);
   const depts = useMemo(() => ['ALL', ...Array.from(new Set(staff.map(e => e.department).filter(Boolean))).sort()], [staff]);
   const locs = useMemo(() => ['ALL', ...Array.from(new Set(staff.map(e => e.location).filter(Boolean))).sort()], [staff]);
 
@@ -80,7 +92,13 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
           hrRecord: /HR record/i.test(adj.adjustment_note || ''),
         };
       })
-      .sort((a, b) => (a.dept || '').localeCompare(b.dept || '') || a.name.localeCompare(b.name));
+      // Location, then department, then balance (highest first), then
+      // carry forward days (highest first), then name.
+      .sort((a, b) => (a.loc || '').localeCompare(b.loc || '')
+        || (a.dept || '').localeCompare(b.dept || '')
+        || b.balance - a.balance
+        || b.carryNext - a.carryNext
+        || a.name.localeCompare(b.name));
   }, [staff, dept, loc, search, annualType, balances, requests, year, otherTypes]);
 
   const totals = useMemo(() => {
@@ -95,21 +113,138 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
   const negatives = rows.filter(r => r.balance < 0).length;
   const noRecord = rows.filter(r => !r.hrRecord).length;
 
-  function exportCsv() {
-    const head = ['PSN', 'Name', 'Department', 'Location', `Entitlement ${year}`, `Carried from ${year - 1}`,
-      'Annual taken', ...otherTypes.map(t => `${t.name} taken`), 'Annual pending', `Balance ${year}`,
-      `Carry to ${year + 1}`, `Carry to ${year + 1} status`, 'HR record'];
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [head.map(q).join(',')];
-    rows.forEach(r => lines.push([r.id, r.name, r.dept, r.loc, r.entitlement, r.carried, r.annualTaken,
-      ...otherTypes.map(t => r.byType[t.id] || 0), r.pending, r.balance, r.carryNext,
-      r.carryNextRecorded ? 'Recorded' : 'Estimate', r.hrRecord ? 'Yes' : 'No'].map(q).join(',')));
-    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Leave report ${year}.csv`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  // Polished Excel export: company header + logo, grouped by location
+  // with subtotals, styled header, red negatives, totals, notes, and print
+  // setup (landscape, fit to width, header repeats on every page).
+  const [exporting, setExporting] = useState(false);
+  async function exportXlsx() {
+    setExporting(true);
+    try {
+      const ExcelJS = (await import('exceljs')).default;
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'Evergreen HR';
+      const ws = wb.addWorksheet(`Leave ${year}`, {
+        views: [{ state: 'frozen', ySplit: 6 }],
+        pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+          margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 }, printTitlesRow: '6:6' },
+        headerFooter: { oddFooter: `&L&8Evergreen Shipping Agency Saudi Co. (L.L.C) · HR&R&8Page &P of &N` },
+      });
+      const GREEN = 'FF1F4530', LIGHT = 'FFE6F0EA', BAND = 'FFF3EEE3', INK = 'FF1F1B16', RED = 'FFB42318';
+      const cols = [
+        { h: 'PSN', k: 'id', w: 10 }, { h: 'Name', k: 'name', w: 38 }, { h: 'Department', k: 'deptName', w: 18 },
+        { h: `Entitlement ${year}`, k: 'entitlement', w: 12, n: true }, { h: `Carried from ${year - 1}`, k: 'carried', w: 12, n: true },
+        { h: 'Annual taken', k: 'annualTaken', w: 11, n: true },
+        ...otherTypes.map(t => ({ h: `${t.name.replace(/ leave$/i, '')} taken`, k: 'type:' + t.id, w: 11, n: true })),
+        { h: 'Pending', k: 'pending', w: 9, n: true }, { h: `Balance ${year}`, k: 'balance', w: 11, n: true },
+        { h: `Carry to ${year + 1}`, k: 'carryNext', w: 11, n: true }, { h: 'Remarks', k: 'remark', w: 20 },
+      ];
+      const last = cols.length;
+      ws.columns = cols.map(c => ({ width: c.w }));
+
+      // Header block (rows 1 to 4) with logo
+      try {
+        const res = await fetch('/evergreen-mark.png');
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          const img = wb.addImage({ buffer: buf, extension: 'png' });
+          ws.addImage(img, { tl: { col: 0.15, row: 0.15 }, ext: { width: 54, height: 54 } });
+        }
+      } catch { /* logo is optional */ }
+      const filt = [dept === 'ALL' ? 'All departments' : (DEPT_NAMES[dept] || dept), loc === 'ALL' ? 'All locations' : (LOCATION_LABELS[loc] || loc)].join(' · ');
+      const now = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      const title = [
+        ['Evergreen Shipping Agency Saudi Co. (L.L.C)', 15, true],
+        [`Annual Leave Report ${year}`, 13, true],
+        [`${filt} · ${rows.length} staff · Prepared ${now}`, 9, false],
+      ];
+      title.forEach(([text, size, bold], i) => {
+        const r = ws.getRow(i + 1);
+        ws.mergeCells(i + 1, 2, i + 1, last);
+        r.getCell(2).value = text;
+        r.getCell(2).font = { size, bold, color: { argb: i === 0 ? GREEN : INK } };
+        r.height = i === 0 ? 22 : 18;
+      });
+      ws.getRow(4).height = 8;
+      ws.getRow(5).height = 4;
+
+      // Column header (row 6)
+      const hr = ws.getRow(6);
+      cols.forEach((c, i) => {
+        const cell = hr.getCell(i + 1);
+        cell.value = c.h;
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GREEN } };
+        cell.alignment = { vertical: 'middle', horizontal: c.n ? 'center' : 'left', wrapText: true };
+        cell.border = { top: { style: 'thin', color: { argb: GREEN } }, bottom: { style: 'thin', color: { argb: GREEN } } };
+      });
+      hr.height = 30;
+
+      const thin = { style: 'thin', color: { argb: 'FFE3DCCD' } };
+      const valOf = (r, k) => k === 'deptName' ? (DEPT_NAMES[r.dept] || r.dept || '')
+        : k === 'remark' ? remarkOf(r)
+        : k.startsWith('type:') ? (r.byType[k.slice(5)] || 0) : r[k];
+      const sumRow = (list) => {
+        const o = { entitlement: 0, carried: 0, annualTaken: 0, pending: 0, balance: 0, carryNext: 0, byType: {} };
+        list.forEach(r => { ['entitlement', 'carried', 'annualTaken', 'pending', 'balance', 'carryNext'].forEach(k => { o[k] += r[k]; });
+          otherTypes.forEach(t => { o.byType[t.id] = (o.byType[t.id] || 0) + (r.byType[t.id] || 0); }); });
+        return o;
+      };
+      const writeTotals = (label, o, fill) => {
+        const row = ws.addRow(cols.map((c, i) => i === 0 ? label : c.n ? r2(c.k.startsWith('type:') ? o.byType[c.k.slice(5)] || 0 : o[c.k]) : ''));
+        row.eachCell((cell, i) => {
+          cell.font = { bold: true, color: { argb: INK }, size: 10 };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+          cell.border = { top: { style: 'thin', color: { argb: GREEN } } };
+          if (cols[i - 1]?.n) { cell.numFmt = '0.0;[Red]-0.0;0'; cell.alignment = { horizontal: 'center' }; }
+        });
+        ws.mergeCells(row.number, 1, row.number, 3);
+      };
+
+      const byLoc = new Map();
+      rows.forEach(r => { const k = r.loc || '-'; if (!byLoc.has(k)) byLoc.set(k, []); byLoc.get(k).push(r); });
+      for (const [lk, list] of byLoc) {
+        const band = ws.addRow([`${(LOCATION_LABELS[lk] || lk).toUpperCase()}  ·  ${list.length} staff`]);
+        ws.mergeCells(band.number, 1, band.number, last);
+        band.getCell(1).font = { bold: true, color: { argb: GREEN }, size: 10 };
+        band.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BAND } };
+        band.height = 18;
+        list.forEach(r => {
+          const row = ws.addRow(cols.map(c => valOf(r, c.k)));
+          row.eachCell({ includeEmpty: true }, (cell, i) => {
+            const c = cols[i - 1];
+            cell.font = { size: 10, color: { argb: INK } };
+            cell.border = { bottom: thin };
+            if (c?.n) { cell.numFmt = (c.k === 'balance' || c.k === 'carryNext') ? '0.0;[Red]-0.0;0' : '0.0;[Red]-0.0;"-"'; cell.alignment = { horizontal: 'center' }; }
+            if (c?.k === 'balance') { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; cell.font = { size: 10, bold: true, color: { argb: r.balance < 0 ? RED : 'FF14532D' } }; }
+            if (c?.k === 'remark' && cell.value === 'Subject to approval') cell.font = { size: 10, italic: true, color: { argb: INK } };
+          });
+        });
+        if (byLoc.size > 1) writeTotals(`Subtotal ${LOCATION_LABELS[lk] || lk}`, sumRow(list), BAND);
+      }
+      writeTotals('Grand total', sumRow(rows), LIGHT);
+
+      ws.addRow([]);
+      [
+        'Notes',
+        `Balance ${year} = entitlement + carried from ${year - 1} - annual leave taken. Leave taken before the portal is included in Annual taken.`,
+        `Carry to ${year + 1}: "Approved" = recorded by HR. "Subject to approval" = the remaining balance, not yet approved. Blank = nothing to carry.`,
+        'Negative balances (in red) are leave taken beyond the entitlement.',
+      ].forEach((t, i) => {
+        const row = ws.addRow([t]);
+        ws.mergeCells(row.number, 1, row.number, last);
+        row.getCell(1).font = { size: 9, bold: i === 0, color: { argb: INK } };
+        row.getCell(1).alignment = { wrapText: true, vertical: 'top' };
+      });
+      ws.autoFilter = { from: { row: 6, column: 1 }, to: { row: 6, column: last } };
+
+      const out = await wb.xlsx.writeBuffer();
+      const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Annual Leave Report ${year}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } finally { setExporting(false); }
   }
 
   const th = 'px-2 py-2 text-[11px] font-semibold text-right whitespace-nowrap';
@@ -136,8 +271,8 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Name or PSN"
               className="text-sm rounded-md border pl-7 pr-2 py-1" style={{ borderColor: 'var(--border-soft)' }} />
           </div>
-          <button type="button" onClick={exportCsv} className="ml-auto inline-flex items-center gap-1.5 text-sm rounded-md px-3 py-1.5 text-white" style={{ background: 'var(--evergreen-500)' }}>
-            <Download size={14} /> Download (Excel)
+          <button type="button" onClick={exportXlsx} disabled={exporting || !rows.length} className="ml-auto inline-flex items-center gap-1.5 text-sm rounded-md px-3 py-1.5 text-white disabled:opacity-60" style={{ background: 'var(--evergreen-500)' }}>
+            <Download size={14} /> {exporting ? 'Preparing...' : 'Download Excel'}
           </button>
           <button type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </div>
@@ -146,7 +281,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
           {rows.length} staff · Annual balance uses the same rule as every other screen.
           {negatives > 0 && <> · <b style={{ color: '#B42318' }}>{negatives} below zero</b></>}
           {noRecord > 0 && <> · {noRecord} without an HR record for {year}</>}
-          {' '}· "est." = not yet recorded by HR, shown as the remaining balance.
+          {' '}· Sorted by location, department, balance, then carry forward.
         </p>
 
         <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--border-soft)' }}>
@@ -163,6 +298,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
                 <th className={th}>Pending</th>
                 <th className={th} style={{ background: '#E6F0EA' }}>Balance {year}</th>
                 <th className={th}>Carry to {year + 1}</th>
+                <th className={th + ' text-left'}>Remarks</th>
                 <th className={th}>HR record</th>
               </tr>
             </thead>
@@ -178,9 +314,8 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
                   {otherTypes.map(t => <td key={t.id} className={td}>{r.byType[t.id] ? fmtN(r.byType[t.id]) : '-'}</td>)}
                   <td className={td}>{r.pending ? fmtN(r.pending) : '-'}</td>
                   <td className={td + ' font-semibold'} style={{ background: '#F4F8F5', color: r.balance < 0 ? '#B42318' : '#14532D' }}>{fmtN(r.balance)}</td>
-                  <td className={td} style={r.carryNextRecorded ? {} : { fontStyle: 'italic' }}>
-                    {fmtN(r.carryNext)}{r.carryNextRecorded ? '' : ' est.'}
-                  </td>
+                  <td className={td}>{fmtN(r.carryNext)}</td>
+                  <td className={td + ' text-left'} style={remarkOf(r) === 'Subject to approval' ? { fontStyle: 'italic' } : {}}>{remarkOf(r)}</td>
                   <td className={td}>{r.hrRecord ? '✓' : ''}</td>
                 </tr>
               ))}
@@ -195,6 +330,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
                 <td className={td}>{fmtN(totals.pending)}</td>
                 <td className={td}>{fmtN(totals.balance)}</td>
                 <td className={td}>{fmtN(totals.carryNext)}</td>
+                <td className={td}></td>
                 <td className={td}></td>
               </tr>
             </tfoot>
