@@ -1,0 +1,14 @@
+# Separate Netlify site for the staff request form.
+# In Netlify set Base directory = staff-form. Nothing here links to the HR portal.
+[build]
+  command   = ""
+  publish   = "public"
+  functions = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"

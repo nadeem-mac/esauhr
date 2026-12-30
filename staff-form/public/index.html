@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff Request | Evergreen Shipping Saudi</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root{--green:#1F6B45;--green-d:#174F34;--ink:#1F1B16;--line:#E3DCCD;--bg:#F4F1EA;--card:#FFFDF7;--red:#B42318;--red-bg:#FEF3F2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+  .head{border-top:8px solid var(--green);display:flex;gap:14px;align-items:center}
+  .head img{width:52px;height:52px}
+  h1{font-size:22px;margin:0}
+  .sub{font-size:14px;margin:2px 0 0}
+  h2{font-size:17px;margin:0 0 12px;color:var(--green-d)}
+  label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+  label .req{color:var(--red)}
+  .hint{font-weight:400;font-size:13px;margin:-2px 0 6px}
+  input[type=text],input[type=tel],input[type=date],input[type=time],select,textarea{
+    width:100%;padding:11px 12px;font:inherit;border:1px solid #CFC6B3;border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:0;border-color:var(--green)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choices{display:flex;flex-wrap:wrap;gap:8px}
+  .choices label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;padding:10px 14px;border:1px solid #CFC6B3;border-radius:8px;background:#fff;cursor:pointer}
+  .choices input{accent-color:var(--green)}
+  .btns{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+  .primary{background:var(--green);color:#fff}
+  .primary:disabled{opacity:.6;cursor:wait}
+  .ghost{background:transparent;color:var(--ink);border:1px solid #CFC6B3}
+  .err{display:none;background:var(--red-bg);color:var(--red);border:1px solid #FDA29B;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:14px}
+  .err.show{display:block}
+  .ok{background:#ECFDF3;border:1px solid #ABEFC6;color:#05603A;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:6px}
+  .hidden{display:none}
+  .done{text-align:center;padding:36px 22px}
+  .done h2{font-size:20px}
+  .foot{text-align:center;font-size:12px;margin-top:18px}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card head">
+    <img src="logo.png" alt="">
+    <div>
+      <h1>Staff Request</h1>
+      <p class="sub">Evergreen Shipping Agency Saudi Co. (L.L.C) · HR</p>
+    </div>
+  </div>
+
+  <!-- Step 1: who you are -->
+  <form id="step1" class="card" novalidate>
+    <h2>Your details</h2>
+    <label for="psn">PSN <span class="req">*</span></label>
+    <p class="hint">Example: H9XXXX</p>
+    <input id="psn" type="text" autocomplete="off" autocapitalize="characters" maxlength="12" required>
+    <label for="iqama">Iqama or National ID number <span class="req">*</span></label>
+    <p class="hint">10 digits. Used only to confirm it is you.</p>
+    <input id="iqama" type="tel" inputmode="numeric" autocomplete="off" maxlength="10" required>
+    <div id="err1" class="err" role="alert"></div>
+    <div class="btns"><span></span><button class="primary" id="next1" type="submit">Next</button></div>
+  </form>
+
+  <!-- Step 2: the request -->
+  <form id="step2" class="hidden" novalidate>
+    <div class="card">
+      <div class="ok" id="hello"></div>
+      <label>Request type <span class="req">*</span></label>
+      <div class="choices" id="kind">
+        <label><input type="radio" name="kind" value="leave"> Leave</label>
+        <label><input type="radio" name="kind" value="permission"> Permission</label>
+        <label><input type="radio" name="kind" value="rejoining"> Rejoining after leave</label>
+      </div>
+    </div>
+
+    <div class="card hidden" data-kind="leave">
+      <h2>Leave</h2>
+      <label>Request <span class="req">*</span></label>
+      <div class="choices">
+        <label><input type="radio" name="l_request" value="New" checked> New</label>
+        <label><input type="radio" name="l_request" value="Change"> Change</label>
+        <label><input type="radio" name="l_request" value="Cancel"> Cancel</label>
+      </div>
+      <label for="l_type">Leave type <span class="req">*</span></label>
+      <select id="l_type" required>
+        <option value="">Choose</option>
+        <option>Annual</option><option>Sick</option><option>Emergency</option><option>Hajj</option>
+        <option>Maternity</option><option>Paternity</option><option>Marriage</option>
+        <option>Bereavement</option><option>Unpaid</option><option>Other</option>
+      </select>
+      <div class="row">
+        <div><label for="l_from">From date <span class="req">*</span></label><input id="l_from" type="date" required></div>
+        <div><label for="l_to">To date <span class="req">*</span></label><input id="l_to" type="date" required></div>
+      </div>
+      <label>Half day <span class="req">*</span></label>
+      <div class="choices">
+        <label><input type="radio" name="l_half" value="No" checked> No</label>
+        <label><input type="radio" name="l_half" value="Yes"> Yes</label>
+      </div>
+      <label for="l_reason">Reason <span class="req">*</span></label>
+      <textarea id="l_reason" maxlength="500" required></textarea>
+      <label for="l_contact">Contact number during leave <span class="req">*</span></label>
+      <input id="l_contact" type="tel" maxlength="20" required>
+      <label for="l_cover">Covering colleague PSN</label>
+      <p class="hint">Optional</p>
+      <input id="l_cover" type="text" maxlength="12" autocapitalize="characters">
+    </div>
+
+    <div class="card hidden" data-kind="permission">
+      <h2>Permission</h2>
+      <label>Request <span class="req">*</span></label>
+      <div class="choices">
+        <label><input type="radio" name="p_request" value="New" checked> New</label>
+        <label><input type="radio" name="p_request" value="Change"> Change</label>
+        <label><input type="radio" name="p_request" value="Cancel"> Cancel</label>
+      </div>
+      <label>Permission type <span class="req">*</span></label>
+      <div class="choices">
+        <label><input type="radio" name="p_type" value="Late arrival"> Late arrival</label>
+        <label><input type="radio" name="p_type" value="Early leaving"> Early leaving</label>
+      </div>
+      <label for="p_date">Date <span class="req">*</span></label>
+      <input id="p_date" type="date" required>
+      <div class="row">
+        <div><label for="p_from">From time <span class="req">*</span></label><input id="p_from" type="time" required></div>
+        <div><label for="p_to">To time <span class="req">*</span></label><input id="p_to" type="time" required></div>
+      </div>
+      <label for="p_reason">Reason <span class="req">*</span></label>
+      <textarea id="p_reason" maxlength="500" required></textarea>
+    </div>
+
+    <div class="card hidden" data-kind="rejoining">
+      <h2>Rejoining after leave</h2>
+      <div class="row">
+        <div><label for="r_start">Leave start date <span class="req">*</span></label><input id="r_start" type="date" required></div>
+        <div><label for="r_back">Date returned to work <span class="req">*</span></label><input id="r_back" type="date" required></div>
+      </div>
+      <label for="r_notes">Notes</label>
+      <p class="hint">Optional</p>
+      <textarea id="r_notes" maxlength="500"></textarea>
+    </div>
+
+    <div class="card">
+      <div id="err2" class="err" role="alert"></div>
+      <div class="btns">
+        <button class="ghost" type="button" id="back">Back</button>
+        <button class="primary" type="submit" id="send">Submit</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="done" class="card done hidden">
+    <h2>Thank you</h2>
+    <p>HR has received your request. You will get the form by email to print, sign and submit to the HR office.</p>
+  </div>
+
+  <p class="foot">For help, contact the HR office.</p>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var who = { psn: '', iqama: '' };
+
+  function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+  function clearErr(el) { el.textContent = ''; el.classList.remove('show'); }
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'unavailable' }; }); })
+      .catch(function () { return { ok: false, error: 'unavailable' }; });
+  }
+
+  // Step 1: check PSN + Iqama before anything else
+  $('step1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('err1'); clearErr(err);
+    var psn = $('psn').value.trim().toUpperCase();
+    var iq = $('iqama').value.replace(/\D/g, '');
+    if (!psn) return showErr(err, 'Please enter your PSN.');
+    if (!/^[12]\d{9}$/.test(iq)) return showErr(err, 'Please enter your 10-digit Iqama or National ID number.');
+    var btn = $('next1'); btn.disabled = true; btn.textContent = 'Checking...';
+    post('/api/check', { psn: psn, iqama: iq }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Next';
+      if (res.ok) {
+        who = { psn: psn, iqama: iq };
+        $('hello').textContent = 'Details confirmed' + (res.firstName ? ', ' + res.firstName : '') + '. Please choose your request.';
+        $('step1').classList.add('hidden'); $('step2').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      } else if (res.error === 'unavailable' || res.error === 'not configured') {
+        showErr(err, 'The form is not available right now. Please try again later or contact the HR office.');
+      } else {
+        showErr(err, 'Information mismatch. The PSN and Iqama or ID number do not match our records. Please check and try again.');
+      }
+    });
+  });
+
+  // Show only the section for the chosen request type
+  $('kind').addEventListener('change', function () {
+    var k = (document.querySelector('input[name=kind]:checked') || {}).value;
+    document.querySelectorAll('[data-kind]').forEach(function (s) { s.classList.toggle('hidden', s.getAttribute('data-kind') !== k); });
+    clearErr($('err2'));
+  });
+
+  $('back').addEventListener('click', function () {
+    $('step2').classList.add('hidden'); $('step1').classList.remove('hidden');
+  });
+
+  function val(id) { return ($(id).value || '').trim(); }
+  function radio(name) { return (document.querySelector('input[name=' + name + ']:checked') || {}).value || ''; }
+
+  function collect(kind) {
+    if (kind === 'leave') return {
+      'Request': radio('l_request'), 'Leave type': val('l_type'), 'From date': val('l_from'), 'To date': val('l_to'),
+      'Half day': radio('l_half'), 'Reason': val('l_reason'), 'Contact number during leave': val('l_contact'),
+      'Covering colleague PSN': val('l_cover').toUpperCase() };
+    if (kind === 'permission') return {
+      'Request': radio('p_request'), 'Permission type': radio('p_type'), 'Date': val('p_date'),
+      'From time': val('p_from'), 'To time': val('p_to'), 'Reason': val('p_reason') };
+    return { 'Leave start date': val('r_start'), 'Date returned to work': val('r_back'), 'Notes': val('r_notes') };
+  }
+
+  function missing(kind, a) {
+    var need = kind === 'leave' ? ['Leave type', 'From date', 'To date', 'Reason', 'Contact number during leave']
+             : kind === 'permission' ? ['Permission type', 'Date', 'From time', 'To time', 'Reason']
+             : ['Leave start date', 'Date returned to work'];
+    var gaps = need.filter(function (k) { return !a[k]; });
+    if (gaps.length) return 'Please fill in: ' + gaps.join(', ') + '.';
+    if (kind === 'leave' && a['To date'] < a['From date']) return 'To date cannot be before From date.';
+    if (kind === 'leave' && a['Half day'] === 'Yes' && a['To date'] !== a['From date']) return 'A half day must start and end on the same date.';
+    if (kind === 'permission' && a['To time'] <= a['From time']) return 'To time must be after From time.';
+    return '';
+  }
+
+  $('step2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('err2'); clearErr(err);
+    var kind = radio('kind');
+    if (!kind) return showErr(err, 'Please choose a request type.');
+    var a = collect(kind);
+    var m = missing(kind, a); if (m) return showErr(err, m);
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending...';
+    post('/api/submit', { psn: who.psn, iqama: who.iqama, kind: kind, answers: a }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Submit';
+      if (res.ok) {
+        who = { psn: '', iqama: '' };
+        $('step2').classList.add('hidden'); $('done').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      } else if (res.error === 'mismatch') {
+        showErr(err, 'Information mismatch. Please go back and check your PSN and Iqama or ID number.');
+      } else {
+        showErr(err, 'Your request could not be sent. Please try again, or contact the HR office.');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
