@@ -13,7 +13,7 @@
 import { designationOf } from './designation.js';
 import {
   newPdf, loadLogoDataUrl, generateQRCode,
-  drawHeader, drawTitle, drawPolicyBullets, drawSignatures, drawGeneratedStamp,
+  drawHeader, drawTitle, drawPolicyBullets, drawSignatures, drawGeneratedStamp, setRowScale,
   drawSectionHeader, drawSingleRow,
   drawText, drawLine, drawRect,
   C, MARGIN_X, MARGIN_T, PAGE_W, PAGE_H, CONTENT_W,
@@ -80,6 +80,7 @@ export async function generatePermissionRequestPdfBlob({
   permission = {},
   manager = {},
   hrName = HR_DEFAULT,
+  paper = false,   // print-and-sign copy: no QR, no stamp, fills A4
 } = {}) {
   const pdf = newPdf();
   const logoUrl = await loadLogoDataUrl();
@@ -87,17 +88,19 @@ export async function generatePermissionRequestPdfBlob({
   // route in App.jsx (permission_requests uses integer ids). Earlier
   // versions encoded the display ref ('PR-XXXXX') which didn't match
   // the route regex, so the QR scan went nowhere.
-  const qrDataUrl = await generateQRCode(`/verify/${request.id}`);
+  const qrDataUrl = paper ? null : await generateQRCode(`/verify/${request.id}`);
 
+  const renderBody = (pdf, k) => {
+  setRowScale(k);
   let y = MARGIN_T;
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix: 'PR' });
-  y += 4;
+  y += 4 * k;
 
   // Title — type-specific so HR can identify the kind at a glance.
   const typeLabel = PERMISSION_TYPES.find(t => t.key === permission.type)?.label;
   const titleText = typeLabel ? `Permission Request - ${typeLabel}` : 'Permission Request';
   y = drawTitle(pdf, y, titleText);
-  y += 4;
+  y += 4 * k;
 
   // EMPLOYEE INFORMATION — single-column rows, one field per line
   y = drawSectionHeader(pdf, y, 'EMPLOYEE INFORMATION');
@@ -114,7 +117,7 @@ export async function generatePermissionRequestPdfBlob({
   y = drawSingleRow(pdf, y, 'Department',  deptLabel);
   y = drawSingleRow(pdf, y, 'Location',    locLabel);
   y = drawSingleRow(pdf, y, 'Reports to',  manager?.name);
-  y += 4;
+  y += 4 * k;
 
   // PERMISSION DETAILS — combined From/To row, separate Date / Duration /
   // Notice rows. Type is in the title so we don't repeat it here.
@@ -132,16 +135,29 @@ export async function generatePermissionRequestPdfBlob({
   y = drawSingleRow(pdf, y, 'Time window', timeWindow);
   y = drawSingleRow(pdf, y, 'Duration',   durationStr, { emphasis: true });
   y = drawSingleRow(pdf, y, 'Notice',     noticeStr);
-  y += 4;
+  y += 4 * k;
 
   // REASON — full-width paragraph row (taller, accommodates longer text)
   y = drawSectionHeader(pdf, y, 'REASON');
   y = drawReasonRow(pdf, y, 'Details', permission.reason_details);
-  y += 4;
+  y += 4 * k;
 
   // POLICY REMINDER — bullets pulled from constant
   y = drawSectionHeader(pdf, y, 'POLICY REMINDER');
   y = drawPolicyBullets(pdf, y, PERMISSION_POLICY);
+
+  return y;
+  };
+  let k = 1;
+  if (paper) {
+    // Largest stretch whose content still ends above the signature block.
+    const limit = PAGE_H - MARGIN_T - 35.4 - 4;
+    let lo = 1, hi = 2.6;
+    for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (renderBody(newPdf(), mid) <= limit) lo = mid; else hi = mid; }
+    k = lo;
+  }
+  renderBody(pdf, k);
+  setRowScale(1);
 
   // Signatures anchored to bottom
   const sigH = 35.4;
@@ -153,7 +169,7 @@ export async function generatePermissionRequestPdfBlob({
     { label: 'MANAGEMENT',        name: CEO_NAME,                subtitle: CEO_TITLE_EN },
   ]);
 
-  drawGeneratedStamp(pdf, hrName);
+  if (!paper) drawGeneratedStamp(pdf, hrName);
   return pdf.output('blob');
 }
 

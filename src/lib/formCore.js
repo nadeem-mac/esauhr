@@ -205,7 +205,7 @@ export function drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix = 'L
 
   const qrSize = 22;
   const qrX = PAGE_W - MARGIN_X - qrSize;
-  const refX = qrX - 50;
+  const refX = qrDataUrl ? qrX - 50 : PAGE_W - MARGIN_X - 30;
   drawText(pdf, 'DATE', refX, y + 5, { size: 7, color: C.muted, style: 'bold' });
   drawText(pdf, fmtDateShort(new Date().toISOString()), refX, y + 10, {
     size: 11, color: C.text, style: 'bold',
@@ -267,21 +267,30 @@ export function drawSectionHeader(pdf, y, text) {
 // including the closing hairline divider. Promoted from
 // permissionRequestPdf.js so every form generator can use the same
 // pattern. Nadeem 2026-05-18.
+// Paper mode (print-and-sign copies) stretches rows so a form fills the
+// A4 page. 1 = the normal approved layout. Set by the generators only
+// while they render a paper copy, then reset to 1.
+let ROW_K = 1;
+export function setRowScale(k) { ROW_K = k > 0 ? k : 1; }
+export function getRowScale() { return ROW_K; }
+
 export function drawSingleRow(pdf, y, label, value, { emphasis = false } = {}) {
   const labelW  = 60;
   const valueW  = CONTENT_W - labelW - 4;
   const wrapped = pdf.splitTextToSize(String(value ?? '-'), valueW);
   const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
-  const rowH = Math.max(6, lineCount * 4 + 1.5);
+  const baseH = Math.max(6, lineCount * 4 + 1.5);
+  const rowH = Math.max(6 * ROW_K, lineCount * 4 + 1.5 * ROW_K);
+  const ty = y + 4.3 + (rowH - baseH) / 2;
   drawLine(pdf, MARGIN_X, y, MARGIN_X + CONTENT_W, y,
     { color: C.border, width: 0.2 });
-  drawText(pdf, label, MARGIN_X + 3, y + 4.3, {
+  drawText(pdf, label, MARGIN_X + 3, ty, {
     size: 9, color: C.muted, style: 'bold',
   });
   pdf.setFont('helvetica', emphasis ? 'bold' : 'normal');
   pdf.setFontSize(10);
   pdf.setTextColor(...C.text);
-  pdf.text(wrapped, MARGIN_X + labelW + 2, y + 4.3);
+  pdf.text(wrapped, MARGIN_X + labelW + 2, ty);
   drawLine(pdf, MARGIN_X, y + rowH, MARGIN_X + CONTENT_W, y + rowH,
     { color: C.border, width: 0.2 });
   return y + rowH;

@@ -86,7 +86,10 @@ const C = {
 const PAGE_W    = 210;
 const PAGE_H    = 297;
 const MARGIN_X  = 14;     // 14mm side margins (readability/safe zone)
-const MARGIN_T  = 5;      // 5mm top margin — minimum for printer-safe
+const MARGIN_T  = 5;
+// Paper mode (print-and-sign copies): rows and gaps grow by ROW_K so the
+// form fills the A4 page. 1 = the normal approved layout.
+let ROW_K = 1;      // 5mm top margin — minimum for printer-safe
                           // unprintable-area, but otherwise full bleed.
                           // Nadeem 2026-05-10: 'when the print is given
                           // make sure the full page is used' — was 14mm,
@@ -214,8 +217,12 @@ function drawTickbox(pdf, x, y, checked) {
 // ─── main export ───────────────────────────────────────────────────────────
 
 export async function generateVacationFormPdfBlob({
-  employee, request, manager, hrApprover, substitutes = [],
+  employee, request, manager, hrApprover, substitutes = [], paper = false,
 }) {
+  // paper = print-and-sign copy for the Logbook "Paste staff email" flow:
+  // same approved layout, but no QR code, no "Generated ..." stamp, and
+  // rows/gaps stretched so the form fills the A4 page.
+  const newDoc = () => new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -225,7 +232,7 @@ export async function generateVacationFormPdfBlob({
 
   // ── prepare data ──
   const verifyUrl = `${VERIFY_BASE_URL}/verify-leave/${request.id}`;
-  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+  const qrDataUrl = paper ? null : await QRCode.toDataURL(verifyUrl, {
     errorCorrectionLevel: 'M',
     margin: 1,
     width: 240,
@@ -254,17 +261,20 @@ export async function generateVacationFormPdfBlob({
   // signature box. Section gaps trimmed from 5/6mm to 3mm, internal
   // row heights kept comfortable but no longer luxurious.
 
+  const renderBody = (doc, k) => {
+  const pdf = doc;
+  ROW_K = k;
   let y = MARGIN_T;
 
   // 1) HEADER — 28mm tall, three columns: logo+brand · ref · QR
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request });
 
-  y += 4;
+  y += 4 * ROW_K;
 
   // 2) TITLE — large, centred, single line
   y = drawTitle(pdf, y, ltKey);
 
-  y += 4;
+  y += 4 * ROW_K;
 
   // 3) EMPLOYEE INFORMATION
   y = drawSectionHeader(pdf, y, 'Employee information');
@@ -276,7 +286,7 @@ export async function generateVacationFormPdfBlob({
     ['Joined',        `${fmtDateShort(employee?.join_date)}   ·   ${yearsOfService(employee?.join_date)}`],
   ]);
 
-  y += 3;
+  y += 3 * ROW_K;
 
   // 4) LEAVE DETAILS
   y = drawSectionHeader(pdf, y, 'Leave details');
@@ -289,7 +299,7 @@ export async function generateVacationFormPdfBlob({
     ['Submitted',  fmtStampCompact(request.requested_at)],
   ]);
 
-  y += 3;
+  y += 3 * ROW_K;
 
   // 5) LEAVE POLICY (moved before substitutes per Nadeem 2026-05-10
   //     — policy is the standing context, substitute coverage is the
@@ -297,18 +307,34 @@ export async function generateVacationFormPdfBlob({
   y = drawSectionHeader(pdf, y, 'Leave policy · KSA Labor Law');
   y = drawPolicyBullets(pdf, y);
 
-  y += 3;
+  y += 3 * ROW_K;
 
   // 6) SUBSTITUTE COVERAGE (only if any)
   if (substitutes && substitutes.length > 0) {
     y = drawSectionHeader(pdf, y, 'Substitute coverage');
     y = drawSubstitutesTable(pdf, y, substitutes, request);
-    y += 3;
+    y += 3 * ROW_K;
   }
 
   // 7) APPROVAL CHAIN — 3.54cm signature box per company stationery std
   y = drawSectionHeader(pdf, y, 'Approval chain');
   y = drawSignatureGrid(pdf, y, { employee, request, manager, hrApprover });
+
+  return y;
+  };
+
+  let k = 1;
+  if (paper) {
+    // Largest stretch that still ends above the bottom margin.
+    let lo = 1, hi = 2.5;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (renderBody(newDoc(), mid) <= PAGE_H - 7) lo = mid; else hi = mid;
+    }
+    k = lo;
+  }
+  renderBody(pdf, k);
+  ROW_K = 1;
 
   // 8) GENERATED stamp — rotated 90° along the right edge of the page
   // per Nadeem 2026-05-10. Reads bottom-to-top, sits in the margin
@@ -320,11 +346,13 @@ export async function generateVacationFormPdfBlob({
   //                     text body sits in the 14mm right margin.
   //   y = PAGE_H - 14 — starts near the bottom of the page; the text
   //                     grows upward from there.
-  const stamp = `Generated ${fmtDateShort(new Date().toISOString())} · ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} GMT+3   ·   ${hrApprover?.name || HR_DEFAULT}`;
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(6.5);
-  pdf.setTextColor(...C.muted);
-  pdf.text(stamp, PAGE_W - 5, PAGE_H - 14, { angle: 90 });
+  if (!paper) {
+    const stamp = `Generated ${fmtDateShort(new Date().toISOString())} · ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} GMT+3   ·   ${hrApprover?.name || HR_DEFAULT}`;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(...C.muted);
+    pdf.text(stamp, PAGE_W - 5, PAGE_H - 14, { angle: 90 });
+  }
 
   pdf.setProperties({
     title:    `Vacation Form ${shortRef(request.id)}`,
@@ -366,7 +394,7 @@ function drawHeader(pdf, y, { logoUrl, qrDataUrl, request }) {
   // Reference block (middle-right of header).
   const qrSize = 22;
   const qrX = PAGE_W - MARGIN_X - qrSize;
-  const refX = qrX - 50;
+  const refX = qrDataUrl ? qrX - 50 : PAGE_W - MARGIN_X - 30;
   drawText(pdf, 'DATE', refX, y + 5, { size: 7, color: C.muted, style: 'bold' });
   drawText(pdf, fmtDateShort(new Date().toISOString()), refX, y + 10, {
     size: 11, color: C.text, style: 'bold',
@@ -377,10 +405,12 @@ function drawHeader(pdf, y, { logoUrl, qrDataUrl, request }) {
   });
 
   // QR code (right).
-  pdf.addImage(qrDataUrl, 'PNG', qrX, y + 2, qrSize, qrSize);
-  drawText(pdf, 'Scan to verify', qrX + qrSize / 2, y + 26.5, {
-    size: 6.5, color: C.muted, align: 'center',
-  });
+  if (qrDataUrl) {
+    pdf.addImage(qrDataUrl, 'PNG', qrX, y + 2, qrSize, qrSize);
+    drawText(pdf, 'Scan to verify', qrX + qrSize / 2, y + 26.5, {
+      size: 6.5, color: C.muted, align: 'center',
+    });
+  }
 
   return y + h;
 }
@@ -418,20 +448,21 @@ function drawLabelValueTable(pdf, startY, rows) {
   for (const [label, value] of rows) {
     const wrapped = pdf.splitTextToSize(String(value || '-'), valueW - 6);
     const lineCount = Array.isArray(wrapped) ? wrapped.length : 1;
-    const rowH = Math.max(7, lineCount * 4.3 + 2.5);
+    const rowH = Math.max(7 * ROW_K, lineCount * 4.3 + 2.5 * ROW_K);
+    const textY = y + 4.8 + (rowH - Math.max(7, lineCount * 4.3 + 2.5)) / 2;
 
     if (y > startY) {
       drawLine(pdf, MARGIN_X, y, MARGIN_X + CONTENT_W, y,
         { color: C.border, width: 0.15 });
     }
 
-    drawText(pdf, label, MARGIN_X + 1, y + 4.8, {
+    drawText(pdf, label, MARGIN_X + 1, textY, {
       size: 8.5, color: C.muted, style: 'bold',
     });
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(10);
     pdf.setTextColor(...C.text);
-    pdf.text(wrapped, MARGIN_X + labelW + 2, y + 4.8);
+    pdf.text(wrapped, MARGIN_X + labelW + 2, textY);
 
     y += rowH;
   }

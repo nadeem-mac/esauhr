@@ -34,7 +34,7 @@ import { designationOf } from './designation.js';
 import {
   newPdf, loadLogoDataUrl, generateQRCode,
   drawHeader, drawTitle, drawSectionHeader, drawSingleRow,
-  drawSignatures, drawGeneratedStamp,
+  drawSignatures, drawGeneratedStamp, setRowScale,
   drawText, drawLine, drawRect,
   C, MARGIN_X, MARGIN_T, PAGE_W, PAGE_H, CONTENT_W,
   DEPT_NAMES, LOC_NAMES, CEO_NAME, CEO_TITLE_EN, HR_DEFAULT,
@@ -204,13 +204,14 @@ export async function generateRejoiningReportPdfBlob({
   approvals = {},
   manager = {},
   hrName = HR_DEFAULT,
+  paper = false,   // print-and-sign copy: no QR, no stamp, fills A4
 } = {}) {
   const pdf = newPdf();
   const logoUrl   = await loadLogoDataUrl();
   // QR encodes the public verify URL — must match the /verify-rejoin/:uuid
   // route in App.jsx. Earlier versions encoded the display ref ('RJ-XXX...')
   // which didn't match any route, so the QR scan went nowhere.
-  const qrDataUrl = await generateQRCode(`/verify-rejoin/${request.id}`);
+  const qrDataUrl = paper ? null : await generateQRCode(`/verify-rejoin/${request.id}`);
 
   const ltKey      = request.leave_type_id || 'annual';
   const leaveLabel = LEAVE_TYPE_LABEL[ltKey] || 'Leave';
@@ -271,16 +272,18 @@ export async function generateRejoiningReportPdfBlob({
   const submittedStamp = submittedIso ? fmtStampCompact(submittedIso) : '-';
   const managerName = manager?.name || approvals.manager_name || '-';
 
+  const renderBody = (pdf, k) => {
+  setRowScale(k);
   let y = MARGIN_T;
   y = drawHeader(pdf, y, { logoUrl, qrDataUrl, request, refPrefix: 'RJ' });
   drawRejoinedBadge(pdf, y - 6);
 
-  y += 3;
+  y += 3 * k;
   y = drawRejoiningTitle(pdf, y, leaveLabel);
-  y += 3;
+  y += 3 * k;
 
   y = drawToFromLine(pdf, y, employee.name);
-  y += 3;
+  y += 3 * k;
 
   y = drawSectionHeader(pdf, y, 'EMPLOYEE INFORMATION');
   y = drawSingleRow(pdf, y, 'Employee name',     employee.name,     { emphasis: true });
@@ -288,7 +291,7 @@ export async function generateRejoiningReportPdfBlob({
   y = drawSingleRow(pdf, y, 'Department',        deptCombined);
   y = drawSingleRow(pdf, y, 'Designation',       designation);
   y = drawSingleRow(pdf, y, 'Joined / Tenure',   joinedTenure);
-  y += 3;
+  y += 3 * k;
 
   y = drawSectionHeader(pdf, y, 'ORIGINAL LEAVE');
   y = drawSingleRow(pdf, y, 'Leave type',          leaveLabel, { emphasis: true });
@@ -296,13 +299,26 @@ export async function generateRejoiningReportPdfBlob({
   y = drawSingleRow(pdf, y, 'Duration (approved)', durationLabel(durationDays), { emphasis: true });
   y = drawSingleRow(pdf, y, 'Manager approved',    managerApprovedAt);
   y = drawSingleRow(pdf, y, 'HR approved',         hrApprovedAt);
-  y += 3;
+  y += 3 * k;
 
   y = drawSectionHeader(pdf, y, 'RETURN DETAILS');
   y = drawSingleRow(pdf, y, 'Actual return date', returnIso ? fmtDateLong(returnIso) : '-', { emphasis: true });
   y = drawSingleRow(pdf, y, 'Punctuality',         punctuality);
   y = drawSingleRow(pdf, y, 'Return status',       'RETURNED', { emphasis: true });
   y = drawStatementRow(pdf, y, 'Statement / Notes', statement);
+
+  return y;
+  };
+  let k = 1;
+  if (paper) {
+    // Largest stretch whose content still ends above the signature block.
+    const limit = PAGE_H - MARGIN_T - 35.4 - 4;
+    let lo = 1, hi = 2.6;
+    for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (renderBody(newPdf(), mid) <= limit) lo = mid; else hi = mid; }
+    k = lo;
+  }
+  renderBody(pdf, k);
+  setRowScale(1);
 
   const sigH = 35.4;
   const sigY = PAGE_H - MARGIN_T - sigH;
@@ -329,7 +345,7 @@ export async function generateRejoiningReportPdfBlob({
     },
   ]);
 
-  drawGeneratedStamp(pdf, hrName);
+  if (!paper) drawGeneratedStamp(pdf, hrName);
   return pdf.output('blob');
 }
 

@@ -143,23 +143,46 @@ function pick(lines, ...tests) {
   return '';
 }
 
-// Builds the print-and-sign form as a PDF (no QR, no generated stamp,
-// fills A4) and saves it as "<PSN> <NAME>.pdf". See lib/paperFormPdf.js.
-async function downloadFormPdf(kind, rec, empMap, leaveTypes = []) {
+// Builds the print-and-sign copy with the SAME approved form designs
+// (vacation form, permission request, rejoining report) in paper mode:
+// no QR code, no "Generated ..." stamp, stretched to fill the A4 page.
+// Saved as "<PSN> <NAME>.pdf".
+async function downloadFormPdf(kind, rec, empMap) {
   const emp = empMap[rec.employee_id];
   if (!emp) throw new Error('Staff record not found');
   const manager = empMap[rec.manager_decided_by] || (emp.manager_id ? empMap[emp.manager_id] : null);
-  const hrName = (empMap[rec.hr_decided_by] || empMap[rec.return_hr_decided_by])?.name;
-  const ltName = leaveTypes.find(t => t.id === rec.leave_type_id)?.name;
-  const P = await import('../lib/paperFormPdf.js');
+  const hrApprover = empMap[rec.hr_decided_by] || null;
+  const position = { designation: emp.designation, department: emp.department, location: emp.location };
   let blob;
   if (kind === 'leave') {
+    const { generateVacationFormPdfBlob } = await import('../lib/vacationFormPdf.js');
     const substitutes = (rec.substitute_ids || []).map(id => empMap[id]).filter(Boolean);
-    blob = await P.generatePaperLeavePdf({ request: rec, employee: emp, manager, hrName, leaveTypeName: ltName, substitutes });
+    blob = await generateVacationFormPdfBlob({ request: rec, employee: emp, manager, hrApprover, substitutes, paper: true });
   } else if (kind === 'permission') {
-    blob = await P.generatePaperPermissionPdf({ request: rec, employee: emp, manager, hrName });
+    const { generatePermissionRequestPdfBlob } = await import('../lib/permissionRequestPdf.js');
+    const tm = (t) => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + (m || 0); };
+    blob = await generatePermissionRequestPdfBlob({
+      request: rec, employee: emp, position,
+      permission: {
+        type: rec.type, date: rec.permission_date, from_time: String(rec.time_from).slice(0, 5), to_time: String(rec.time_to).slice(0, 5),
+        duration_min: rec.time_from && rec.time_to ? tm(rec.time_to) - tm(rec.time_from) : null,
+        urgency: 'planned', reason_details: rec.reason,
+      },
+      manager, hrName: hrApprover?.name, paper: true,
+    });
   } else {
-    blob = await P.generatePaperRejoiningPdf({ request: rec, employee: emp, manager, hrName, leaveTypeName: ltName });
+    const { generateRejoiningReportPdfBlob } = await import('../lib/rejoiningReportPdf.js');
+    const rMgr = empMap[rec.return_manager_decided_by] || manager;
+    const rHr = empMap[rec.return_hr_decided_by] || hrApprover;
+    blob = await generateRejoiningReportPdfBlob({
+      request: rec, employee: emp, position,
+      approvals: {
+        manager_approved_at: rec.return_manager_decided_at || rec.manager_decided_at,
+        hr_approved_at: rec.return_hr_decided_at || rec.hr_decided_at,
+        manager_name: rMgr?.name, hr_name: rHr?.name,
+      },
+      manager: rMgr, hrName: rHr?.name, paper: true,
+    });
   }
   const name = `${emp.id} ${String(emp.name || '').trim()}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   downloadBlob(blob, `${name}.pdf`);
@@ -411,7 +434,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
       } catch {}
       if (allOk && mode !== 'cancel') {
         try {
-          await downloadFormPdf(tab, rec, empMap, leaveTypes);
+          await downloadFormPdf(tab, rec, empMap);
         } catch (e) { checks.push({ k: 'form download', ok: false, want: 'downloaded', got: e?.message || 'failed' }); }
       }
       setResult({
@@ -430,7 +453,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
     if (!result?.record) return;
     const rec = result.record;
     try {
-      await downloadFormPdf(result.kind, rec, empMap, leaveTypes);
+      await downloadFormPdf(result.kind, rec, empMap);
     } catch (e) { setResult(r => ({ ...r, text: 'Download failed: ' + (e?.message || e) })); }
   }
 
