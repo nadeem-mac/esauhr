@@ -131,11 +131,12 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       const GREEN = 'FF1F4530', LIGHT = 'FFE6F0EA', BAND = 'FFF3EEE3', INK = 'FF1F1B16', RED = 'FFB42318';
       const cols = [
         { h: 'PSN', k: 'id', w: 10 }, { h: 'Name', k: 'name', w: 38 }, { h: 'Dept', k: 'deptName', w: 12 },
-        { h: `Entitlement ${year}`, k: 'entitlement', w: 12, n: true }, { h: `Carried from ${year - 1}`, k: 'carried', w: 12, n: true },
-        { h: 'Annual taken', k: 'annualTaken', w: 11, n: true },
-        ...otherTypes.map(t => ({ h: `${t.name.replace(/ leave$/i, '')} taken`, k: 'type:' + t.id, w: 11, n: true })),
-        { h: 'Pending', k: 'pending', w: 9, n: true }, { h: `Balance ${year}`, k: 'balance', w: 11, n: true },
-        { h: `Carry to ${year + 1}`, k: 'carryNext', w: 11, n: true }, { h: 'Remarks', k: 'remark', w: 20 },
+        // Short one-line headings; the year is already in the report title.
+        { h: 'Entitled', k: 'entitlement', w: 9, n: true }, { h: `C/F ${year - 1}`, k: 'carried', w: 9, n: true },
+        { h: 'Annual', k: 'annualTaken', w: 8, n: true },
+        ...otherTypes.map(t => ({ h: t.name.replace(/ leave$/i, ''), k: 'type:' + t.id, w: 8, n: true })),
+        { h: 'Pending', k: 'pending', w: 8, n: true }, { h: 'Balance', k: 'balance', w: 9, n: true },
+        { h: `C/F ${year + 1}`, k: 'carryNext', w: 9, n: true }, { h: 'Remarks', k: 'remark', w: 20 },
       ];
       const last = cols.length;
       ws.columns = cols.map(c => ({ width: c.w }));
@@ -173,10 +174,10 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
         cell.value = c.h;
         cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GREEN } };
-        cell.alignment = { vertical: 'middle', horizontal: c.n ? 'center' : 'left', wrapText: true };
+        cell.alignment = { vertical: 'middle', horizontal: c.n ? 'center' : 'left', wrapText: false };
         cell.border = { top: { style: 'thin', color: { argb: GREEN } }, bottom: { style: 'thin', color: { argb: GREEN } } };
       });
-      hr.height = 30;
+      hr.height = 18;
 
       const thin = { style: 'thin', color: { argb: 'FFE3DCCD' } };
       const valOf = (r, k) => k === 'deptName' ? (r.dept || '')
@@ -227,7 +228,7 @@ export default function LeaveBalanceReport({ employees = [], leaveTypes = [], re
       // Fit each column to its text: widest value in the column (data rows
       // and totals), or the longest word of the header, plus padding.
       cols.forEach((c, i) => {
-        let w = Math.max(...c.h.split(' ').map(x => x.length));
+        let w = c.h.length; // headings are one line now
         ws.getColumn(i + 1).eachCell({ includeEmpty: false }, (cell, rn) => {
           if (rn <= 6) return; // title rows and header
           if (cell.isMerged && cell.master !== cell) return;
