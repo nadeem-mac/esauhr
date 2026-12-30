@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Users, EyeOff, Eye, UserPlus } from 'lucide-react';
+import { Search, Users, EyeOff, Eye, UserPlus, FileSpreadsheet } from 'lucide-react';
+import LeaveBalanceReport from './LeaveBalanceReport.jsx';
 import AddStaffModal from './AddStaffModal.jsx';
 import { Avatar, Empty } from './Dashboard.jsx';
 import StaffRosterCard from './StaffRosterCard.jsx';
@@ -12,6 +13,9 @@ export default function Employees({ employees, leaveTypes, requests, balances, o
   const [search, setSearch] = useState('');
   const canAddStaff = ADD_STAFF_PSNS.has(String(me?.id || '').toUpperCase());
   const [addOpen, setAddOpen] = useState(false);
+  // Leave report: admin and HR reviewer only (Nadeem 30 Dec 2026).
+  const canSeeReport = !!(me?.is_admin || me?.is_hr_reviewer);
+  const [reportOpen, setReportOpen] = useState(false);
   const [addedMsg, setAddedMsg] = useState('');
   const [location, setLocation] = useState('ALL');
   const [department, setDepartment] = useState('ALL');
@@ -71,6 +75,17 @@ export default function Employees({ employees, leaveTypes, requests, balances, o
       )}
 
       <div className="flex flex-wrap gap-2 items-center">
+        {canSeeReport && (
+          <button type="button" onClick={() => setReportOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm border"
+            style={{ borderColor: '#1F4530', color: '#1F4530', fontWeight: 600, background: '#FFFFFF' }}>
+            <FileSpreadsheet className="w-4 h-4" /> Leave report
+          </button>
+        )}
+        {reportOpen && (
+          <LeaveBalanceReport employees={employees} leaveTypes={leaveTypes} requests={requests}
+            balances={balances} onClose={() => setReportOpen(false)} />
+        )}
         {canAddStaff && (
           <button type="button" onClick={() => setAddOpen(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm"
