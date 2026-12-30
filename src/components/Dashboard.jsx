@@ -64,6 +64,7 @@ const DEPT_DOT = { CSD: '#1D4ED8', LOG: '#047857', BIZ: '#D97706', FIN: '#6D28D9
 
 import HrLandingCard from './HrLandingCard.jsx';
 import BashaierHero from './BashaierHero.jsx';
+import StaffSubmissionsCard from './StaffSubmissionsCard.jsx';
 import QuickActionsCard from './QuickActionsCard.jsx';
 import PendingSubstitutionsCard from './PendingSubstitutionsCard.jsx';
 import MyApplicationsCard from './MyApplicationsCard.jsx';
@@ -676,6 +677,10 @@ export default function Dashboard({ me, employees, requests, typeMap, empMap, pe
           outTodayCount={onLeaveToday.length}
           onGoToReviews={onGoToReviews || onGoToRequests}
         />
+      )}
+
+      {(bashaierMode || me?.is_admin) && (
+        <StaffSubmissionsCard me={me} employees={employees} />
       )}
 
       {bashaierMode && (
