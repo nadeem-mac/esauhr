@@ -34,48 +34,49 @@ const TEMPLATES = {
   leave: {
     label: 'Leave',
     subject: 'Leave request details',
-    intro: 'Please fill in the lines below and reply to this email.',
-    fields: [
-      'PSN:',
-      'Name:',
-      'Request (New / Change / Cancel): New',
-      'Leave type (Annual / Sick / Emergency / Unpaid / other):',
-      'From (DD/MM/YYYY):',
-      'To (DD/MM/YYYY):',
-      'Half day (Yes / No): No',
-      'Reason:',
-      'Contact number during leave:',
-      'Covering colleague PSN (optional):',
+    intro: 'Please fill in the table below and reply to this email.',
+    rows: [
+      ['PSN', ''], ['Name', ''], ['Request', 'New / Change / Cancel'],
+      ['Leave type', 'Annual / Sick / Emergency / Unpaid / Other'],
+      ['From date', 'DD/MM/YYYY'], ['To date', 'DD/MM/YYYY'], ['Half day', 'Yes / No'],
+      ['Reason', ''], ['Contact number during leave', ''], ['Covering colleague PSN', ''],
     ],
   },
   permission: {
     label: 'Permission',
     subject: 'Permission request details',
-    intro: 'Please fill in the lines below and reply to this email. A permission can be up to 1 hour.',
-    fields: [
-      'PSN:',
-      'Name:',
-      'Request (New / Change / Cancel): New',
-      'Permission type (Late arrival / Early leaving):',
-      'Date (DD/MM/YYYY):',
-      'From time (HH:MM):',
-      'To time (HH:MM):',
-      'Reason:',
+    intro: 'Please fill in the table below and reply to this email. A permission can be up to 1 hour.',
+    rows: [
+      ['PSN', ''], ['Name', ''], ['Request', 'New / Change / Cancel'],
+      ['Permission type', 'Late arrival / Early leaving'], ['Date', 'DD/MM/YYYY'],
+      ['From time', 'HH:MM'], ['To time', 'HH:MM'], ['Reason', ''],
     ],
   },
   rejoining: {
     label: 'Rejoining',
     subject: 'Rejoining details',
-    intro: 'Welcome back. Please fill in the lines below and reply to this email.',
-    fields: [
-      'PSN:',
-      'Name:',
-      'Leave start date (DD/MM/YYYY):',
-      'Date you returned to work (DD/MM/YYYY):',
-      'Notes (optional):',
+    intro: 'Welcome back. Please fill in the table below and reply to this email.',
+    rows: [
+      ['PSN', ''], ['Name', ''], ['Leave start date', 'DD/MM/YYYY'],
+      ['Date returned to work', 'DD/MM/YYYY'], ['Notes', ''],
     ],
   },
 };
+
+// Email body as an HTML table (pastes as a real table in eM Client /
+// Outlook) plus a plain-text fallback with "Label: hint" lines.
+function templateHtml(t) {
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const rows = t.rows.map(([l, h]) =>
+    `<tr><td style="background:#E8F0E9;color:#0F4C2A;font-weight:bold;border:1px solid #9DB8A3;padding:6px 10px;width:230px">${esc(l)}</td>` +
+    `<td style="border:1px solid #9DB8A3;padding:6px 10px;width:300px;color:#6B7280;font-style:italic">${h ? esc(h) : '&nbsp;'}</td></tr>`).join('');
+  const sig = SIGN.split('\n').map(esc).join('<br>');
+  return `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">Dear [name],<br><br>${esc(t.intro)}<br><br>` +
+    `<table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt">${rows}</table><br>${sig}</div>`;
+}
+function templateText(t) {
+  return `Dear [name],\n\n${t.intro}\n\n${t.rows.map(([l, h]) => `${l}: ${h}`).join('\n')}\n\n${SIGN}`;
+}
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 const pad = (n) => String(n).padStart(2, '0');
@@ -113,16 +114,27 @@ const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + 
 // bullets, extra spaces, and the template's hints in brackets).
 function readLines(text) {
   const out = [];
-  for (const raw of String(text || '').split(/\r?\n/)) {
-    const line = raw.replace(/^[\s>*•\-]+/, '').trim();
-    // Label, optional "(hint)" that may itself contain a colon such as
-    // (HH:MM), then the colon and the value.
-    const m = line.match(/^([^:(]{2,70}?)\s*(?:\([^)]*\))?\s*:\s*(.*)$/);
-    if (!m) continue;
-    const key = m[1].trim().toLowerCase();
-    out.push([key, m[2].trim()]);
+  const labels = new Set();
+  Object.values(TEMPLATES).forEach(t => t.rows.forEach(([l]) => labels.add(l.toLowerCase())));
+  const raw = String(text || '').split(/\r?\n/).map(r => r.replace(/^[\s>*•\-]+/, '').trim());
+  for (let i = 0; i < raw.length; i++) {
+    const line = raw[i];
+    if (!line) continue;
+    // Table cells pasted from an email: "Label<TAB>value" or "Label | value".
+    let m = line.match(/^([^\t|:]{2,70}?)\s*(?:\t+|\s\|\s)\s*(.*)$/);
+    if (m) { out.push([m[1].replace(/\(.*?\)/g, '').trim().toLowerCase(), m[2].trim()]); continue; }
+    // "Label (hint): value" — the hint may itself contain a colon, e.g. (HH:MM).
+    m = line.match(/^([^:(]{2,70}?)\s*(?:\([^)]*\))?\s*:\s*(.*)$/);
+    if (m) { out.push([m[1].trim().toLowerCase(), m[2].trim()]); continue; }
+    // A table copied as one cell per line: a known label, value on the next line.
+    if (labels.has(line.toLowerCase()) && i + 1 < raw.length && !labels.has((raw[i + 1] || '').toLowerCase())) {
+      out.push([line.toLowerCase(), (raw[i + 1] || '').trim()]); i++;
+    }
   }
-  return out;
+  // Drop untouched hints like "DD/MM/YYYY" or "New / Change / Cancel".
+  const hints = new Set();
+  Object.values(TEMPLATES).forEach(t => t.rows.forEach(([, h]) => h && hints.add(h.toLowerCase())));
+  return out.map(([k, v]) => [k, hints.has(v.toLowerCase()) ? '' : v]);
 }
 function pick(lines, ...tests) {
   // First NON-EMPTY match, so an unfilled template quoted further down
@@ -131,44 +143,23 @@ function pick(lines, ...tests) {
   return '';
 }
 
-// Builds the signed-copy form as a PDF (so the staff member cannot edit
-// it) and saves it as "<PSN> <NAME>.pdf". Uses the same PDF generators as
-// the approval pop-ups (vacation form, permission letter, rejoining report).
-async function downloadFormPdf(kind, rec, empMap) {
+// Builds the print-and-sign form as a PDF (no QR, no generated stamp,
+// fills A4) and saves it as "<PSN> <NAME>.pdf". See lib/paperFormPdf.js.
+async function downloadFormPdf(kind, rec, empMap, leaveTypes = []) {
   const emp = empMap[rec.employee_id];
   if (!emp) throw new Error('Staff record not found');
   const manager = empMap[rec.manager_decided_by] || (emp.manager_id ? empMap[emp.manager_id] : null);
-  const hrApprover = empMap[rec.hr_decided_by] || null;
-  const position = { designation: emp.designation, department: emp.department, location: emp.location };
+  const hrName = (empMap[rec.hr_decided_by] || empMap[rec.return_hr_decided_by])?.name;
+  const ltName = leaveTypes.find(t => t.id === rec.leave_type_id)?.name;
+  const P = await import('../lib/paperFormPdf.js');
   let blob;
   if (kind === 'leave') {
-    const { generateVacationFormPdfBlob } = await import('../lib/vacationFormPdf.js');
     const substitutes = (rec.substitute_ids || []).map(id => empMap[id]).filter(Boolean);
-    blob = await generateVacationFormPdfBlob({ request: rec, employee: emp, manager, hrApprover, substitutes });
+    blob = await P.generatePaperLeavePdf({ request: rec, employee: emp, manager, hrName, leaveTypeName: ltName, substitutes });
   } else if (kind === 'permission') {
-    const { generatePermissionRequestPdfBlob } = await import('../lib/permissionRequestPdf.js');
-    blob = await generatePermissionRequestPdfBlob({
-      request: rec, employee: emp, position,
-      permission: {
-        type: rec.type, date: rec.permission_date, from_time: rec.time_from, to_time: rec.time_to,
-        duration_min: rec.hours != null ? Math.round(Number(rec.hours) * 60) : null,
-        urgency: 'planned', reason_details: rec.reason,
-      },
-      manager, hrName: hrApprover?.name,
-    });
+    blob = await P.generatePaperPermissionPdf({ request: rec, employee: emp, manager, hrName });
   } else {
-    const { generateRejoiningReportPdfBlob } = await import('../lib/rejoiningReportPdf.js');
-    const rMgr = empMap[rec.return_manager_decided_by] || manager;
-    const rHr = empMap[rec.return_hr_decided_by] || hrApprover;
-    blob = await generateRejoiningReportPdfBlob({
-      request: rec, employee: emp, position,
-      approvals: {
-        manager_approved_at: rec.return_manager_decided_at || rec.manager_decided_at,
-        hr_approved_at: rec.return_hr_decided_at || rec.hr_decided_at,
-        manager_name: rMgr?.name, hr_name: rHr?.name,
-      },
-      manager: rMgr, hrName: rHr?.name,
-    });
+    blob = await P.generatePaperRejoiningPdf({ request: rec, employee: emp, manager, hrName, leaveTypeName: ltName });
   }
   const name = `${emp.id} ${String(emp.name || '').trim()}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   downloadBlob(blob, `${name}.pdf`);
@@ -416,7 +407,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
       } catch {}
       if (allOk && mode !== 'cancel') {
         try {
-          await downloadFormPdf(tab, rec, empMap);
+          await downloadFormPdf(tab, rec, empMap, leaveTypes);
         } catch (e) { checks.push({ k: 'form download', ok: false, want: 'downloaded', got: e?.message || 'failed' }); }
       }
       setResult({
@@ -435,12 +426,27 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
     if (!result?.record) return;
     const rec = result.record;
     try {
-      await downloadFormPdf(result.kind, rec, empMap);
+      await downloadFormPdf(result.kind, rec, empMap, leaveTypes);
     } catch (e) { setResult(r => ({ ...r, text: 'Download failed: ' + (e?.message || e) })); }
   }
 
   const tpl = TEMPLATES[tab];
-  const emailText = `Dear [name],\n\n${tpl.intro}\n\n${tpl.fields.join('\n')}\n\n${SIGN}`;
+  async function copyTemplate() {
+    const html = templateHtml(tpl), plain = templateText(tpl);
+    try {
+      if (window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([plain], { type: 'text/plain' }),
+        })]);
+      } else {
+        await navigator.clipboard.writeText(plain);
+      }
+      setCopied(true); setTimeout(() => setCopied(false), 1500);
+    } catch {
+      try { await navigator.clipboard.writeText(plain); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
+    }
+  }
 
   const Row = ({ k, v }) => (
     <div className="flex gap-3 text-sm py-1" style={{ borderTop: '1px solid #F1F0EA' }}>
@@ -468,14 +474,14 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) 
           </button>
         ))}
         <button type="button" className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border" style={{ borderColor: 'var(--border-soft)' }}
-          onClick={async () => { try { await navigator.clipboard.writeText(emailText); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {} }}
+          onClick={copyTemplate}
           title={`Subject: ${tpl.subject}`}>
           <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied' : `Copy ${tpl.label.toLowerCase()} email template`}
         </button>
       </div>
 
       <textarea value={text} onChange={e => { setText(e.target.value); setResult(null); }} rows={8}
-        placeholder={`Paste the staff member's reply here. It should contain lines like:\n\n${tpl.fields.slice(0, 5).join('\n')}`}
+        placeholder={`Paste the staff member's reply here (the filled-in table). For example:\n\n${tpl.rows.slice(0, 4).map(([l, h]) => `${l}: ${h}`).join('\n')}`}
         className="w-full mt-3 p-3 rounded-lg border text-sm font-mono"
         style={{ borderColor: 'var(--border-soft)', background: '#fff', color: '#0A0A0A' }} />
 
