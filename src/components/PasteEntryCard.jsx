@@ -188,6 +188,54 @@ async function downloadFormPdf(kind, rec, empMap) {
   downloadBlob(blob, `${name}.pdf`);
 }
 
+// Early return: the normal rejoining approval credits the unused days back
+// to leave_balances.adjustment and stores the count in balance_after. Do the
+// same here, but only the first time a return is recorded, so revising the
+// return date never credits twice.
+async function earlyReturnCredit(req, returned, firstTime, today) {
+  if (!firstTime) return {};
+  const expected = new Date(new Date(req.end_date).getTime() + 864e5);
+  const saved = Math.max(0, Math.floor((expected - new Date(returned)) / 864e5));
+  if (!saved) return { balance_after: 0 };
+  const yr = new Date(req.start_date).getFullYear();
+  const bal = await directGet('leave_balances',
+    `select=id,adjustment,adjustment_note&employee_id=eq.${encodeURIComponent(req.employee_id)}&leave_type_id=eq.${encodeURIComponent(req.leave_type_id)}&year=eq.${yr}`,
+    { timeoutMs: 8000 }).catch(() => []);
+  const cur = (bal || [])[0];
+  const note = `+${saved}d credited (early return, recorded ${today})`;
+  try {
+  if (cur) {
+    await directPatch('leave_balances', 'id', cur.id, {
+      adjustment: Number(cur.adjustment || 0) + saved,
+      adjustment_note: cur.adjustment_note ? `${cur.adjustment_note} · ${note}` : note,
+    }, { timeoutMs: 8000 });
+  } else {
+    await directPost('leave_balances', {
+      employee_id: req.employee_id, leave_type_id: req.leave_type_id, year: yr,
+      carried_over: 0, adjustment: saved, adjustment_note: note,
+    }, { timeoutMs: 8000 });
+  }
+  } catch (e) {
+    // Same as the normal approval: a balance hiccup must not block the
+    // rejoining record itself. The count stays in balance_after.
+    console.warn('[paste rejoin] early-return credit failed (non-fatal):', e?.message || e);
+  }
+  return { balance_after: saved };
+}
+
+// Staff PSNs are not all "H" + 5 digits (062789, 95023, H298143), and
+// Excel or email often drops the H or a leading zero. Try the exact text,
+// then the usual spellings, and return the first one on the staff list.
+function resolvePsn(raw, empById) {
+  const t = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!t) return '';
+  if (empById[t]) return t;
+  const digits = t.replace(/\D/g, '');
+  if (!digits) return t;
+  const tries = ['H' + digits.padStart(5, '0'), 'H' + digits, digits, digits.padStart(6, '0')];
+  return tries.find(c => empById[c]) || tries[0];
+}
+
 export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved }) {
   // In the Logbook the parent's Leave / Permission / Rejoining switch
   // drives the tab (forcedMode) and the card's own tab buttons are hidden.
@@ -198,6 +246,11 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
   const [existing, setExisting] = useState([]);     // matching records for change/cancel
   const [targetId, setTargetId] = useState('');
   const [balance, setBalance] = useState(null);
+  // Problems found against the live records for the preview:
+  //   conflicts = hard stops (would double-book the staff member)
+  //   notices   = things HR should see before saving
+  const [conflicts, setConflicts] = useState([]);
+  const [notices, setNotices] = useState([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);       // { ok, text, checks:[], record, kind }
   const [copied, setCopied] = useState(false);
@@ -216,8 +269,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
     if (!text.trim()) return null;
     const errors = [], warnings = [];
     const psnRaw = pick(lines, 'psn', /^(staff |your |employee )?psn/);
-    const digits = psnRaw.replace(/\D/g, '');
-    const psn = digits ? 'H' + digits.padStart(5, '0') : '';
+    const psn = resolvePsn(psnRaw, empById);
     const emp = psn ? empById[psn] : null;
     if (!psnRaw) errors.push('PSN is missing.');
     else if (!emp) errors.push(`PSN ${psnRaw} is not in the staff records.`);
@@ -240,8 +292,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
       d.half = /^y/i.test(pick(lines, /half/));
       d.reason = pick(lines, 'reason', /reason/).toUpperCase();
       d.contact = pick(lines, /contact/);
-      const cov = pick(lines, /cover/, /colleague/, /substitute/).replace(/\D/g, '');
-      d.cover = cov ? 'H' + cov.padStart(5, '0') : '';
+      d.cover = resolvePsn(pick(lines, /cover/, /colleague/, /substitute/), empById);
       if (action !== 'cancel') {
         if (!typeRaw) errors.push('Leave type is missing.'); else if (!lt) errors.push(`Leave type "${typeRaw}" is not recognised.`);
         if (!d.from) errors.push('From date is missing or not a real date (use DD/MM/YYYY).');
@@ -285,9 +336,9 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
 
   // ── Look up existing records + balance for the preview ───────────
   const key = parsed && !parsed.errors.some(e => /PSN/.test(e))
-    ? [tab, parsed.psn, parsed.lt?.id, parsed.from, parsed.to, parsed.date, parsed.ptype, parsed.leaveFrom].join('|') : '';
+    ? [tab, parsed.psn, parsed.action, parsed.lt?.id, parsed.from, parsed.to, parsed.days, parsed.date, parsed.ptype, parsed.hours, parsed.leaveFrom, parsed.returned].join('|') : '';
   useEffect(() => {
-    setExisting([]); setTargetId(''); setBalance(null);
+    setExisting([]); setTargetId(''); setBalance(null); setConflicts([]); setNotices([]);
     if (!key || !parsed?.emp) return;
     let cancelled = false;
     (async () => {
@@ -304,6 +355,16 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           const overlap = sameType.find(r => parsed.from && parsed.to && r.start_date <= parsed.to && r.end_date >= parsed.from);
           if (overlap) setTargetId(overlap.id);
           else if (parsed.action !== 'new' && sameType.length) setTargetId(sameType[sameType.length - 1].id);
+          if (parsed.from && parsed.to && parsed.action !== 'cancel') {
+            const typeName = (tid) => (leaveTypes.find(t => t.id === tid)?.name || tid || 'leave');
+            const clash = (rows || []).filter(r => r.leave_type_id !== parsed.lt?.id && r.start_date <= parsed.to && r.end_date >= parsed.from);
+            const c = clash.map(r => `Already on ${typeName(r.leave_type_id)} ${fmt(r.start_date)} to ${fmt(r.end_date)} (${r.status}). Change or cancel that one first.`);
+            const perms = await directGet('permission_requests',
+              `select=permission_date,time_from,time_to&employee_id=eq.${id}&status=eq.approved&permission_date=gte.${parsed.from}&permission_date=lte.${parsed.to}`, { timeoutMs: 8000 }).catch(() => []);
+            if (cancelled) return;
+            setConflicts(c);
+            setNotices((perms || []).map(r => `There is an approved permission on ${fmt(r.permission_date)} inside these leave dates. Cancel it in the Permission tab if it is no longer needed.`));
+          }
           if (parsed.lt) {
             const year = Number((parsed.from || todayIso()).slice(0, 4));
             const [bal, allReq] = await Promise.all([
@@ -313,6 +374,10 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
             if (cancelled) return;
             const b = calculateBalance({ employee: parsed.emp, leaveType: parsed.lt, year, requests: allReq || [], adjustments: (bal || [])[0] || {} });
             setBalance({ year, available: b.available, total: b.total });
+            const after = b.available + (parsed.action === 'change' && overlap ? Number(overlap.days || 0) : 0) - (parsed.days || 0);
+            if (parsed.action !== 'cancel' && parsed.days != null && after < 0 && !/unpaid/i.test(parsed.lt.id)) {
+              setNotices(n => [...n, `This goes ${Math.abs(Math.round(after * 10) / 10)} day(s) over the ${year} balance. Save only if HR has agreed it (for example a carry-forward not loaded yet).`]);
+            }
           }
         } else if (tab === 'permission' && parsed.date) {
           const rows = await directGet('permission_requests',
@@ -320,12 +385,31 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           if (cancelled) return;
           setExisting(rows || []);
           if ((rows || []).length) setTargetId(rows[0].id);
+          if (parsed.action !== 'cancel') {
+            const month = parsed.date.slice(0, 7);
+            const [onLeave, monthRows] = await Promise.all([
+              directGet('leave_requests', `select=leave_type_id,start_date,end_date&employee_id=eq.${id}&status=eq.approved&start_date=lte.${parsed.date}&end_date=gte.${parsed.date}`, { timeoutMs: 8000 }).catch(() => []),
+              directGet('permission_requests', `select=id,hours,status&employee_id=eq.${id}&permission_date=gte.${month}-01&permission_date=lte.${month}-31`, { timeoutMs: 8000 }).catch(() => []),
+            ]);
+            if (cancelled) return;
+            setConflicts((onLeave || []).map(r => `On approved leave ${fmt(r.start_date)} to ${fmt(r.end_date)}, so a permission on ${fmt(r.permission_date || parsed.date)} is not needed.`));
+            const others = (monthRows || []).filter(r => !(rows || []).some(x => x.id === r.id));
+            const ex = checkExceeds(others, parsed.hours || 0);
+            if (ex.willExceed) setNotices([`This will be over the monthly limit (3 permissions, 1 hour each). It will be saved and flagged for evaluation.`]);
+          }
         } else if (tab === 'rejoining' && parsed.leaveFrom) {
           const rows = await directGet('leave_requests',
             `select=*&employee_id=eq.${id}&status=eq.approved&start_date=lte.${parsed.leaveFrom}&end_date=gte.${parsed.leaveFrom}`, { timeoutMs: 10000 });
           if (cancelled) return;
           setExisting(rows || []);
           if ((rows || []).length) setTargetId(rows[0].id);
+          const r0 = (rows || [])[0];
+          if (r0 && parsed.returned) {
+            const expected = new Date(new Date(r0.end_date).getTime() + 864e5).toISOString().slice(0, 10);
+            const diff = Math.round((new Date(expected) - new Date(parsed.returned)) / 864e5);
+            if (diff > 0) setNotices([`Returned ${diff} day(s) early (due back ${fmt(expected)}). ${r0.actual_return_date ? 'The early days were already handled when the return was first recorded.' : `${diff} day(s) go back to the balance.`}`]);
+            else if (diff < 0) setNotices([`Returned ${-diff} day(s) late (due back ${fmt(expected)}). The extra days are not added to the leave automatically; record them as a separate leave if needed.`]);
+          }
         }
       } catch (e) { console.warn('paste lookup failed', e?.message || e); }
     })();
@@ -343,6 +427,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
   if (parsed && !parsed.errors.length) {
     if ((mode === 'change' || mode === 'cancel') && !target) blockers.push('No matching existing record found to ' + mode + '. Check the dates, or set Request to New.');
     if (tab === 'rejoining' && !target) blockers.push('No approved leave covering that start date was found for this staff.');
+    if (mode !== 'cancel') blockers.push(...conflicts);
   }
 
   // ── Save, then verify by re-reading from the database ────────────
@@ -415,6 +500,10 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           return_manager_decided_at: now, return_manager_decided_by: emp.manager_id || me.id,
           return_hr_decided_at: now, return_hr_decided_by: me.id,
           return_stage: 'approved', return_rejection_reason: null,
+          // Same fields the normal rejoining approval writes, so the
+          // Rejoining Report, verify page and reports treat it the same.
+          return_status: 'returned', returned_at: now, return_confirmed_by: me.id,
+          ...(await earlyReturnCredit(target, p.returned, mode === 'rejoin', today)),
         }, { timeoutMs: 12000 });
         id = target.id; expect = { actual_return_date: p.returned, return_stage: 'approved' };
       }
@@ -552,6 +641,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           )}
 
           {parsed.warnings.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
+          {notices.map((w, i) => <div key={'n' + i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
           {blockers.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FEF2F2', color: '#7F1D1D' }}>{w}</div>)}
 
           <button type="button" onClick={save} disabled={busy || blockers.length > 0}
