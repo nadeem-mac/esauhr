@@ -61,9 +61,11 @@ export default function BashaierHero({ pendingCount = 0, outTodayCount = 0, onGo
         .bh-date{font-size:14px;margin:8px 0 16px;color:#1F1B16}
         .bh-msg{font-family:Fraunces,serif;font-style:italic;font-size:19px;line-height:1.4;color:#993556;margin:0 0 20px;max-width:36ch}
         .bh-chips{display:flex;flex-wrap:wrap;gap:10px}
-        @keyframes bh-pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,83,126,.45);border-color:#D4537E}50%{box-shadow:0 0 0 7px rgba(212,83,126,0);border-color:#F1CFDB}}
-        .bh-blink{animation:bh-pulse 1.2s ease-in-out infinite}
+        @keyframes bh-pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,83,126,.6),0 0 16px 2px rgba(212,83,126,.3);border-color:#D4537E;background:#FFF}
+          50%{box-shadow:0 0 0 9px rgba(212,83,126,0),0 0 28px 8px rgba(212,83,126,.45);border-color:#D4537E;background:#FBE7EE}}
+        .bh-blink{animation:bh-pulse 1.2s ease-in-out infinite;border-width:2px}
         .bh-blink b{color:#D4537E}
+        @media (prefers-reduced-motion: reduce){.bh-blink{animation:none}}
         .bh-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F1CFDB;border-radius:14px;
           padding:10px 14px;min-height:44px;cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s}
         .bh-chip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(153,53,86,.14)}

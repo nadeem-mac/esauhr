@@ -133,6 +133,18 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
 
   useEffect(() => { onCount?.(rows.length); }, [rows.length, onCount]);
 
+  // Flash the browser tab title while requests wait, so she notices even
+  // when the portal is in a background tab. Restored when the queue empties.
+  useEffect(() => {
+    if (!rows.length) return undefined;
+    const base = document.title.replace(/^\(\d+\) New staff request[s]? · /, '');
+    const alertTitle = `(${rows.length}) New staff request${rows.length === 1 ? '' : 's'} · ${base}`;
+    let on = true;
+    document.title = alertTitle;
+    const t = setInterval(() => { on = !on; document.title = on ? alertTitle : base; }, 1500);
+    return () => { clearInterval(t); document.title = base; };
+  }, [rows.length]);
+
   const mark = async (sub, patch) => {
     await directPatch('staff_form_submissions', 'id', sub.id,
       { ...patch, reviewed_at: new Date().toISOString(), reviewed_by: me?.id || null }, { timeoutMs: 10000 });
@@ -185,19 +197,31 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
   if (!rows.length && !msg) return null;
 
   return (
-    <div id="staff-form-requests" className="rounded-xl border p-5 esau-card"
-      style={{ borderColor: rows.length ? '#F1CFDB' : 'var(--border-soft)', background: '#FFFDF7' }}>
+    <div id="staff-form-requests" className={'rounded-xl border p-5 esau-card' + (rows.length ? ' sfr-alert' : '')}
+      style={{ borderColor: rows.length ? '#D4537E' : 'var(--border-soft)', borderWidth: rows.length ? 2 : 1, background: rows.length ? '#FFF7FA' : '#FFFDF7' }}>
       <style>{`
         @keyframes sfr-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(1.35)}}
         .sfr-dot{width:10px;height:10px;border-radius:999px;background:#D4537E;animation:sfr-blink 1.1s ease-in-out infinite}
         @keyframes sfr-glow{0%,100%{box-shadow:0 0 0 0 rgba(212,83,126,.0)}50%{box-shadow:0 0 0 6px rgba(212,83,126,.18)}}
         .sfr-live{animation:sfr-glow 1.6s ease-in-out infinite}
+        /* Whole card glows strongly while anything is waiting (Nadeem 30 Dec 2026:
+           it must pull Bashaier's attention so she knows there is work to do). */
+        @keyframes sfr-alert{0%,100%{box-shadow:0 0 0 0 rgba(212,83,126,.55),0 0 18px 2px rgba(212,83,126,.25)}
+          50%{box-shadow:0 0 0 10px rgba(212,83,126,0),0 0 34px 10px rgba(212,83,126,.45)}}
+        .sfr-alert{animation:sfr-alert 1.4s ease-in-out infinite}
+        @keyframes sfr-pill{0%,100%{background:#D4537E;color:#fff}50%{background:#FBE7EE;color:#993556}}
+        .sfr-pill{animation:sfr-pill 1.2s ease-in-out infinite}
+        @keyframes sfr-btn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+        .sfr-btn{animation:sfr-btn 1.4s ease-in-out infinite}
+        @media (prefers-reduced-motion: reduce){.sfr-alert,.sfr-pill,.sfr-btn,.sfr-dot,.sfr-live{animation:none}}
       `}</style>
       <div className="flex items-center gap-2 mb-3">
         {rows.length > 0 ? <span className="sfr-dot" /> : <Inbox size={16} />}
         <h3 className="font-serif text-lg" style={{ color: '#1F1B16' }}>New staff requests</h3>
         {rows.length > 0 && (
-          <span className="ml-1 text-xs font-semibold rounded-full px-2 py-0.5" style={{ background: '#FBE7EE', color: '#993556' }}>{rows.length}</span>
+          <span className="ml-1 text-xs font-semibold rounded-full px-2.5 py-0.5 sfr-pill">
+            {rows.length} waiting · action needed
+          </span>
         )}
         <span className="ml-auto text-xs" style={{ color: '#1F1B16' }}>From the staff request form</span>
       </div>
@@ -230,7 +254,7 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
                     className="text-xs rounded-md px-3 py-1.5 border" style={{ borderColor: 'var(--border-soft)', color: '#1F1B16' }}>Reject</button>
                   <button type="button" onClick={() => { setOpen(sub); setMsg(''); }} disabled={!emp}
                     title={emp ? '' : 'This PSN is not in the staff records'}
-                    className="text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50" style={{ background: 'var(--evergreen-500)' }}>Review and approve</button>
+                    className="text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50 sfr-btn" style={{ background: '#D4537E' }}>Review and approve</button>
                 </div>
               </div>
               {rejecting === sub.id && (
