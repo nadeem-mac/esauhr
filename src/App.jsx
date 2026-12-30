@@ -7,7 +7,6 @@ import AppShell from './components/AppShell.jsx';
 import ConfigMissing from './components/ConfigMissing.jsx';
 import EvergreenLogo from './components/EvergreenLogo.jsx';
 import VerifyPage from './components/VerifyPage.jsx';
-import StaffFormsPage from './components/StaffFormsPage.jsx';
 import AcceptOfferPage from './components/AcceptOfferPage.jsx';
 
 export default function App() {
@@ -131,12 +130,6 @@ export default function App() {
     : null;
   if (verifyRejoinMatch) {
     return <VerifyPage requestId={verifyRejoinMatch[1]} mode="rejoin" />;
-  }
-
-  // Public HR staff forms (vacation / permission / rejoining). No login;
-  // staff verify with PSN + Iqama. Submissions go to HR's inbox card.
-  if (typeof window !== 'undefined' && /^\/hr-forms\/?$/.test(window.location.pathname)) {
-    return <StaffFormsPage />;
   }
 
   // Public offer-acceptance route. The candidate clicks the link in

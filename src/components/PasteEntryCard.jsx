@@ -1,0 +1,514 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ClipboardPaste, Copy, Loader2, CheckCircle2, AlertCircle, FileDown, RotateCcw } from 'lucide-react';
+import { directGet, directPost, directPatch } from '../supabaseClient.js';
+import { calculateRequestDays, calculateBalance } from '../lib/leaveLogic.js';
+import { checkExceeds, PERMISSION_TYPES } from '../lib/permissionLogic.js';
+import { downloadVacationFormForRequest } from '../lib/vacationForm.js';
+import { downloadPermissionLetter } from '../lib/permissionLetter.js';
+import { downloadRejoiningReportForRequest } from '../lib/rejoiningReport.js';
+import { logAction } from '../lib/audit.js';
+
+// =============================================================================
+// PasteEntryCard — HR pastes a staff member's filled-in email and the
+// portal records it. Three tabs, one per form: Leave, Permission, Rejoining.
+//
+// Flow: Copy email template -> send to staff -> staff replies with the lines
+// filled in -> HR pastes the reply here -> portal reads it, checks it and
+// shows a preview -> Save -> record written exactly like a Logbook manual
+// entry -> record RE-READ from the database and compared field by field
+// ("Verified in records") -> printable form downloads for signatures.
+//
+// Changes: the "Request" line takes New / Change / Cancel. For Change or
+// Cancel (and whenever a New overlaps an existing record) the portal picks
+// the matching existing record; HR confirms. Change updates the record and
+// stamps "Revised <date> (was ...)" into its reason, so the new form shows
+// it and the history stays on the record. Cancel sets it to cancelled,
+// which returns the days to the balance. A changed form must be signed again.
+//
+// Shown to Bashaier (HR) and admin on the HR dashboard.
+// =============================================================================
+
+const SIGN =
+  'Thanks and regards,\n\nBASHAIER ALI\nEvergreen Shipping Agency Saudi Co.,(L.L.C)\nESAU - SADMN SUP/ HR DEPT\n' +
+  'Whatsapp: 966-54 320 9694\nTel: 966-013 813 8563 - Ext 8543\nEmail:bashaier.alsubaie@evergreen-shipping.com.sa';
+
+const TEMPLATES = {
+  leave: {
+    label: 'Leave',
+    subject: 'Leave request details',
+    intro: 'Please fill in the lines below and reply to this email.',
+    fields: [
+      'PSN:',
+      'Name:',
+      'Request (New / Change / Cancel): New',
+      'Leave type (Annual / Sick / Emergency / Unpaid / other):',
+      'From (DD/MM/YYYY):',
+      'To (DD/MM/YYYY):',
+      'Half day (Yes / No): No',
+      'Reason:',
+      'Contact number during leave:',
+      'Covering colleague PSN (optional):',
+    ],
+  },
+  permission: {
+    label: 'Permission',
+    subject: 'Permission request details',
+    intro: 'Please fill in the lines below and reply to this email. A permission can be up to 1 hour.',
+    fields: [
+      'PSN:',
+      'Name:',
+      'Request (New / Change / Cancel): New',
+      'Permission type (Late arrival / Early leaving):',
+      'Date (DD/MM/YYYY):',
+      'From time (HH:MM):',
+      'To time (HH:MM):',
+      'Reason:',
+    ],
+  },
+  rejoining: {
+    label: 'Rejoining',
+    subject: 'Rejoining details',
+    intro: 'Welcome back. Please fill in the lines below and reply to this email.',
+    fields: [
+      'PSN:',
+      'Name:',
+      'Leave start date (DD/MM/YYYY):',
+      'Date you returned to work (DD/MM/YYYY):',
+      'Notes (optional):',
+    ],
+  },
+};
+
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+const pad = (n) => String(n).padStart(2, '0');
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fmt = (iso) => iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+function parseDate(v) {
+  const s = String(v || '').trim();
+  if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\s*[-\s]?\s*([A-Za-z]{3,9})\.?,?\s*[-\s]?\s*(\d{2,4})/))) { d = +m[1]; mo = MONTHS[m[2].toLowerCase().slice(0, m[2].toLowerCase().startsWith('sept') ? 4 : 3)]; y = +m[3]; }
+  else return null;
+  if (y < 100) y += 2000;
+  if (!mo || mo > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCMonth() !== mo - 1) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function parseTime(v) {
+  const s = String(v || '').trim().toLowerCase().replace(/\s+/g, '');
+  const m = s.match(/^(\d{1,2})(?:[:.](\d{2}))?(am|pm)?$/);
+  if (!m) return null;
+  let h = +m[1]; const mi = +(m[2] || 0);
+  if (m[3] === 'pm' && h < 12) h += 12;
+  if (m[3] === 'am' && h === 12) h = 0;
+  if (h > 23 || mi > 59) return null;
+  return `${pad(h)}:${pad(mi)}`;
+}
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+
+// Reads "Label: value" lines from a pasted email (tolerates "> " quoting,
+// bullets, extra spaces, and the template's hints in brackets).
+function readLines(text) {
+  const out = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.replace(/^[\s>*•\-]+/, '').trim();
+    const m = line.match(/^([^:]{2,70}):\s*(.*)$/);
+    if (!m) continue;
+    const key = m[1].replace(/\(.*?\)/g, '').trim().toLowerCase();
+    out.push([key, m[2].trim()]);
+  }
+  return out;
+}
+function pick(lines, ...tests) {
+  // First NON-EMPTY match, so an unfilled template quoted further down
+  // the reply never wins over the filled-in lines at the top.
+  for (const [k, v] of lines) if (v && tests.some(t => (t instanceof RegExp ? t.test(k) : k === t))) return v;
+  return '';
+}
+
+export default function PasteEntryCard({ me, employees = [], leaveTypes = [] }) {
+  const [tab, setTab] = useState('leave');
+  const [text, setText] = useState('');
+  const [holidays, setHolidays] = useState([]);
+  const [existing, setExisting] = useState([]);     // matching records for change/cancel
+  const [targetId, setTargetId] = useState('');
+  const [balance, setBalance] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);       // { ok, text, checks:[], record, kind }
+  const [copied, setCopied] = useState(false);
+
+  const empById = useMemo(() => Object.fromEntries(employees.map(e => [String(e.id).toUpperCase(), e])), [employees]);
+  const empMap = useMemo(() => Object.fromEntries(employees.map(e => [e.id, e])), [employees]);
+
+  useEffect(() => {
+    directGet('public_holidays', 'select=date,name', { timeoutMs: 8000 }).then(h => setHolidays(h || [])).catch(() => {});
+  }, []);
+
+  // ── Parse ───────────────────────────────────────────────────────
+  const parsed = useMemo(() => {
+    const lines = readLines(text);
+    if (!text.trim()) return null;
+    const errors = [], warnings = [];
+    const psnRaw = pick(lines, 'psn', /^(staff |your |employee )?psn/);
+    const digits = psnRaw.replace(/\D/g, '');
+    const psn = digits ? 'H' + digits.padStart(5, '0') : '';
+    const emp = psn ? empById[psn] : null;
+    if (!psnRaw) errors.push('PSN is missing.');
+    else if (!emp) errors.push(`PSN ${psnRaw} is not in the staff records.`);
+    const nameLine = pick(lines, 'name');
+    if (emp && nameLine) {
+      const first = nameLine.trim().split(/\s+/)[0].toUpperCase();
+      if (first && !String(emp.name).toUpperCase().includes(first)) warnings.push(`The name "${nameLine}" does not match ${emp.name} (${emp.id}). Check the PSN.`);
+    }
+    const actionRaw = pick(lines, /^request/, /^action/).toLowerCase();
+    const action = /cancel/.test(actionRaw) ? 'cancel' : /change|amend|update|revis/.test(actionRaw) ? 'change' : 'new';
+    const d = { psn, emp, action };
+
+    if (tab === 'leave') {
+      const typeRaw = pick(lines, /leave type/, 'type');
+      const lt = leaveTypes.find(t => t.id.toLowerCase() === typeRaw.toLowerCase())
+        || leaveTypes.find(t => typeRaw && (t.name.toLowerCase().includes(typeRaw.toLowerCase().replace(/\s*leave$/, '')) || typeRaw.toLowerCase().includes(t.id.toLowerCase())));
+      d.lt = lt; d.typeRaw = typeRaw;
+      d.from = parseDate(pick(lines, /^from/, /start/));
+      d.to = parseDate(pick(lines, /^to\b/, /^until/, /end date/));
+      d.half = /^y/i.test(pick(lines, /half/));
+      d.reason = pick(lines, 'reason', /reason/).toUpperCase();
+      d.contact = pick(lines, /contact/);
+      const cov = pick(lines, /cover/, /colleague/, /substitute/).replace(/\D/g, '');
+      d.cover = cov ? 'H' + cov.padStart(5, '0') : '';
+      if (action !== 'cancel') {
+        if (!typeRaw) errors.push('Leave type is missing.'); else if (!lt) errors.push(`Leave type "${typeRaw}" is not recognised.`);
+        if (!d.from) errors.push('From date is missing or not a real date (use DD/MM/YYYY).');
+        if (!d.to) errors.push('To date is missing or not a real date (use DD/MM/YYYY).');
+        if (d.from && d.to && d.to < d.from) errors.push('The To date is before the From date.');
+        if (d.half && d.from !== d.to) errors.push('A half day must start and end on the same date.');
+        if (!d.reason) errors.push('Reason is missing.');
+        if (!d.contact) warnings.push('No contact number during leave.');
+        if (d.cover && !empById[d.cover]) warnings.push(`Covering colleague ${d.cover} is not in the staff records and will be left off the form.`);
+        if (lt && d.from && d.to && d.to >= d.from) d.days = calculateRequestDays(d.from, d.to, lt, holidays, d.half);
+      }
+    } else if (tab === 'permission') {
+      const typeRaw = pick(lines, /permission type/, 'type').toLowerCase();
+      d.ptype = /early/.test(typeRaw) ? 'early_leave' : /late/.test(typeRaw) ? 'late_arrival' : '';
+      d.date = parseDate(pick(lines, 'date', /^date/));
+      d.tFrom = parseTime(pick(lines, /^from/));
+      d.tTo = parseTime(pick(lines, /^to\b/));
+      d.reason = pick(lines, 'reason', /reason/).toUpperCase();
+      if (action !== 'cancel') {
+        if (!d.ptype) errors.push('Permission type must be Late arrival or Early leaving.');
+        if (!d.date) errors.push('Date is missing or not a real date (use DD/MM/YYYY).');
+        if (!d.tFrom || !d.tTo) errors.push('From and To times are needed (HH:MM).');
+        if (d.tFrom && d.tTo) {
+          const mins = toMin(d.tTo) - toMin(d.tFrom);
+          if (mins <= 0) errors.push('The To time must be after the From time.');
+          else if (mins > 60) errors.push(`That is ${mins} minutes. A permission can be up to 1 hour.`);
+          else d.hours = Math.round((mins / 60) * 10) / 10;
+        }
+        if (!d.reason) errors.push('Reason is missing.');
+      } else if (!d.date) errors.push('Date of the permission to cancel is needed.');
+    } else {
+      d.leaveFrom = parseDate(pick(lines, /leave start/, /leave from/, /^from/));
+      d.returned = parseDate(pick(lines, /return/, /rejoin/, /back/));
+      d.notes = pick(lines, /note/).toUpperCase();
+      if (!d.leaveFrom) errors.push('Leave start date is missing or not a real date.');
+      if (!d.returned) errors.push('Return date is missing or not a real date.');
+      if (d.leaveFrom && d.returned && d.returned < d.leaveFrom) errors.push('The return date is before the leave start.');
+    }
+    return { ...d, errors, warnings };
+  }, [text, tab, empById, leaveTypes, holidays]);
+
+  // ── Look up existing records + balance for the preview ───────────
+  const key = parsed && !parsed.errors.some(e => /PSN/.test(e))
+    ? [tab, parsed.psn, parsed.lt?.id, parsed.from, parsed.to, parsed.date, parsed.ptype, parsed.leaveFrom].join('|') : '';
+  useEffect(() => {
+    setExisting([]); setTargetId(''); setBalance(null);
+    if (!key || !parsed?.emp) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const id = encodeURIComponent(parsed.psn);
+        if (tab === 'leave') {
+          const base = parsed.from || todayIso();
+          const since = new Date(new Date(base) - 120 * 864e5).toISOString().slice(0, 10);
+          const rows = await directGet('leave_requests',
+            `select=*&employee_id=eq.${id}&status=in.(approved,pending)&end_date=gte.${since}&order=start_date.asc`, { timeoutMs: 10000 });
+          if (cancelled) return;
+          const sameType = (rows || []).filter(r => !parsed.lt || r.leave_type_id === parsed.lt.id);
+          setExisting(sameType);
+          const overlap = sameType.find(r => parsed.from && parsed.to && r.start_date <= parsed.to && r.end_date >= parsed.from);
+          if (overlap) setTargetId(overlap.id);
+          else if (parsed.action !== 'new' && sameType.length) setTargetId(sameType[sameType.length - 1].id);
+          if (parsed.lt) {
+            const year = Number((parsed.from || todayIso()).slice(0, 4));
+            const [bal, allReq] = await Promise.all([
+              directGet('leave_balances', `select=*&employee_id=eq.${id}&leave_type_id=eq.${encodeURIComponent(parsed.lt.id)}&year=eq.${year}`, { timeoutMs: 8000 }).catch(() => []),
+              directGet('leave_requests', `select=*&employee_id=eq.${id}&leave_type_id=eq.${encodeURIComponent(parsed.lt.id)}&start_date=gte.${year}-01-01&start_date=lte.${year}-12-31`, { timeoutMs: 10000 }).catch(() => []),
+            ]);
+            if (cancelled) return;
+            const b = calculateBalance({ employee: parsed.emp, leaveType: parsed.lt, year, requests: allReq || [], adjustments: (bal || [])[0] || {} });
+            setBalance({ year, available: b.available, total: b.total });
+          }
+        } else if (tab === 'permission' && parsed.date) {
+          const rows = await directGet('permission_requests',
+            `select=*&employee_id=eq.${id}&permission_date=eq.${parsed.date}&status=in.(approved,pending)`, { timeoutMs: 10000 });
+          if (cancelled) return;
+          setExisting(rows || []);
+          if ((rows || []).length) setTargetId(rows[0].id);
+        } else if (tab === 'rejoining' && parsed.leaveFrom) {
+          const rows = await directGet('leave_requests',
+            `select=*&employee_id=eq.${id}&status=eq.approved&start_date=lte.${parsed.leaveFrom}&end_date=gte.${parsed.leaveFrom}`, { timeoutMs: 10000 });
+          if (cancelled) return;
+          setExisting(rows || []);
+          if ((rows || []).length) setTargetId(rows[0].id);
+        }
+      } catch (e) { console.warn('paste lookup failed', e?.message || e); }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const target = existing.find(r => r.id === targetId) || null;
+  const overlapNew = tab === 'leave' && parsed?.action === 'new' && target;
+  const mode = tab === 'rejoining' ? (target?.actual_return_date ? 'update-return' : 'rejoin')
+    : parsed?.action === 'cancel' ? 'cancel'
+    : (parsed?.action === 'change' || overlapNew || (tab === 'permission' && target)) ? 'change' : 'new';
+
+  const blockers = [...(parsed?.errors || [])];
+  if (parsed && !parsed.errors.length) {
+    if ((mode === 'change' || mode === 'cancel') && !target) blockers.push('No matching existing record found to ' + mode + '. Check the dates, or set Request to New.');
+    if (tab === 'rejoining' && !target) blockers.push('No approved leave covering that start date was found for this staff.');
+  }
+
+  // ── Save, then verify by re-reading from the database ────────────
+  async function save() {
+    if (!parsed || blockers.length) return;
+    setBusy(true); setResult(null);
+    const p = parsed; const emp = p.emp; const now = new Date().toISOString(); const today = fmt(todayIso());
+    try {
+      let table, id, expect = {};
+      if (tab === 'leave') {
+        table = 'leave_requests';
+        if (mode === 'new') {
+          const subIds = p.cover && empById[p.cover] ? [p.cover] : [];
+          const reason = `Manual entry · email received ${today} · ${p.reason}${p.contact ? ' · Contact during leave: ' + p.contact : ''}`;
+          const row = {
+            employee_id: emp.id, leave_type_id: p.lt.id, start_date: p.from, end_date: p.to, days: p.days,
+            is_half_day: p.half || null, reason, stage: 'approved', status: 'approved',
+            requested_at: now, manager_decided_at: now, hr_decided_at: now,
+            manager_decided_by: emp.manager_id || null, hr_decided_by: me?.id || null,
+            substitute_ids: subIds, substitute_decisions: Object.fromEntries(subIds.map(s => [s, { decision: 'accepted', at: now }])),
+            requested_by: me?.id || null,
+          };
+          const created = await directPost(table, row, { timeoutMs: 12000 });
+          id = (Array.isArray(created) ? created[0] : created)?.id;
+          expect = { start_date: p.from, end_date: p.to, days: p.days, status: 'approved', leave_type_id: p.lt.id };
+        } else if (mode === 'change') {
+          const was = `${fmt(target.start_date)} to ${fmt(target.end_date)}, ${target.days} day(s)`;
+          const patch = {
+            leave_type_id: p.lt.id, start_date: p.from, end_date: p.to, days: p.days, is_half_day: p.half || null,
+            reason: `${target.reason || 'Manual entry'} · Revised ${today} (was ${was}) · ${p.reason}`,
+          };
+          await directPatch(table, 'id', target.id, patch, { timeoutMs: 12000 });
+          id = target.id;
+          expect = { start_date: p.from, end_date: p.to, days: p.days, leave_type_id: p.lt.id };
+        } else {
+          await directPatch(table, 'id', target.id, { stage: 'cancelled', status: 'cancelled', reason: `${target.reason || 'Manual entry'} · Cancelled ${today} by HR (staff email)` }, { timeoutMs: 12000 });
+          id = target.id; expect = { status: 'cancelled' };
+        }
+      } else if (tab === 'permission') {
+        table = 'permission_requests';
+        if (mode === 'new') {
+          const month = p.date.slice(0, 7);
+          const monthRows = await directGet(table, `select=hours,status&employee_id=eq.${encodeURIComponent(emp.id)}&permission_date=gte.${month}-01&permission_date=lte.${month}-31`, { timeoutMs: 10000 }).catch(() => []);
+          const exceed = checkExceeds(monthRows || [], p.hours);
+          const created = await directPost(table, {
+            employee_id: emp.id, type: p.ptype, permission_date: p.date, time_from: p.tFrom, time_to: p.tTo, hours: p.hours,
+            reason: `Manual entry · email received ${today} · ${p.reason}`, exceeds_quota: !!exceed.willExceed,
+            requested_at: now, requested_by: me.id, stage: 'approved', status: 'approved',
+            manager_decided_at: now, manager_decided_by: me.id, hr_decided_at: now, hr_decided_by: me.id,
+          }, { timeoutMs: 12000 });
+          id = (Array.isArray(created) ? created[0] : created)?.id;
+          expect = { permission_date: p.date, status: 'approved', type: p.ptype };
+        } else if (mode === 'change') {
+          const was = `${String(target.time_from).slice(0, 5)} to ${String(target.time_to).slice(0, 5)}`;
+          await directPatch(table, 'id', target.id, {
+            type: p.ptype, time_from: p.tFrom, time_to: p.tTo, hours: p.hours,
+            reason: `${target.reason || 'Manual entry'} · Revised ${today} (was ${was}) · ${p.reason}`,
+          }, { timeoutMs: 12000 });
+          id = target.id; expect = { type: p.ptype, hours: p.hours };
+        } else {
+          await directPatch(table, 'id', target.id, { stage: 'cancelled', status: 'cancelled', reason: `${target.reason || 'Manual entry'} · Cancelled ${today} by HR (staff email)` }, { timeoutMs: 12000 });
+          id = target.id; expect = { status: 'cancelled' };
+        }
+      } else {
+        table = 'leave_requests';
+        const was = target.actual_return_date ? ` · Return date revised ${today} (was ${fmt(target.actual_return_date)})` : '';
+        await directPatch(table, 'id', target.id, {
+          actual_return_date: p.returned, return_notes: [p.notes, was.replace(/^ · /, '')].filter(Boolean).join(' · ') || null,
+          return_submitted_at: now,
+          return_manager_decided_at: now, return_manager_decided_by: emp.manager_id || me.id,
+          return_hr_decided_at: now, return_hr_decided_by: me.id,
+          return_stage: 'approved', return_rejection_reason: null,
+        }, { timeoutMs: 12000 });
+        id = target.id; expect = { actual_return_date: p.returned, return_stage: 'approved' };
+      }
+
+      if (!id) throw new Error('The database did not return the saved record.');
+      // Verify: read the row back and compare what we meant to write.
+      const fresh = await directGet(table, `select=*&id=eq.${encodeURIComponent(id)}`, { timeoutMs: 10000 });
+      const rec = Array.isArray(fresh) ? fresh[0] : fresh;
+      if (!rec) throw new Error('Saved, but the record could not be read back. Please check the Logbook before sending anything.');
+      const checks = Object.entries(expect).map(([k, v]) => {
+        const got = rec[k] == null ? null : (typeof v === 'number' ? Number(rec[k]) : String(rec[k]).slice(0, String(v).length));
+        return { k, want: v, got, ok: got === v };
+      });
+      const allOk = checks.every(c => c.ok);
+      try {
+        logAction(me, `${tab}_${mode}_from_email`, { targetType: table, targetId: id, targetLabel: `${emp.name} · ${tab} · ${mode}`, details: { pasted: true } });
+      } catch {}
+      if (allOk && mode !== 'cancel') {
+        try {
+          if (tab === 'leave') await downloadVacationFormForRequest(rec, empMap);
+          else if (tab === 'permission') await downloadPermissionLetter({ employee: emp, manager: emp.manager_id ? empMap[emp.manager_id] : null, hrApprover: me, request: rec, manual: true });
+          else await downloadRejoiningReportForRequest(rec, empMap, true);
+        } catch (e) { checks.push({ k: 'form download', ok: false, want: 'downloaded', got: e?.message || 'failed' }); }
+      }
+      setResult({
+        ok: allOk, kind: tab, record: rec, checks,
+        text: allOk
+          ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
+          : 'Saved, but some values read back differently. Check this record in the Logbook before sending the form.',
+      });
+      if (allOk) setText('');
+    } catch (e) {
+      setResult({ ok: false, text: 'Not saved: ' + (e?.message || e), checks: [] });
+    } finally { setBusy(false); }
+  }
+
+  async function redownload() {
+    if (!result?.record) return;
+    const rec = result.record, emp = empMap[rec.employee_id];
+    try {
+      if (result.kind === 'leave') await downloadVacationFormForRequest(rec, empMap);
+      else if (result.kind === 'permission') await downloadPermissionLetter({ employee: emp, manager: emp?.manager_id ? empMap[emp.manager_id] : null, hrApprover: me, request: rec, manual: true });
+      else await downloadRejoiningReportForRequest(rec, empMap, true);
+    } catch (e) { setResult(r => ({ ...r, text: 'Download failed: ' + (e?.message || e) })); }
+  }
+
+  const tpl = TEMPLATES[tab];
+  const emailText = `Dear [name],\n\n${tpl.intro}\n\n${tpl.fields.join('\n')}\n\n${SIGN}`;
+
+  const Row = ({ k, v }) => (
+    <div className="flex gap-3 text-sm py-1" style={{ borderTop: '1px solid #F1F0EA' }}>
+      <div style={{ width: 150, flexShrink: 0, color: '#1F1B16', fontWeight: 600 }}>{k}</div>
+      <div style={{ color: '#0A0A0A' }}>{v || '-'}</div>
+    </div>
+  );
+
+  return (
+    <div className="rounded-xl border p-5 esau-card" style={{ borderColor: 'var(--border-soft)', background: '#FFFDF7' }}>
+      <div className="flex items-center gap-2">
+        <ClipboardPaste className="w-4 h-4" />
+        <span className="serif text-lg" style={{ color: '#0A0A0A' }}>Paste staff email</span>
+      </div>
+      <div className="text-xs mt-1" style={{ color: '#1F1B16' }}>
+        Send the template, paste the staff member's reply, check the preview and save. The record is written and checked straight away.
+      </div>
+
+      <div className="flex gap-2 mt-3 flex-wrap">
+        {Object.entries(TEMPLATES).map(([id, t]) => (
+          <button key={id} type="button" onClick={() => { setTab(id); setText(''); setResult(null); }}
+            className="px-4 py-1.5 rounded-full text-sm border"
+            style={tab === id ? { background: '#0F4C2A', color: '#fff', borderColor: '#0F4C2A', fontWeight: 600 } : { borderColor: 'var(--border-soft)' }}>
+            {t.label}
+          </button>
+        ))}
+        <button type="button" className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border" style={{ borderColor: 'var(--border-soft)' }}
+          onClick={async () => { try { await navigator.clipboard.writeText(emailText); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {} }}
+          title={`Subject: ${tpl.subject}`}>
+          <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied' : `Copy ${tpl.label.toLowerCase()} email template`}
+        </button>
+      </div>
+
+      <textarea value={text} onChange={e => { setText(e.target.value); setResult(null); }} rows={8}
+        placeholder={`Paste the staff member's reply here. It should contain lines like:\n\n${tpl.fields.slice(0, 5).join('\n')}`}
+        className="w-full mt-3 p-3 rounded-lg border text-sm font-mono"
+        style={{ borderColor: 'var(--border-soft)', background: '#fff', color: '#0A0A0A' }} />
+
+      {parsed && (
+        <div className="mt-3 rounded-lg border p-3" style={{ borderColor: 'var(--border-soft)', background: '#fff' }}>
+          <div className="text-[11px] mb-1" style={{ color: '#0A0A0A', fontWeight: 700, letterSpacing: '0.12em' }}>
+            PREVIEW · {modeLabel(mode).toUpperCase()}
+          </div>
+          <Row k="Staff" v={parsed.emp ? `${parsed.emp.name} · ${parsed.emp.id} · ${parsed.emp.department || ''}` : parsed.psn} />
+          {tab === 'leave' && parsed.action !== 'cancel' && (<>
+            <Row k="Leave type" v={parsed.lt?.name || parsed.typeRaw} />
+            <Row k="Dates" v={`${fmt(parsed.from)} to ${fmt(parsed.to)}${parsed.half ? ' (half day)' : ''}`} />
+            <Row k="Days" v={parsed.days != null ? String(parsed.days) : ''} />
+            {balance && <Row k={`Balance ${balance.year}`} v={`${balance.available} available now${parsed.days != null ? `, about ${Math.round((balance.available + (mode === 'change' && target ? Number(target.days || 0) : 0) - parsed.days) * 10) / 10} after this` : ''}`} />}
+            <Row k="Reason" v={parsed.reason} />
+            <Row k="Contact" v={parsed.contact} />
+            {parsed.cover && <Row k="Covering" v={empById[parsed.cover] ? `${empById[parsed.cover].name} · ${parsed.cover}` : parsed.cover} />}
+          </>)}
+          {tab === 'permission' && parsed.action !== 'cancel' && (<>
+            <Row k="Type" v={PERMISSION_TYPES[parsed.ptype]?.label} />
+            <Row k="Date and time" v={`${fmt(parsed.date)}, ${parsed.tFrom || '?'} to ${parsed.tTo || '?'}${parsed.hours ? ` (${parsed.hours} h)` : ''}`} />
+            <Row k="Reason" v={parsed.reason} />
+          </>)}
+          {tab === 'rejoining' && (<>
+            <Row k="Leave" v={target ? `${fmt(target.start_date)} to ${fmt(target.end_date)}` : fmt(parsed.leaveFrom)} />
+            <Row k="Returned" v={fmt(parsed.returned)} />
+            {parsed.notes && <Row k="Notes" v={parsed.notes} />}
+          </>)}
+
+          {tab !== 'rejoining' && existing.length > 0 && (mode !== 'new') && (
+            <div className="mt-2 text-sm">
+              <div style={{ color: '#0A0A0A', fontWeight: 600 }}>{mode === 'cancel' ? 'Record to cancel' : 'Record to update'}{overlapNew ? ' (the new dates overlap this one)' : ''}:</div>
+              <select value={targetId} onChange={e => setTargetId(e.target.value)} className="mt-1 w-full px-2 py-1.5 rounded border text-sm" style={{ borderColor: 'var(--border-soft)' }}>
+                {existing.map(r => (
+                  <option key={r.id} value={r.id}>
+                    {tab === 'leave' ? `${fmt(r.start_date)} to ${fmt(r.end_date)} · ${r.days} day(s) · ${r.status}` : `${fmt(r.permission_date)} · ${String(r.time_from).slice(0, 5)} to ${String(r.time_to).slice(0, 5)} · ${r.status}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {parsed.warnings.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FFFBEB', color: '#78350F' }}>{w}</div>)}
+          {blockers.map((w, i) => <div key={i} className="mt-2 text-xs rounded p-2" style={{ background: '#FEF2F2', color: '#7F1D1D' }}>{w}</div>)}
+
+          <button type="button" onClick={save} disabled={busy || blockers.length > 0}
+            className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm"
+            style={{ background: blockers.length ? '#9CA3AF' : (mode === 'cancel' ? '#991B1B' : '#0F4C2A'), color: '#fff', fontWeight: 600 }}>
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+            {busy ? 'Saving…' : `${modeLabel(mode)} and ${mode === 'cancel' ? 'confirm' : 'download form'}`}
+          </button>
+        </div>
+      )}
+
+      {result && (
+        <div className="mt-3 rounded-lg p-3 text-sm" style={result.ok ? { background: '#ECFDF5', color: '#0F4C2A' } : { background: '#FEF2F2', color: '#7F1D1D' }}>
+          <div className="flex items-start gap-2">{result.ok ? <CheckCircle2 className="w-4 h-4 mt-0.5" /> : <AlertCircle className="w-4 h-4 mt-0.5" />}<span>{result.text}</span></div>
+          {result.checks?.length > 0 && (
+            <div className="mt-2 text-xs">
+              {result.checks.map(c => <div key={c.k}>{c.ok ? '✓' : '✗'} {c.k}: {String(c.got)}{c.ok ? '' : ` (expected ${c.want})`}</div>)}
+            </div>
+          )}
+          {result.record && result.ok && result.record.status !== 'cancelled' && (
+            <button onClick={redownload} className="mt-2 inline-flex items-center gap-1 text-xs underline"><FileDown className="w-3.5 h-3.5" /> Download the form again</button>
+          )}
+          {!result.ok && <button onClick={() => setResult(null)} className="mt-2 inline-flex items-center gap-1 text-xs underline"><RotateCcw className="w-3.5 h-3.5" /> Back to the preview</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function modeLabel(mode) {
+  return { new: 'New entry', change: 'Change', cancel: 'Cancel', rejoin: 'Rejoining', 'update-return': 'Update return date' }[mode] || mode;
+}
