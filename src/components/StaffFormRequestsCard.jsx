@@ -287,7 +287,8 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
               </div>
             )}
             <PasteEntryCard key={open.id} me={me} employees={employees} leaveTypes={leaveTypes}
-              mode={open.kind} initialText={answersToText(open.answers)} onSavedRecord={handleSaved} />
+              mode={open.kind} initialText={answersToText(open.answers)} onSavedRecord={handleSaved}
+              receivedOnline={open.created_at} />
           </div>
         </div>,
         document.body

@@ -150,7 +150,10 @@ function pick(lines, ...tests) {
 async function downloadFormPdf(kind, rec, empMap) {
   const emp = empMap[rec.employee_id];
   if (!emp) throw new Error('Staff record not found');
-  const manager = empMap[rec.manager_decided_by] || (emp.manager_id ? empMap[emp.manager_id] : null);
+  // "Reports to" and the Dept Head signature box always show the staff
+  // member's LINE MANAGER from the staff record, exactly as the normal
+  // approval PDFs do. Never whoever saved the entry (that showed Bashaier).
+  const manager = emp.manager_id ? (empMap[emp.manager_id] || null) : null;
   const hrApprover = empMap[rec.hr_decided_by] || null;
   const position = { designation: emp.designation, department: emp.department, location: emp.location };
   let blob;
@@ -172,7 +175,7 @@ async function downloadFormPdf(kind, rec, empMap) {
     });
   } else {
     const { generateRejoiningReportPdfBlob } = await import('../lib/rejoiningReportPdf.js');
-    const rMgr = empMap[rec.return_manager_decided_by] || manager;
+    const rMgr = manager;
     const rHr = empMap[rec.return_hr_decided_by] || hrApprover;
     blob = await generateRejoiningReportPdfBlob({
       request: rec, employee: emp, position,
@@ -186,6 +189,19 @@ async function downloadFormPdf(kind, rec, empMap) {
   }
   const name = `${emp.id} ${String(emp.name || '').trim()}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   downloadBlob(blob, `${name}.pdf`);
+}
+
+// Reason text saved on the record and printed on the PDF.
+//   Online form (receivedOnline = submission time): "REASON · Received online 30 Dec 2026, 22:21"
+//   Email pasted by HR:                            "Manual entry · email received 30 Dec 2026 · REASON"
+function sourceTag(receivedOnline, today, reason) {
+  if (receivedOnline) {
+    const when = new Date(receivedOnline).toLocaleString('en-GB', {
+      timeZone: 'Asia/Riyadh', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+    }).replace(/,? (\d{2}:\d{2})$/, ', $1');
+    return `${reason} · Received online ${when}`;
+  }
+  return `Manual entry · email received ${today} · ${reason}`;
 }
 
 // Early return: the normal rejoining approval credits the unused days back
@@ -236,7 +252,7 @@ function resolvePsn(raw, empById) {
   return tries.find(c => empById[c]) || tries[0];
 }
 
-export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved, initialText = '', onSavedRecord }) {
+export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mode: forcedMode, onSaved, initialText = '', onSavedRecord, receivedOnline = null }) {
   // In the Logbook the parent's Leave / Permission / Rejoining switch
   // drives the tab (forcedMode) and the card's own tab buttons are hidden.
   const [ownTab, setTab] = useState('leave');
@@ -446,7 +462,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
         table = 'leave_requests';
         if (mode === 'new') {
           const subIds = p.cover && empById[p.cover] ? [p.cover] : [];
-          const reason = `Manual entry · email received ${today} · ${p.reason}${p.contact ? ' · Contact during leave: ' + p.contact : ''}`;
+          const reason = `${sourceTag(receivedOnline, today, p.reason)}${p.contact ? ' · Contact during leave: ' + p.contact : ''}`;
           // Sick leave waits for the Sehhaty certificate, exactly like a
           // sick request the manager has approved: stage
           // 'pending_certificate', status 'pending', no HR decision yet.
@@ -489,9 +505,9 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           const exceed = checkExceeds(monthRows || [], p.hours);
           const created = await directPost(table, {
             employee_id: emp.id, type: p.ptype, permission_date: p.date, time_from: p.tFrom, time_to: p.tTo, hours: p.hours,
-            reason: `Manual entry · email received ${today} · ${p.reason}`, exceeds_quota: !!exceed.willExceed,
+            reason: sourceTag(receivedOnline, today, p.reason), exceeds_quota: !!exceed.willExceed,
             requested_at: now, requested_by: me.id, stage: 'approved', status: 'approved',
-            manager_decided_at: now, manager_decided_by: me.id, hr_decided_at: now, hr_decided_by: me.id,
+            manager_decided_at: now, manager_decided_by: emp.manager_id || null, hr_decided_at: now, hr_decided_by: me.id,
           }, { timeoutMs: 12000 });
           id = (Array.isArray(created) ? created[0] : created)?.id;
           expect = { permission_date: p.date, status: 'approved', type: p.ptype };
@@ -512,7 +528,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
         await directPatch(table, 'id', target.id, {
           actual_return_date: p.returned, return_notes: [p.notes, was.replace(/^ · /, '')].filter(Boolean).join(' · ') || null,
           return_submitted_at: now,
-          return_manager_decided_at: now, return_manager_decided_by: emp.manager_id || me.id,
+          return_manager_decided_at: now, return_manager_decided_by: emp.manager_id || null,
           return_hr_decided_at: now, return_hr_decided_by: me.id,
           return_stage: 'approved', return_rejection_reason: null,
           // Same fields the normal rejoining approval writes, so the
