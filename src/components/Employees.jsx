@@ -3,7 +3,7 @@ import { Search, Users, EyeOff, Eye, UserPlus } from 'lucide-react';
 import AddStaffModal from './AddStaffModal.jsx';
 import { Avatar, Empty } from './Dashboard.jsx';
 import StaffRosterCard from './StaffRosterCard.jsx';
-import { LOCATION_LABELS, calculateBalance, isActiveEmployee } from '../lib/leaveLogic.js';
+import { displayBalance, LOCATION_LABELS, calculateBalance, isActiveEmployee } from '../lib/leaveLogic.js';
 
 // Only Bashaier (HR) can add new staff from this tab.
 const ADD_STAFF_PSNS = new Set(['H94830']);
@@ -193,7 +193,7 @@ export default function Employees({ employees, leaveTypes, requests, balances, o
                       </div>
                       <div className="text-right min-w-[70px]">
                         <div className="text-sm" style={{ fontWeight: 500 }}>
-                          {bal.available}<span className="opacity-40 text-xs"> / {bal.total}</span>
+                          {displayBalance(bal).remaining}<span className="opacity-40 text-xs"> / {displayBalance(bal).total}</span>
                         </div>
                         <div className="text-xs opacity-50">days left</div>
                       </div>

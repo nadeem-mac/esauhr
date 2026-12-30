@@ -401,6 +401,25 @@ export function checkEligibility(employee, leaveType, requests = [], asOf = new 
 // ────────────── small utilities ──────────────
 function round2(n) { return Math.round(Number(n) * 100) / 100; }
 
+// ──────────────────────────────────────────────────────────────────────
+//  DISPLAY a balance the way HR's sheet reads (Nadeem 30 Dec 2026:
+//  "should match her file"): Total = entitlement + carried forward
+//  (+ any positive HR credit), Used = everything taken (portal leaves +
+//  leave taken before the portal, which HR records as a negative
+//  adjustment), Remaining = the real balance, negatives included.
+//  Remaining always equals calculateBalance().available, the number the
+//  portal enforces, so every screen shows the same figure.
+//  Example (Bashaier's sheet, H94152): 30 + 7 = 37, used 32.5, left 4.5.
+// ──────────────────────────────────────────────────────────────────────
+export function displayBalance(bal = {}) {
+  const adj = Number(bal.adjustment || 0);
+  const total = round2(Number(bal.entitlement || 0) + Number(bal.carried || 0) + (adj > 0 ? adj : 0));
+  const pending = round2(Number(bal.pending || 0));
+  const remaining = round2(Number(bal.available || 0));
+  const used = round2(total - remaining - pending);
+  return { total, used, pending, remaining };
+}
+
 export function fmtDate(d) {
   if (!d) return '';
   return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });

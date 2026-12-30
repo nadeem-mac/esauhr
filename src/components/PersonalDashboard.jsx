@@ -6,7 +6,7 @@ import {
   Shield, Award, Sparkles, CalendarDays,
 } from 'lucide-react';
 import {
-  fmtDate, calculateBalance, fmtDateShort, getInitials, avatarColor,
+  fmtDate, calculateBalance, displayBalance, fmtDateShort, getInitials, avatarColor,
   yearsOfService, monthsOfService,
 } from '../lib/leaveLogic.js';
 import { PERMISSION_QUOTA } from '../lib/permissionLogic.js';
@@ -332,10 +332,12 @@ export default function PersonalDashboard({
   const bal = annualType
     ? calculateBalance({ employee: me, leaveType: annualType, year: new Date().getFullYear(), requests, adjustments })
     : { entitlement: 0, used: 0, available: 0, total: 0 };
-  const totalEntitlement = bal.total || bal.entitlement || 21;
-  const used = bal.used || 0;
-  const remaining = bal.available != null ? Math.max(0, bal.available) : Math.max(0, totalEntitlement - used);
-  const usedPct = Math.min(100, (used / Math.max(1,totalEntitlement)) * 100);
+  // Same Total / Used / Remaining as HR's sheet; negatives are shown, not hidden.
+  const shown = displayBalance(bal);
+  const totalEntitlement = shown.total || 21;
+  const used = shown.used;
+  const remaining = shown.remaining;
+  const usedPct = Math.min(100, Math.max(0, (used / Math.max(1, totalEntitlement)) * 100));
 
   return (
     <div className="space-y-6">

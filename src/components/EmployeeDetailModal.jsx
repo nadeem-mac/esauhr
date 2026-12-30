@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { X, Building2, MapPin, Calendar, Briefcase, KeyRound, Loader2, CheckCircle2, AlertCircle, Pencil, Save, FileText, Download, Mail, Phone, UserCheck, Trash2, AlertTriangle } from 'lucide-react';
 import { Avatar, Pill } from './Dashboard.jsx';
 import { supabase, directPatch, directPost } from '../supabaseClient.js';
-import {
+import { displayBalance,
   calculateBalance, fmtDate, fmtDateShort, yearsOfService, monthsOfService, LOCATION_LABELS,
 } from '../lib/leaveLogic.js';
 import { downloadMonthlyAttendanceReport } from '../lib/monthlyAttendanceReport.js';
@@ -22,6 +22,8 @@ const DEPT_FULL_NAMES = {
   'MGT':       'Management',
   'SUP / CSD': 'Human Resources & Supervisory / Customer Service Department',
 };
+
+const round1 = (n) => Math.round(Number(n) * 100) / 100;
 
 export default function EmployeeDetailModal({ employee, leaveTypes, requests, balances, permissions = [], typeMap, me, employees = [], empMap = {}, onSaved, onDeleted, onClose }) {
   const year = new Date().getFullYear();
@@ -239,13 +241,13 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
       const empty = !balance.total && balance.available === 0 && balance.used === 0;
       return !unlimited && !empty;
     }).map(({ type, balance }) => {
-      const bonus = Number(balance.bonus || 0);
-      const dispTotal = balance.entitlement + balance.carried + bonus;
-      const dispAvail = dispTotal - (balance.used || 0);
+      const shown = displayBalance(balance);
+      const dispTotal = shown.total;
+      const dispAvail = shown.remaining;
       return `<tr>
         <td>${esc(type.label || type.name || type.id)}</td>
         <td style="text-align:right">${dispTotal}</td>
-        <td style="text-align:right">${balance.used || 0}</td>
+        <td style="text-align:right">${round1(shown.used + shown.pending)}</td>
         <td style="text-align:right;font-weight:700;color:${dispAvail <= 0 ? '#991B1B' : '#065F46'}">${dispAvail}</td>
       </tr>`;
     }).join('');
@@ -837,9 +839,15 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
                 // the old migration placeholder double-counted and produced
                 // confusing negatives. (Nadeem 2026-06-14: keep it simple —
                 // "30 / 7 days available", remaining in green.)
-                const dispTotal  = balance.entitlement + balance.carried + bonus;
-                const dispUsed   = balance.used + balance.pending;
-                const dispAvail  = dispTotal - dispUsed;
+                // 30 Dec 2026: same numbers as HR's sheet and the staff
+                // dashboard. Leave taken before the portal (negative HR
+                // adjustment) now counts as used, so Remaining is the real
+                // balance (balance.available) on every screen.
+                const shown      = displayBalance(balance);
+                const prePortal  = adjVal < 0 ? -adjVal : 0;
+                const dispTotal  = shown.total;
+                const dispUsed   = round1(shown.used + shown.pending);
+                const dispAvail  = shown.remaining;
 
                 const hasCarry      = balance.carried > 0;
                 const hasPortalUsed = balance.used > 0;
@@ -862,6 +870,7 @@ export default function EmployeeDetailModal({ employee, leaveTypes, requests, ba
                       (hasBonus      ? `Bonus / adjustment:    +${bonus}\n`              : '') +
                       `── Total pool:         ${dispTotal}\n` +
                       (hasPortalUsed ? `Used in ${year}:         −${balance.used}\n` : '') +
+                      (prePortal > 0 ? `Taken per HR record:    −${prePortal}\n` : '') +
                       (balance.pending > 0 ? `Pending:               −${balance.pending}\n` : '') +
                       `── Available:          ${dispAvail}`
                     }
