@@ -630,10 +630,12 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
     <div className="rounded-xl border p-5 esau-card" style={{ borderColor: 'var(--border-soft)', background: '#FFFDF7' }}>
       <div className="flex items-center gap-2">
         <ClipboardPaste className="w-4 h-4" />
-        <span className="serif text-lg" style={{ color: '#0A0A0A' }}>Paste staff email</span>
+        <span className="serif text-lg" style={{ color: '#0A0A0A' }}>{receivedOnline ? 'Request details' : 'Paste staff email'}</span>
       </div>
       <div className="text-xs mt-1" style={{ color: '#1F1B16' }}>
-        Send the template, paste the staff member's reply, check the preview and save. The record is written and checked straight away.
+        {receivedOnline
+          ? 'As submitted by the staff member. Check the preview below, then save. Nothing is recorded until you save.'
+          : "Send the template, paste the staff member's reply, check the preview and save. The record is written and checked straight away."}
       </div>
 
       <div className="flex gap-2 mt-3 flex-wrap">
@@ -644,17 +646,19 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
             {t.label}
           </button>
         ))}
-        <button type="button" className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border" style={{ borderColor: 'var(--border-soft)' }}
+        {!receivedOnline && <button type="button" className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs border" style={{ borderColor: 'var(--border-soft)' }}
           onClick={copyTemplate}
           title={`Subject: ${tpl.subject}`}>
           <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied' : `Copy ${tpl.label.toLowerCase()} email template`}
-        </button>
+        </button>}
       </div>
 
-      <textarea value={text} onChange={e => { setText(e.target.value); setResult(null); }} rows={8}
+      {/* Online form requests are read-only: what is saved is exactly what
+          the staff member submitted (Nadeem 30 Dec 2026). */}
+      <textarea value={text} readOnly={!!receivedOnline} onChange={e => { if (receivedOnline) return; setText(e.target.value); setResult(null); }} rows={8}
         placeholder={`Paste the staff member's reply here (the filled-in table). For example:\n\n${tpl.rows.slice(0, 4).map(([l, h]) => `${l}: ${h}`).join('\n')}`}
         className="w-full mt-3 p-3 rounded-lg border text-sm font-mono"
-        style={{ borderColor: 'var(--border-soft)', background: '#fff', color: '#0A0A0A' }} />
+        style={{ borderColor: 'var(--border-soft)', background: receivedOnline ? '#F7F5EF' : '#fff', color: '#0A0A0A' }} />
 
       {parsed && (
         <div className="mt-3 rounded-lg border p-3" style={{ borderColor: 'var(--border-soft)', background: '#fff' }}>

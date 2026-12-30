@@ -244,6 +244,9 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
         {rows.map(sub => {
           const emp = sub.employee_id ? empMap[sub.employee_id] : null;
           const back = backDatedOf(sub);
+          // Only requests whose PSN + Iqama matched can be approved
+          // (Nadeem 30 Dec 2026). A mismatch can only be rejected.
+          const blocked = !emp || !!back || !sub.verified;
           return (
             <div key={sub.id} className="rounded-lg border p-3 sfr-live" style={{ borderColor: '#F1CFDB', background: '#fff' }}>
               <div className="flex flex-wrap items-center gap-2">
@@ -260,13 +263,15 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
                 )}
                 {sub.verified
                   ? <span className="text-xs inline-flex items-center gap-1" style={{ color: '#065F46' }}><ShieldCheck size={13} /> PSN and Iqama checked</span>
-                  : <span className="text-xs inline-flex items-center gap-1" style={{ color: '#9F1239' }}><ShieldAlert size={13} /> PSN or Iqama did not match. Confirm with the staff before saving.</span>}
+                  : <span className="text-xs inline-flex items-center gap-1" style={{ color: '#9F1239' }}><ShieldAlert size={13} /> PSN or Iqama did not match. This request can only be rejected.</span>}
                 <div className="ml-auto flex gap-2">
-                  <button type="button" onClick={() => { setRejecting(sub.id); setNote(back ? 'Back dated requests cannot be accepted. Please send your request before the date.' : ''); }}
+                  <button type="button" onClick={() => { setRejecting(sub.id); setNote(
+                    !sub.verified ? 'The PSN and Iqama or ID number you entered do not match our records. Please check them and send the request again.'
+                    : back ? 'Back dated requests cannot be accepted. Please send your request before the date.' : ''); }}
                     className="text-xs rounded-md px-3 py-1.5 border" style={{ borderColor: 'var(--border-soft)', color: '#1F1B16' }}>Reject</button>
-                  <button type="button" onClick={() => { setOpen(sub); setMsg(''); }} disabled={!emp || !!back}
-                    title={back ? 'Back dated requests cannot be approved. Reject it instead.' : emp ? '' : 'This PSN is not in the staff records'}
-                    className={'text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50' + (back ? '' : ' sfr-btn')} style={{ background: back ? '#9CA3AF' : '#D4537E' }}>Review and approve</button>
+                  <button type="button" onClick={() => { setOpen(sub); setMsg(''); }} disabled={blocked}
+                    title={!sub.verified ? 'PSN and Iqama did not match. This request can only be rejected.' : back ? 'Back dated requests cannot be approved. Reject it instead.' : emp ? '' : 'This PSN is not in the staff records'}
+                    className={'text-xs rounded-md px-3 py-1.5 text-white disabled:opacity-50' + (blocked ? '' : ' sfr-btn')} style={{ background: blocked ? '#9CA3AF' : '#D4537E' }}>Review and approve</button>
                 </div>
               </div>
               {rejecting === sub.id && (
@@ -293,14 +298,15 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
             <p className="text-xs mb-3" style={{ color: '#1F1B16' }}>
               Check the preview, then save. After it is saved and checked in the records, the PDF downloads and your email opens with the manager, John, James and Fahad in CC.
             </p>
-            {!open.verified && (
-              <div className="mb-3 text-xs rounded p-2" style={{ background: '#FFF1F2', color: '#9F1239' }}>
-                The PSN and Iqama did not match our records for this request. Save only after you confirm it with the staff.
+            {(!open.verified || backDatedOf(open)) ? (
+              <div className="mb-3 text-sm rounded p-3" style={{ background: '#FFF1F2', color: '#9F1239' }}>
+                This request cannot be approved: {!open.verified ? 'the PSN and Iqama did not match our records.' : 'it is back dated.'} Close this window and reject it.
               </div>
-            )}
+            ) : (
             <PasteEntryCard key={open.id} me={me} employees={employees} leaveTypes={leaveTypes}
               mode={open.kind} initialText={answersToText(open.answers)} onSavedRecord={handleSaved}
               receivedOnline={open.created_at} />
+            )}
           </div>
         </div>,
         document.body
