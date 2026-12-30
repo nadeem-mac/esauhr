@@ -45,15 +45,19 @@
 // =============================================================================
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+// Prefer the private server key (set for form-intake): the public anon key
+// can no longer read employee e-mails once anon is limited to (id, name).
+const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_KEY = SERVICE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const FROM_HEADER    = process.env.CERT_CHASE_FROM || 'Evergreen HR <noreply@evergreen-shipping.com.sa>';
 const HR_EMAIL       = process.env.CERT_CHASE_HR_EMAIL || 'bashaier.alsubaie@evergreen-shipping.com.sa';
 
+// New sb_secret_ keys are not JWTs: apikey header only, no Bearer.
 const SUPABASE_HEADERS = SUPABASE_KEY ? {
   'apikey':         SUPABASE_KEY,
-  'Authorization':  'Bearer ' + SUPABASE_KEY,
+  ...(SUPABASE_KEY.startsWith('sb_secret_') ? {} : { 'Authorization': 'Bearer ' + SUPABASE_KEY }),
   'Content-Type':   'application/json',
   'Prefer':         'return=representation',
 } : null;
