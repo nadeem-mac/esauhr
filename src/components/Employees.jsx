@@ -1,11 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Users, EyeOff, Eye } from 'lucide-react';
+import { Search, Users, EyeOff, Eye, UserPlus } from 'lucide-react';
+import AddStaffModal from './AddStaffModal.jsx';
 import { Avatar, Empty } from './Dashboard.jsx';
 import StaffRosterCard from './StaffRosterCard.jsx';
 import { LOCATION_LABELS, calculateBalance, isActiveEmployee } from '../lib/leaveLogic.js';
 
-export default function Employees({ employees, leaveTypes, requests, balances, onSelect }) {
+// Only Bashaier (HR) can add new staff from this tab.
+const ADD_STAFF_PSNS = new Set(['H94830']);
+
+export default function Employees({ employees, leaveTypes, requests, balances, onSelect, me }) {
   const [search, setSearch] = useState('');
+  const canAddStaff = ADD_STAFF_PSNS.has(String(me?.id || '').toUpperCase());
+  const [addOpen, setAddOpen] = useState(false);
+  const [addedMsg, setAddedMsg] = useState('');
   const [location, setLocation] = useState('ALL');
   const [department, setDepartment] = useState('ALL');
   // Show-inactive toggle. Default OFF — Bashaier asked for inactive
@@ -55,7 +62,22 @@ export default function Employees({ employees, leaveTypes, requests, balances, o
         </h1>
       </div>
 
+      {addedMsg && (
+        <div className="rounded-xl border p-3 text-sm flex items-start justify-between gap-3"
+          style={{ background: '#ECFDF5', borderColor: '#A7F3D0', color: '#0F4C2A' }}>
+          <span>{addedMsg}</span>
+          <button onClick={() => setAddedMsg('')} className="text-xs underline">Dismiss</button>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2 items-center">
+        {canAddStaff && (
+          <button type="button" onClick={() => setAddOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm"
+            style={{ background: '#1F4530', color: '#FFFFFF', fontWeight: 600 }}>
+            <UserPlus className="w-4 h-4" /> Add staff
+          </button>
+        )}
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-40"/>
           <input value={search} onChange={e => setSearch(e.target.value)}
@@ -183,6 +205,16 @@ export default function Employees({ employees, leaveTypes, requests, balances, o
           })
         )}
       </div>
+      {addOpen && (
+        <AddStaffModal
+          employees={employees}
+          onClose={() => setAddOpen(false)}
+          onSaved={(row) => {
+            setAddOpen(false);
+            setAddedMsg(`${row.name} (${row.id}) added. Next: they request a PIN on the sign-in page, then approve it in the Admin tab.`);
+          }}
+        />
+      )}
     </div>
   );
 }

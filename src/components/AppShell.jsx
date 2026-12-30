@@ -1375,6 +1375,7 @@ export default function AppShell({ session, me, onRefreshMe }) {
             employees={employees} leaveTypes={leaveTypes}
             requests={requests} balances={balances}
             onSelect={setSelectedEmployee}
+            me={me}
           />
         )}
         {tab === 'hiring' && (isAdmin || isHrReviewer || isHiringViewer) && (
