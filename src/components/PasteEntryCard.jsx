@@ -191,6 +191,46 @@ async function downloadFormPdf(kind, rec, empMap) {
   downloadBlob(blob, `${name}.pdf`);
 }
 
+// After a verified save, make attendance reflect it (Nadeem 31 Dec 2026:
+// "once it's approved it should also affect all reports").
+//   Leave approved  -> mark each working day as leave on attendance_daily,
+//                      the same helper the normal HR approval uses.
+//   Leave changed   -> unlink the old days first, then mark the new ones.
+//   Leave cancelled -> unlink its days and re-derive them from the punches.
+//   Sick waiting for certificate -> nothing yet; marked when HR verifies.
+//   Permission      -> re-evaluate that day so a late / short flag that the
+//                      permission covers is cleared.
+// Then tell open screens to reload (daily attendance, grid, shift report).
+async function syncAttendance(kind, mode, rec) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  const reeval = async (from, to) => {
+    if (!from || from > today) return;
+    const end = to && to < today ? to : today;
+    const { reevaluateDateRange } = await import('../lib/attendanceBackfill.js');
+    await reevaluateDateRange(from, end);
+  };
+  if (kind === 'leave' && rec?.id) {
+    if (mode === 'change' || mode === 'cancel') {
+      const linked = await directGet('attendance_daily', `select=id,attendance_date,first_punch&leave_request_id=eq.${rec.id}`, { timeoutMs: 10000 }).catch(() => []);
+      for (const a of (linked || [])) {
+        await directPatch('attendance_daily', 'id', a.id, { leave_request_id: null, status: a.first_punch ? 'present' : 'absent' }, { timeoutMs: 8000 });
+      }
+      const dates = (linked || []).map(a => a.attendance_date).sort();
+      if (dates.length) await reeval(dates[0], dates[dates.length - 1]);
+    }
+    if (mode !== 'cancel' && rec.status === 'approved' && rec.stage !== 'pending_certificate') {
+      const { markLeaveDaysAttendance } = await import('../lib/markLeaveAttendance.js');
+      await markLeaveDaysAttendance(rec);
+    }
+  } else if (kind === 'permission' && rec?.permission_date) {
+    await reeval(rec.permission_date, rec.permission_date);
+  }
+  try {
+    window.dispatchEvent(new CustomEvent('esau:requests-changed'));
+    window.dispatchEvent(new CustomEvent('esau:attendance-changed'));
+  } catch {}
+}
+
 // Riyadh calendar date and HH:MM for an ISO time.
 const riyadhDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 
@@ -587,7 +627,12 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
           ? `${modeLabel(mode)} saved for ${emp.name} and verified in the records.${rec?.stage === 'pending_certificate' ? ' Sick leave is waiting for the Sehhaty certificate and now shows in the certificate queue.' : ''}${mode === 'cancel' ? '' : ' The form has downloaded; send it to them to print and sign.'}${mode === 'change' ? ' This is a revised form, so it must be signed again.' : ''}`
           : 'Saved, but some values read back differently. Check this record in the Logbook before sending the form.',
       });
-      if (allOk) { setText(''); try { onSaved?.(); } catch {} try { onSavedRecord?.(rec, tab, mode); } catch {} }
+      if (allOk) {
+        // Bring attendance in line straight away so every report (daily
+        // attendance, monthly grid, shift report) shows the approval.
+        try { await syncAttendance(tab, mode, rec); } catch (e) { console.warn('[paste] attendance sync failed (non-fatal):', e?.message || e); }
+        setText(''); try { onSaved?.(); } catch {} try { onSavedRecord?.(rec, tab, mode); } catch {}
+      }
     } catch (e) {
       setResult({ ok: false, text: 'Not saved: ' + (e?.message || e), checks: [] });
     } finally { setBusy(false); }

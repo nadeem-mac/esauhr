@@ -1544,6 +1544,17 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
   // the workflow shifted; one upload now covers both passes.
 
   const [approvedLeaves, setApprovedLeaves]       = useState([]);
+  // Bumped when a leave / permission is approved elsewhere in the app
+  // (e.g. a Google Form request approved from the dashboard) so the
+  // loaded report re-reads approved leave and permissions without a
+  // re-upload (Nadeem 31 Dec 2026).
+  const [requestsVersion, setRequestsVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setRequestsVersion(v => v + 1);
+    window.addEventListener('esau:requests-changed', bump);
+    window.addEventListener('focus', bump);
+    return () => { window.removeEventListener('esau:requests-changed', bump); window.removeEventListener('focus', bump); };
+  }, []);
   const [approvedPermissions, setApprovedPerms]   = useState([]); // for the data date
   const [acceptedShifts, setAcceptedShifts]       = useState([]);
   // Mawani visits indexed as `${empId}|${YYYY-MM-DD}` for O(1) lookup
@@ -2055,7 +2066,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [csvDate, yesterdayDate]);
+  }, [csvDate, yesterdayDate, requestsVersion]);
 
   // Fetch approved permission_requests for the data date so the
   // detection step can split late/early into WITH-permission vs
@@ -2085,7 +2096,7 @@ function AttendanceViewInner({ me, employees, leaveTypes = [] }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [csvDate, yesterdayDate]);
+  }, [csvDate, yesterdayDate, requestsVersion]);
 
   // P4: fetch employee_shifts the staff have accepted for a 3-day
   // window: day-before-yesterday, yesterday, and today. Three dates
