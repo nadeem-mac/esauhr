@@ -121,6 +121,10 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
   const [rejecting, setRejecting] = useState(null); // submission id
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState('');
+  // History: requests already approved or rejected (last 60 days), so HR
+  // has a full log of what came in, who handled it and when.
+  const [showHistory, setShowHistory] = useState(false);
+  const [history, setHistory] = useState([]);
   const empMap = useMemo(() => Object.fromEntries(employees.map(e => [e.id, e])), [employees]);
 
   const load = useCallback(async () => {
@@ -139,6 +143,17 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
   }, [load]);
 
   useEffect(() => { onCount?.(rows.length); }, [rows.length, onCount]);
+
+  const loadHistory = useCallback(async () => {
+    const since = new Date(Date.now() - 60 * 864e5).toISOString();
+    try {
+      const r = await directGet('staff_form_submissions',
+        `select=id,created_at,kind,psn_typed,employee_id,verified,status,reviewed_at,reviewed_by,record_table,record_id,note,answers&status=in.(saved,rejected)&created_at=gte.${since}&order=reviewed_at.desc.nullslast&limit=200`,
+        { timeoutMs: 10000 });
+      setHistory(Array.isArray(r) ? r : []);
+    } catch { setHistory([]); }
+  }, []);
+  useEffect(() => { if (showHistory) loadHistory(); }, [showHistory, loadHistory, rows.length]);
 
   // Flash the browser tab title while requests wait, so she notices even
   // when the portal is in a background tab. Restored when the queue empties.
@@ -192,6 +207,8 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
     try {
       await mark(sub, { status: 'rejected', note: note.trim() || null });
       const emp = sub.employee_id ? empMap[sub.employee_id] : null;
+      logAction(me, 'staff_form_rejected', { targetType: 'staff_form_submissions', targetId: String(sub.id),
+        targetLabel: `${emp?.name || sub.psn_typed} · ${sub.kind}`, details: { note: note.trim() || null, verified: sub.verified } });
       if (emp?.email) {
         const body = `Dear ${firstName(emp.name)},\n\nI could not process your ${KIND_LABEL[sub.kind].toLowerCase()} request from the form.` +
           `${note.trim() ? `\n\n${note.trim()}` : ''}\n\nPlease check the details and send it again, or come to the HR office.\n\n${SIGNATURE}`;
@@ -201,7 +218,17 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
     setRejecting(null); setNote('');
   };
 
-  if (!rows.length && !msg) return null;
+  // Empty queue: a slim line with access to the history log.
+  if (!rows.length && !msg && !showHistory) {
+    return (
+      <div id="staff-form-requests" className="rounded-xl border px-5 py-3 esau-card flex items-center gap-2"
+        style={{ borderColor: 'var(--border-soft)', background: '#FFFDF7' }}>
+        <Inbox size={15} />
+        <span className="text-sm" style={{ color: '#1F1B16' }}>No new staff requests</span>
+        <button type="button" onClick={() => setShowHistory(true)} className="ml-auto text-xs underline" style={{ color: '#1F1B16' }}>View history</button>
+      </div>
+    );
+  }
 
   return (
     <div id="staff-form-requests" className={'rounded-xl border p-5 esau-card' + (rows.length ? ' sfr-alert' : '')}
@@ -230,7 +257,9 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
             {rows.length} waiting · action needed
           </span>
         )}
-        <span className="ml-auto text-xs" style={{ color: '#1F1B16' }}>From the staff request form</span>
+        <button type="button" onClick={() => setShowHistory(v => !v)} className="ml-auto text-xs underline" style={{ color: '#1F1B16' }}>
+          {showHistory ? 'Hide history' : 'View history'}
+        </button>
       </div>
 
       {msg && (
@@ -286,6 +315,50 @@ export default function StaffFormRequestsCard({ me, employees = [], leaveTypes =
           );
         })}
       </div>
+
+      {showHistory && (
+        <div className="mt-4">
+          <div className="text-xs font-semibold mb-2" style={{ color: '#1F1B16' }}>History (last 60 days)</div>
+          {history.length === 0 ? (
+            <div className="text-xs" style={{ color: '#1F1B16' }}>Nothing processed yet.</div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border" style={{ borderColor: 'var(--border-soft)' }}>
+              <table className="w-full text-xs" style={{ color: '#1F1B16' }}>
+                <thead style={{ background: '#F3EEE3' }}>
+                  <tr>
+                    <th className="px-2 py-1.5 text-left">Received</th>
+                    <th className="px-2 py-1.5 text-left">Staff</th>
+                    <th className="px-2 py-1.5 text-left">Request</th>
+                    <th className="px-2 py-1.5 text-left">Result</th>
+                    <th className="px-2 py-1.5 text-left">By</th>
+                    <th className="px-2 py-1.5 text-left">On</th>
+                    <th className="px-2 py-1.5 text-left">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map(h => {
+                    const emp = h.employee_id ? empMap[h.employee_id] : null;
+                    const by = h.reviewed_by ? (empMap[h.reviewed_by]?.name || h.reviewed_by) : '';
+                    return (
+                      <tr key={h.id} className="border-t" style={{ borderColor: 'var(--border-soft)' }}>
+                        <td className="px-2 py-1.5 whitespace-nowrap">{fmt(h.created_at)}</td>
+                        <td className="px-2 py-1.5">{emp?.name || h.psn_typed}{emp ? ` (${emp.id})` : ''}</td>
+                        <td className="px-2 py-1.5">{summary(h)}</td>
+                        <td className="px-2 py-1.5 font-semibold" style={{ color: h.status === 'saved' ? '#065F46' : '#B42318' }}>
+                          {h.status === 'saved' ? 'Approved' : 'Rejected'}
+                        </td>
+                        <td className="px-2 py-1.5">{by}</td>
+                        <td className="px-2 py-1.5 whitespace-nowrap">{h.reviewed_at ? fmt(h.reviewed_at) : ''}</td>
+                        <td className="px-2 py-1.5">{h.note || ''}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {open && createPortal(
         <div onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}

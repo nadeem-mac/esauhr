@@ -614,7 +614,7 @@ export default function PasteEntryCard({ me, employees = [], leaveTypes = [], mo
       });
       const allOk = checks.every(c => c.ok);
       try {
-        logAction(me, `${tab}_${mode}_from_email`, { targetType: table, targetId: id, targetLabel: `${emp.name} · ${tab} · ${mode}`, details: { pasted: true } });
+        logAction(me, `${tab}_${mode}_${receivedOnline ? 'from_form' : 'from_email'}`, { targetType: table, targetId: id, targetLabel: `${emp.name} · ${tab} · ${mode}`, details: receivedOnline ? { online: true, received_at: receivedOnline } : { pasted: true } });
       } catch {}
       if (allOk && mode !== 'cancel') {
         try {
