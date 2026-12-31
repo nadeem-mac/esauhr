@@ -193,17 +193,17 @@ async function downloadFormPdf(kind, rec, empMap) {
 
 // Riyadh calendar date and HH:MM for an ISO time.
 const riyadhDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-const riyadhTime = (iso) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hour12: false });
 
-// Returns a message if the request starts before it was received, else ''.
-// Leave may start the same day it is requested; a permission must start
-// after the moment it is requested.
+// Returns a message if the request is for a date before the day it was
+// received, else ''. A request for the same day is always accepted, for
+// leave and permission alike (Nadeem 31 Dec 2026: "if someone applies for
+// the same date on the date of request it should accept").
 export function backDatedReason(kind, p, receivedIso) {
-  const rDate = riyadhDate(receivedIso), rTime = riyadhTime(receivedIso);
+  const rDate = riyadhDate(receivedIso);
   if (kind === 'leave' && p.from && p.from < rDate)
     return `Back dated: the leave starts ${fmt(p.from)}, before the request was received on ${fmt(rDate)}. Back dated leave cannot be applied.`;
-  if (kind === 'permission' && p.date && (p.date < rDate || (p.date === rDate && p.tFrom && p.tFrom < rTime)))
-    return `Back dated: the permission starts ${fmt(p.date)} ${p.tFrom || ''}, before the request was received on ${fmt(rDate)} ${rTime}. Back dated permissions cannot be applied.`;
+  if (kind === 'permission' && p.date && p.date < rDate)
+    return `Back dated: the permission is for ${fmt(p.date)}, before the request was received on ${fmt(rDate)}. Back dated permissions cannot be applied.`;
   return '';
 }
 
